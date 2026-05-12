@@ -1,0 +1,36 @@
+// Strapi v5 entity types
+export type StrapiMedia = {
+  id: number;
+  documentId: string;
+  url: string;
+  name: string;
+};
+
+export type Player = {
+  id: number;
+  documentId: string;
+  name: string;
+  phone?: string | null;
+  paid: boolean;
+  createdAt: string;
+};
+
+export type Session = {
+  id: number;
+  documentId: string;
+  title: string;
+  date?: string | null;
+  location?: string | null;
+  capacity: number;
+  paymentInfo?: string | null;
+  isOpen: boolean;
+  paymentQr?: StrapiMedia | null;
+  players?: Player[];
+  createdAt: string;
+};
+
+export type AuthUser = {
+  id: number;
+  username: string;
+  email: string;
+};
