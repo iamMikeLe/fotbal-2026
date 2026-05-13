@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { deletePlayer, getSession, updateSession } from "../lib/sessions";
+import { deletePlayer, getSession, setPlayerPaid, updateSession } from "../lib/sessions";
 import { mediaUrl } from "../lib/api";
 
 export default function AdminSession() {
@@ -19,6 +19,11 @@ export default function AdminSession() {
 
   const removePlayer = useMutation({
     mutationFn: (pid: string) => deletePlayer(pid),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["session", id] }),
+  });
+
+  const togglePaid = useMutation({
+    mutationFn: (v: { pid: string; paid: boolean }) => setPlayerPaid(v.pid, v.paid),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["session", id] }),
   });
 
@@ -74,15 +79,27 @@ export default function AdminSession() {
                 <div className="card-body p-3 flex-row items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="font-medium truncate">{p.name}</div>
+                    {p.phone ? (
+                      <a href={`tel:${p.phone}`}
+                        className="text-sm link link-primary break-all">
+                        {p.phone}
+                      </a>
+                    ) : (
+                      <span className="text-xs opacity-60">no phone</span>
+                    )}
                     <div className="text-xs opacity-60 truncate">
                       {new Date(p.createdAt).toLocaleString()}
-                      {p.phone ? ` · ${p.phone}` : ""}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className={`badge badge-sm ${p.paid ? "badge-success" : "badge-ghost"}`}>
-                      {p.paid ? "Paid" : "Unpaid"}
-                    </span>
+                    <button
+                      onClick={() => togglePaid.mutate({ pid: p.documentId, paid: !p.paid })}
+                      disabled={togglePaid.isPending}
+                      className={`btn btn-xs ${p.paid ? "btn-success" : "btn-outline btn-primary"}`}
+                      title={p.paid ? "Mark as unpaid" : "Mark as paid"}
+                    >
+                      {p.paid ? "Paid" : "Mark paid"}
+                    </button>
                     <button
                       onClick={() => confirm(`Remove ${p.name}?`) && removePlayer.mutate(p.documentId)}
                       className="btn btn-xs btn-outline btn-error"

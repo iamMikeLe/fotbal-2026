@@ -72,19 +72,30 @@ export async function uploadFile(file: File): Promise<number> {
 // Players
 export async function registerPlayer(
   sessionDocumentId: string,
-  input: { name: string; phone?: string }
+  input: { name: string; phone: string }
 ): Promise<Player> {
   const { data } = await api.post<Wrap<Player>>("/players", {
     data: {
       name: input.name.trim(),
-      phone: input.phone?.trim() || null,
-      paid: false,
+      phone: input.phone.trim(),
       session: sessionDocumentId,
     },
   });
   return data.data;
 }
 
+// Public mark-as-paid: requires the player's own phone number as confirmation.
+export async function markPlayerPaid(
+  documentId: string,
+  phone: string
+): Promise<Player> {
+  const { data } = await api.put<Wrap<Player>>(`/players/${documentId}`, {
+    data: { paid: true, phone: phone.trim() },
+  });
+  return data.data;
+}
+
+// Admin-only: unconditional toggle (uses JWT).
 export async function setPlayerPaid(
   documentId: string,
   paid: boolean
