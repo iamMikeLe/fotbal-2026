@@ -108,24 +108,11 @@ export async function deleteRound(documentId: string): Promise<void> {
   await api.delete(`/rounds/${documentId}`);
 }
 
-// Wipe all game state for a session: goals, rounds, teams, mode, and any
-// local timer/duration keys. Players and the session itself are kept.
+// Wipe all game state for a session: goals, rounds, teams, mode. Players and
+// the session itself are kept. Handled atomically on the backend because the
+// default PUT controller rejects `mode: null` on the enumeration field.
 export async function resetSessionGame(session: Session): Promise<void> {
-  const goals = session.goals ?? [];
-  const rounds = session.rounds ?? [];
-  const teams = session.teams ?? [];
-
-  // Order matters: goals reference rounds + players; rounds reference teams.
-  for (const g of goals) await deleteGoal(g.documentId);
-  for (const r of rounds) await deleteRound(r.documentId);
-  // Unassign players from teams so the team delete doesn't fail / orphan refs.
-  for (const p of session.players ?? []) {
-    if (p.team) await assignPlayerTeam(p.documentId, null);
-  }
-  for (const t of teams) await deleteTeam(t.documentId);
-
-  await api.put(`/sessions/${session.documentId}`, { data: { mode: null } });
-
+  await api.post(`/sessions/${session.documentId}/reset-game`);
   // Clear persisted timer state for this session.
   const sid = session.documentId;
   try {
