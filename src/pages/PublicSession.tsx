@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { getSession, registerPlayer, markPlayerPaid } from "../lib/sessions";
 import { mediaUrl } from "../lib/api";
+import PublicGameView from "../features/game/PublicGameView";
 
 function apiErrorMessage(err: unknown): string | null {
   if (axios.isAxiosError(err)) {
@@ -192,46 +193,52 @@ export default function PublicSession() {
         </section>
       )}
 
-      <section>
-        <h2 className="font-semibold mb-3 text-lg">Players</h2>
-        {players.length === 0 ? (
-          <p className="opacity-60">Be the first to register.</p>
-        ) : (
-          <ol className="space-y-2">
-            {players.map((p, i) => (
-              <li key={p.documentId} className="card bg-base-100 shadow-sm">
-                <div className="card-body p-3 flex-row items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="font-medium truncate">
-                      {i + 1}. {p.name}
+      <details className="collapse collapse-arrow bg-base-100 shadow" open>
+        <summary className="collapse-title font-semibold text-lg">
+          Players ({players.length})
+        </summary>
+        <div className="collapse-content">
+          {players.length === 0 ? (
+            <p className="opacity-60">Be the first to register.</p>
+          ) : (
+            <ol className="space-y-2">
+              {players.map((p, i) => (
+                <li key={p.documentId} className="card bg-base-200 shadow-sm">
+                  <div className="card-body p-3 flex-row items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-medium truncate">
+                        {i + 1}. {p.name}
+                      </div>
+                      <div className="text-xs opacity-60">
+                        {new Date(p.createdAt).toLocaleString()}
+                      </div>
                     </div>
-                    <div className="text-xs opacity-60">
-                      {new Date(p.createdAt).toLocaleString()}
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className={`badge badge-sm ${p.paid ? "badge-success" : "badge-ghost"}`}>
+                        {p.paid ? "Paid" : "Unpaid"}
+                      </span>
+                      {!p.paid && (
+                        <button
+                          className="btn btn-xs btn-outline btn-primary"
+                          onClick={() => {
+                            setPayFor({ documentId: p.documentId, name: p.name });
+                            setPayPhone("");
+                            setPayError(null);
+                          }}
+                        >
+                          Mark paid
+                        </button>
+                      )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className={`badge badge-sm ${p.paid ? "badge-success" : "badge-ghost"}`}>
-                      {p.paid ? "Paid" : "Unpaid"}
-                    </span>
-                    {!p.paid && (
-                      <button
-                        className="btn btn-xs btn-outline btn-primary"
-                        onClick={() => {
-                          setPayFor({ documentId: p.documentId, name: p.name });
-                          setPayPhone("");
-                          setPayError(null);
-                        }}
-                      >
-                        Mark paid
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </details>
+
+      <PublicGameView session={s} />
 
       {payFor && (
         <dialog open className="modal modal-bottom sm:modal-middle">

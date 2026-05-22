@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminSession from "./pages/AdminSession";
+import AdminGame from "./pages/AdminGame";
 import PublicSession from "./pages/PublicSession";
 
 export default function App() {
@@ -28,6 +29,14 @@ export default function App() {
             element={
               <RequireAuth>
                 <AdminSession />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="admin/s/:id/game"
+            element={
+              <RequireAuth>
+                <AdminGame />
               </RequireAuth>
             }
           />

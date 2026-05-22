@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { deletePlayer, getSession, setPlayerPaid, updateSession } from "../lib/sessions";
 import { mediaUrl } from "../lib/api";
+import GameSetup from "../features/game/GameSetup";
 
 export default function AdminSession() {
   const { id = "" } = useParams();
@@ -111,6 +112,16 @@ export default function AdminSession() {
           </ul>
         )}
       </section>
+
+      <GameSetup session={s} />
+      {s.mode && (
+        <Link
+          to={`/admin/s/${s.documentId}/game`}
+          className="btn btn-primary btn-block"
+        >
+          Open game view →
+        </Link>
+      )}
     </div>
   );
 }
