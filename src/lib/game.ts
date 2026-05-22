@@ -1,6 +1,6 @@
 // API helpers for the game feature (teams, rounds, goals, mode).
 import { api } from "./api";
-import type { GameMode, Goal, Round, Team } from "../types";
+import type { GameMode, Goal, Round, Session, Team } from "../types";
 
 type Wrap<T> = { data: T };
 
@@ -106,4 +106,34 @@ export async function endRound(
 
 export async function deleteRound(documentId: string): Promise<void> {
   await api.delete(`/rounds/${documentId}`);
+}
+
+// Wipe all game state for a session: goals, rounds, teams, mode, and any
+// local timer/duration keys. Players and the session itself are kept.
+export async function resetSessionGame(session: Session): Promise<void> {
+  const goals = session.goals ?? [];
+  const rounds = session.rounds ?? [];
+  const teams = session.teams ?? [];
+
+  // Order matters: goals reference rounds + players; rounds reference teams.
+  for (const g of goals) await deleteGoal(g.documentId);
+  for (const r of rounds) await deleteRound(r.documentId);
+  // Unassign players from teams so the team delete doesn't fail / orphan refs.
+  for (const p of session.players ?? []) {
+    if (p.team) await assignPlayerTeam(p.documentId, null);
+  }
+  for (const t of teams) await deleteTeam(t.documentId);
+
+  await api.put(`/sessions/${session.documentId}`, { data: { mode: null } });
+
+  // Clear persisted timer state for this session.
+  const sid = session.documentId;
+  try {
+    localStorage.removeItem(`ftbl_dur:${sid}`);
+    const prefix = `ftbl_timer:${sid}:`;
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(prefix)) localStorage.removeItem(k);
+    }
+  } catch { /* ignore */ }
 }
