@@ -165,35 +165,46 @@ export function computeRoundWinner(
   return aGoals > bGoals ? round.teamA.documentId : round.teamB.documentId;
 }
 
-// Deterministic round-robin for 3 teams. Independent of who wins, so play time
-// stays balanced: every team plays 2 rounds in a row, then rests 1. Over a
-// multiple of 3 rounds each team plays the same number of matches.
+// Strict round-robin schedule for 3 teams (Option C). Each team plays 2 rounds
+// out of every 3, regardless of results. The rotation is anchored to round 1's
+// resting team and is purely a function of the round index — so it stays
+// balanced even if individual rounds are edited, deleted, or reordered.
 //
-// Pattern (admin picks R1's sitter, the rest is forced):
-//   R1: A vs B (C rests)
-//   R2: B vs C (A rests)   -- previous teamA drops to rest
-//   R3: C vs A (B rests)   -- previous teamA drops to rest
-//   R4: A vs B (C rests)   -- cycle repeats
+// With round 1's resting team at index r1 (in sorted-by-id team order), the
+// resting team at round N is sorted[(r1 + N - 1) mod 3].
+//
+//   teams sorted = [A, B, C]; R1 rests C  (admin picks)
+//   R2: A rests → B vs C
+//   R3: B rests → A vs C
+//   R4: C rests → A vs B   (cycle repeats every 3 rounds)
 export function suggestNextRoundTeams(
   rounds: Round[],
   teams: Team[]
 ): { teamA: Team; teamB: Team } | null {
   if (teams.length < 3) return null;
-  const last = rounds[rounds.length - 1];
-  if (!last || !last.teamA || !last.teamB) {
-    return { teamA: teams[0], teamB: teams[1] };
-  }
-  const resting = teams.find(
-    (t) =>
-      t.documentId !== last.teamA!.documentId &&
-      t.documentId !== last.teamB!.documentId
-  );
-  if (!resting) return { teamA: teams[0], teamB: teams[1] };
+  const sorted = [...teams].sort((a, b) => a.id - b.id);
+  const played = [...rounds].sort((a, b) => a.index - b.index);
+  const r1 = played[0];
 
-  // Next round: previous teamA sits out, previous teamB stays on (and becomes
-  // the new teamA), the team that just rested comes on as teamB.
-  const newA = teams.find((t) => t.documentId === last.teamB!.documentId)!;
-  return { teamA: newA, teamB: resting };
+  // No rounds yet — admin picks R1's sitter via a dedicated UI; this fallback
+  // is only used if the caller invokes the suggestion before any round exists.
+  if (!r1 || !r1.teamA || !r1.teamB) {
+    return { teamA: sorted[0], teamB: sorted[1] };
+  }
+
+  // R1's resting team = the one not stored in r1.teamA/teamB.
+  const r1Resting = sorted.find(
+    (t) =>
+      t.documentId !== r1.teamA!.documentId &&
+      t.documentId !== r1.teamB!.documentId
+  );
+  if (!r1Resting) return { teamA: sorted[0], teamB: sorted[1] };
+
+  const r1RestIdx = sorted.indexOf(r1Resting);
+  const nextIdx = played.reduce((m, r) => Math.max(m, r.index), 0) + 1;
+  const restIdx = (r1RestIdx + nextIdx - 1) % 3;
+  const playing = sorted.filter((_, i) => i !== restIdx);
+  return { teamA: playing[0], teamB: playing[1] };
 }
 
 // Convenience: find a team by its documentId.
