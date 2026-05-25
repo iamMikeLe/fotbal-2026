@@ -58,15 +58,24 @@ export async function addGoal(input: {
   sessionDocumentId: string;
   playerDocumentId: string;
   roundDocumentId?: string | null;
-  videoId?: number | null;
 }): Promise<Goal> {
   const { data } = await api.post<Wrap<Goal>>("/goals", {
     data: {
       player: input.playerDocumentId,
       session: input.sessionDocumentId,
       round: input.roundDocumentId ?? null,
-      video: input.videoId ?? null,
     },
+  });
+  return data.data;
+}
+
+// Attach (or clear) the highlight video for a goal — done after the match.
+export async function setGoalVideo(
+  goalDocumentId: string,
+  videoId: number | null
+): Promise<Goal> {
+  const { data } = await api.put<Wrap<Goal>>(`/goals/${goalDocumentId}`, {
+    data: { video: videoId },
   });
   return data.data;
 }

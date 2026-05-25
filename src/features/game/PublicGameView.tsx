@@ -10,7 +10,7 @@ import {
   standings,
   winsByTeam,
 } from "./helpers";
-import { mediaUrl } from "../../lib/api";
+import { GoalVideosByTeam } from "./GoalVideos";
 import type { Goal, Round, Session, Team } from "../../types";
 
 type Props = { session: Session };
@@ -103,61 +103,16 @@ export default function PublicGameView({ session }: Props) {
           </div>
         )}
 
-        <GoalHighlights goals={goals} teams={teams} />
+        <GoalVideosByTeam
+          sessionDocumentId={session.documentId}
+          teams={teams}
+          goals={goals}
+          readOnly
+        />
 
         {isRotation && <HowItWorks />}
       </div>
     </section>
-  );
-}
-
-// Goal highlight reel — renders every goal that has an attached video.
-function GoalHighlights({ goals, teams }: { goals: Goal[]; teams: Team[] }) {
-  const clips = [...goals]
-    .filter((g) => g.video?.url)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  if (clips.length === 0) return null;
-  return (
-    <div>
-      <h3 className="font-semibold mb-2 text-sm opacity-70">
-        Goal highlights <span className="opacity-50">({clips.length})</span>
-      </h3>
-      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        {clips.map((g) => {
-          const c = goalTeamColor(g, teams);
-          const teamName = teams.find(
-            (t) => t.documentId === (g.team?.documentId ?? g.player?.team?.documentId)
-          )?.name;
-          return (
-            <li key={g.documentId} className="rounded-md bg-base-200 p-2 space-y-2">
-              <video
-                className="w-full rounded-md bg-black"
-                src={mediaUrl(g.video!.url) ?? undefined}
-                controls
-                preload="metadata"
-                playsInline
-              />
-              <div className="flex items-center gap-2 text-sm">
-                <span className="w-2.5 h-2.5 rounded-full shrink-0"
-                  style={{ backgroundColor: c ?? "transparent" }} />
-                <span className="font-medium truncate flex-1 min-w-0">
-                  {g.player?.name ?? "?"}
-                </span>
-                {teamName && (
-                  <span className="text-xs opacity-60 truncate">{teamName}</span>
-                )}
-                <span className="text-xs opacity-50 tabular-nums shrink-0">
-                  {new Date(g.createdAt).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </span>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
   );
 }
 
