@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { addGoal, createRound, deleteGoal, endRound } from "../../lib/game";
+import { uploadFile } from "../../lib/sessions";
 import {
   MAX_SCORED_ROUNDS,
   computeRoundWinner,
@@ -32,6 +33,7 @@ export default function LiveGame3({ session }: Props) {
 
   const current = rounds.find((r) => !r.endedAt) ?? null;
   const [pickFor, setPickFor] = useState<Team | null>(null);
+  const [videoFile, setVideoFile] = useState<File | null>(null);
   const [restingChoice, setRestingChoice] = useState<string | null>(null);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [endConfirmOpen, setEndConfirmOpen] = useState(false);
@@ -69,13 +71,16 @@ export default function LiveGame3({ session }: Props) {
   );
 
   const score = useMutation({
-    mutationFn: (playerDocumentId: string) =>
-      addGoal({
+    mutationFn: async (playerDocumentId: string) => {
+      const videoId = videoFile ? await uploadFile(videoFile) : null;
+      return addGoal({
         sessionDocumentId: session.documentId,
         playerDocumentId,
         roundDocumentId: current?.documentId ?? null,
-      }),
-    onSuccess: () => { setPickFor(null); invalidate(); },
+        videoId,
+      });
+    },
+    onSuccess: () => { setPickFor(null); setVideoFile(null); invalidate(); },
   });
 
   const undo = useMutation({
@@ -418,6 +423,7 @@ export default function LiveGame3({ session }: Props) {
         <dialog open className="modal modal-bottom sm:modal-middle">
           <div className="modal-box">
             <h3 className="font-bold text-lg">Who scored for {pickFor.name}?</h3>
+            <VideoPicker file={videoFile} onChange={setVideoFile} disabled={score.isPending} />
             <div className="flex flex-wrap gap-2 mt-3">
               {playersOfTeam(players, pickFor.documentId).map((p) => (
                 <button key={p.documentId} className="btn btn-sm"
@@ -433,8 +439,14 @@ export default function LiveGame3({ session }: Props) {
                 <p className="opacity-60 text-sm">No players in this team yet.</p>
               )}
             </div>
+            {score.isPending && (
+              <p className="text-xs opacity-60 mt-2">
+                {videoFile ? "Uploading video…" : "Saving…"}
+              </p>
+            )}
             <div className="modal-action">
-              <button className="btn btn-ghost" onClick={() => setPickFor(null)}>
+              <button className="btn btn-ghost" disabled={score.isPending}
+                onClick={() => { setPickFor(null); setVideoFile(null); }}>
                 Cancel
               </button>
             </div>
@@ -442,6 +454,28 @@ export default function LiveGame3({ session }: Props) {
         </dialog>
       )}
     </section>
+  );
+}
+
+// Optional video attachment for a goal. Hidden file input + label trigger.
+function VideoPicker({
+  file, onChange, disabled,
+}: { file: File | null; onChange: (f: File | null) => void; disabled?: boolean }) {
+  return (
+    <div className="mt-3 flex items-center gap-2 text-sm">
+      <label className={`btn btn-sm btn-outline ${disabled ? "btn-disabled" : ""}`}>
+        🎥 {file ? "Change video" : "Attach video"}
+        <input type="file" accept="video/*" className="hidden" disabled={disabled}
+          onChange={(e) => onChange(e.target.files?.[0] ?? null)} />
+      </label>
+      {file && (
+        <>
+          <span className="opacity-70 truncate flex-1 min-w-0">{file.name}</span>
+          <button className="btn btn-ghost btn-xs" disabled={disabled}
+            onClick={() => onChange(null)} aria-label="Remove video">✕</button>
+        </>
+      )}
+    </div>
   );
 }
 

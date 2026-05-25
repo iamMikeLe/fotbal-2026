@@ -34,6 +34,7 @@ export type Goal = {
   round?: { id: number; documentId: string } | null;
   // Snapshotted team at the moment the goal was scored. Optional for legacy rows.
   team?: { id: number; documentId: string } | null;
+  video?: StrapiMedia | null;
 };
 
 export type Round = {

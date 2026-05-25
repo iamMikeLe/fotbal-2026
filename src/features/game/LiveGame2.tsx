@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { addGoal, deleteGoal } from "../../lib/game";
+import { uploadFile } from "../../lib/sessions";
 import { goalTeamColor, goalsByPlayer, goalsByTeam, playersOfTeam } from "./helpers";
 import type { Session, Team } from "../../types";
 
@@ -12,16 +13,21 @@ export default function LiveGame2({ session }: Props) {
   const goals = session.goals ?? [];
   const players = session.players ?? [];
   const [pickFor, setPickFor] = useState<Team | null>(null);
+  const [videoFile, setVideoFile] = useState<File | null>(null);
 
   const score = useMutation({
-    mutationFn: (playerDocumentId: string) =>
-      addGoal({
+    mutationFn: async (playerDocumentId: string) => {
+      const videoId = videoFile ? await uploadFile(videoFile) : null;
+      return addGoal({
         sessionDocumentId: session.documentId,
         playerDocumentId,
         roundDocumentId: null,
-      }),
+        videoId,
+      });
+    },
     onSuccess: () => {
       setPickFor(null);
+      setVideoFile(null);
       qc.invalidateQueries({ queryKey: ["session", session.documentId] });
     },
   });
@@ -102,6 +108,21 @@ export default function LiveGame2({ session }: Props) {
         <dialog open className="modal modal-bottom sm:modal-middle">
           <div className="modal-box">
             <h3 className="font-bold text-lg">Who scored for {pickFor.name}?</h3>
+            <div className="mt-3 flex items-center gap-2 text-sm">
+              <label className={`btn btn-sm btn-outline ${score.isPending ? "btn-disabled" : ""}`}>
+                🎥 {videoFile ? "Change video" : "Attach video"}
+                <input type="file" accept="video/*" className="hidden"
+                  disabled={score.isPending}
+                  onChange={(e) => setVideoFile(e.target.files?.[0] ?? null)} />
+              </label>
+              {videoFile && (
+                <>
+                  <span className="opacity-70 truncate flex-1 min-w-0">{videoFile.name}</span>
+                  <button className="btn btn-ghost btn-xs" disabled={score.isPending}
+                    onClick={() => setVideoFile(null)} aria-label="Remove video">✕</button>
+                </>
+              )}
+            </div>
             <div className="flex flex-wrap gap-2 mt-3">
               {playersOfTeam(players, pickFor.documentId).map((p) => (
                 <button key={p.documentId} className="btn btn-sm"
@@ -117,8 +138,14 @@ export default function LiveGame2({ session }: Props) {
                 <p className="opacity-60 text-sm">No players in this team yet.</p>
               )}
             </div>
+            {score.isPending && (
+              <p className="text-xs opacity-60 mt-2">
+                {videoFile ? "Uploading video…" : "Saving…"}
+              </p>
+            )}
             <div className="modal-action">
-              <button className="btn btn-ghost" onClick={() => setPickFor(null)}>
+              <button className="btn btn-ghost" disabled={score.isPending}
+                onClick={() => { setPickFor(null); setVideoFile(null); }}>
                 Cancel
               </button>
             </div>
