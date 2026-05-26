@@ -7,6 +7,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminSession from "./pages/AdminSession";
 import AdminGame from "./pages/AdminGame";
 import PublicSession from "./pages/PublicSession";
+import PastGame from "./pages/PastGame";
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="s/:id" element={<PublicSession />} />
+          <Route path="past/:id" element={<PastGame />} />
           <Route path="admin/login" element={<AdminLogin />} />
           <Route
             path="admin"

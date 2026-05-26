@@ -13,9 +13,9 @@ import {
 import { GoalVideosByTeam } from "./GoalVideos";
 import type { Goal, Round, Session, Team } from "../../types";
 
-type Props = { session: Session };
+type Props = { session: Session; showHowItWorks?: boolean };
 
-export default function PublicGameView({ session }: Props) {
+export default function PublicGameView({ session, showHowItWorks = true }: Props) {
   if (!session.mode) return null;
   const teams = session.teams ?? [];
   const goals = session.goals ?? [];
@@ -110,7 +110,7 @@ export default function PublicGameView({ session }: Props) {
           readOnly
         />
 
-        {isRotation && <HowItWorks />}
+        {isRotation && showHowItWorks && <HowItWorks />}
       </div>
     </section>
   );
