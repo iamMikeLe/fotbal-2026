@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -7,6 +7,8 @@ import {
   listSessions,
   uploadFile,
 } from "../lib/sessions";
+import { mediaUrl } from "../lib/api";
+
 
 export default function AdminDashboard() {
   const qc = useQueryClient();
@@ -15,18 +17,36 @@ export default function AdminDashboard() {
     queryFn: listSessions,
   });
 
+  // Reusable defaults from the most recent session that has them, so the admin
+  // sets payment info / QR once and they auto-fill for future sessions.
+  const defaults = useMemo(() => {
+    const latest = sessions.find((s) => s.paymentInfo || s.paymentQr);
+    return {
+      paymentInfo: latest?.paymentInfo ?? "",
+      paymentQr: latest?.paymentQr ?? null,
+    };
+  }, [sessions]);
+
   const [title, setTitle] = useState("");
   const [date, setDate] = useState("");
   const [location, setLocation] = useState("");
   const [capacity, setCapacity] = useState(15);
-  const [paymentInfo, setPaymentInfo] = useState("");
+  // Track user edits separately so defaults can update without clobbering input.
+  const [paymentInfoEdited, setPaymentInfoEdited] = useState(false);
+  const [paymentInfoValue, setPaymentInfoValue] = useState("");
   const [qr, setQr] = useState<File | null>(null);
+  const [qrCleared, setQrCleared] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Effective values: user overrides take priority, otherwise use defaults.
+  const paymentInfo = paymentInfoEdited ? paymentInfoValue : defaults.paymentInfo;
+  const reusedQr = qrCleared ? null : defaults.paymentQr;
 
   const create = useMutation({
     mutationFn: async () => {
       let paymentQrId: number | undefined;
       if (qr) paymentQrId = await uploadFile(qr);
+      else if (reusedQr) paymentQrId = reusedQr.id;
       return createSession({
         title,
         date: date || undefined,
@@ -38,7 +58,8 @@ export default function AdminDashboard() {
     },
     onSuccess: () => {
       setTitle(""); setDate(""); setLocation(""); setCapacity(15);
-      setPaymentInfo(""); setQr(null); setError(null);
+      setPaymentInfoEdited(false); setPaymentInfoValue("");
+      setQr(null); setQrCleared(false); setError(null);
       qc.invalidateQueries({ queryKey: ["sessions"] });
     },
     onError: (e: Error) => setError(e.message),
@@ -69,11 +90,23 @@ export default function AdminDashboard() {
               value={location} onChange={(e) => setLocation(e.target.value)} />
             <input className="input input-bordered" type="number" min={1} max={50}
               value={capacity} onChange={(e) => setCapacity(Number(e.target.value))} />
-            <input className="file-input file-input-bordered" type="file" accept="image/*"
-              onChange={(e) => setQr(e.target.files?.[0] || null)} />
+            <div className="flex flex-col gap-1.5">
+              <input className="file-input file-input-bordered w-full" type="file" accept="image/*"
+                onChange={(e) => setQr(e.target.files?.[0] || null)} />
+              {!qr && reusedQr && (
+                <div className="flex items-center gap-2 text-xs opacity-70">
+                  <img src={mediaUrl(reusedQr.url) ?? ""} alt="Saved QR"
+                    className="w-8 h-8 object-contain rounded border border-base-300 bg-base-100" />
+                  <span>Reusing saved QR</span>
+                  <button type="button" className="btn btn-ghost btn-xs ml-auto"
+                    onClick={() => setQrCleared(true)}>Clear</button>
+                </div>
+              )}
+            </div>
             <textarea className="textarea textarea-bordered sm:col-span-2"
               placeholder="Payment info (IBAN, notes...)" rows={2}
-              value={paymentInfo} onChange={(e) => setPaymentInfo(e.target.value)} />
+              value={paymentInfo}
+              onChange={(e) => { setPaymentInfoEdited(true); setPaymentInfoValue(e.target.value); }} />
             {error && <div className="alert alert-error py-2 text-sm sm:col-span-2">{error}</div>}
             <button type="submit" disabled={create.isPending} className="btn btn-primary sm:col-span-2">
               {create.isPending && <span className="loading loading-spinner loading-sm" />}
