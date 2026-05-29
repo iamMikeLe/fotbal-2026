@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
-import { getSession, registerPlayer, markPlayerPaid } from "../lib/sessions";
+import { formatSessionWhen, getSession, registerPlayer, markPlayerPaid } from "../lib/sessions";
 import { mediaUrl } from "../lib/api";
 import PublicGameView from "../features/game/PublicGameView";
 
@@ -110,7 +110,7 @@ export default function PublicSession() {
         <div className="card-body">
           <h1 className="card-title">{s.title}</h1>
           <p className="text-sm opacity-60">
-            {s.date ? new Date(s.date).toLocaleString() : "Date TBA"} · {s.location || "Location TBA"}
+            {formatSessionWhen(s.date, s.endDate, "Date TBA")} · {s.location || "Location TBA"}
           </p>
           <div className="mt-2 flex items-center gap-2">
             <span className="font-medium">{players.length}</span>

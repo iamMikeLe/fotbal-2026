@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { deletePlayer, getSession, setPlayerPaid, updateSession } from "../lib/sessions";
+import { deletePlayer, formatSessionWhen, getSession, setPlayerPaid, updateSession } from "../lib/sessions";
 import { mediaUrl } from "../lib/api";
 import GameSetup from "../features/game/GameSetup";
 
@@ -45,7 +45,7 @@ export default function AdminSession() {
             <div>
               <h1 className="card-title">{s.title}</h1>
               <p className="text-sm opacity-60">
-                {s.date ? new Date(s.date).toLocaleString() : "no date"} · {s.location || "—"}
+                {formatSessionWhen(s.date, s.endDate)} · {s.location || "—"}
               </p>
               <p className="text-xs opacity-40 break-all mt-1">{link}</p>
             </div>

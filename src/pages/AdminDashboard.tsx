@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createSession,
   deleteSession,
+  formatSessionWhen,
   listSessions,
   uploadFile,
 } from "../lib/sessions";
@@ -29,6 +30,7 @@ export default function AdminDashboard() {
 
   const [title, setTitle] = useState("");
   const [date, setDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const [location, setLocation] = useState("");
   const [capacity, setCapacity] = useState(15);
   // Track user edits separately so defaults can update without clobbering input.
@@ -50,6 +52,7 @@ export default function AdminDashboard() {
       return createSession({
         title,
         date: date || undefined,
+        endDate: endDate || undefined,
         location: location || undefined,
         capacity,
         paymentInfo: paymentInfo || undefined,
@@ -57,7 +60,7 @@ export default function AdminDashboard() {
       });
     },
     onSuccess: () => {
-      setTitle(""); setDate(""); setLocation(""); setCapacity(15);
+      setTitle(""); setDate(""); setEndDate(""); setLocation(""); setCapacity(15);
       setPaymentInfoEdited(false); setPaymentInfoValue("");
       setQr(null); setQrCleared(false); setError(null);
       qc.invalidateQueries({ queryKey: ["sessions"] });
@@ -84,8 +87,17 @@ export default function AdminDashboard() {
             <input className="input input-bordered sm:col-span-2"
               placeholder="Title" value={title}
               onChange={(e) => setTitle(e.target.value)} required />
-            <input className="input input-bordered" type="datetime-local"
-              value={date} onChange={(e) => setDate(e.target.value)} />
+            <label className="form-control">
+              <span className="label-text text-xs opacity-60">Start</span>
+              <input className="input input-bordered w-full" type="datetime-local"
+                value={date} onChange={(e) => setDate(e.target.value)} />
+            </label>
+            <label className="form-control">
+              <span className="label-text text-xs opacity-60">End</span>
+              <input className="input input-bordered w-full" type="datetime-local"
+                value={endDate} onChange={(e) => setEndDate(e.target.value)}
+                min={date || undefined} />
+            </label>
             <input className="input input-bordered" placeholder="Location"
               value={location} onChange={(e) => setLocation(e.target.value)} />
             <input className="input input-bordered" type="number" min={1} max={50}
@@ -134,7 +146,7 @@ export default function AdminDashboard() {
                         {s.title}
                       </Link>
                       <div className="text-xs opacity-60 truncate">
-                        {s.date ? new Date(s.date).toLocaleString() : "no date"} · {s.location || "—"}
+                        {formatSessionWhen(s.date, s.endDate)} · {s.location || "—"}
                       </div>
                       <div className="text-xs opacity-40 truncate">{link}</div>
                     </div>

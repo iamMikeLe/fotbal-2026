@@ -52,6 +52,7 @@ export type Session = {
   documentId: string;
   title: string;
   date?: string | null;
+  endDate?: string | null;
   location?: string | null;
   capacity: number;
   paymentInfo?: string | null;

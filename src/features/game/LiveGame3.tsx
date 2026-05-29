@@ -142,17 +142,24 @@ export default function LiveGame3({ session }: Props) {
               }`}>
                 {timer.phase === "done" ? "Time's up!" : fmt(timer.remaining)}
               </span>
-              <div className="flex gap-1 ml-auto">
+              <div className="flex items-center gap-2 ml-auto">
                 {timer.phase === "running" && (
-                  <button className="btn btn-sm btn-ghost" onClick={timer.pause}
-                    title="Pause">⏸</button>
+                  <button className="btn btn-circle btn-primary" onClick={timer.pause}
+                    title="Pause" aria-label="Pause">
+                    <span className="text-2xl leading-none">⏸</span>
+                  </button>
                 )}
                 {timer.phase === "paused" && (
-                  <button className="btn btn-sm btn-ghost" onClick={timer.resume}
-                    title="Resume">▶</button>
+                  <button className="btn btn-circle btn-primary" onClick={timer.resume}
+                    title="Resume" aria-label="Resume">
+                    <span className="text-2xl leading-none">▶</span>
+                  </button>
                 )}
-                <button className="btn btn-sm btn-ghost" title="Reset timer"
-                  onClick={() => setResetConfirmOpen(true)}>↺</button>
+                <button className="btn btn-circle btn-ghost" title="Reset timer"
+                  aria-label="Reset timer"
+                  onClick={() => setResetConfirmOpen(true)}>
+                  <span className="text-xl leading-none">↺</span>
+                </button>
               </div>
             </div>
 

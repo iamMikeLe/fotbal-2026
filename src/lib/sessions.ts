@@ -21,17 +21,26 @@ export async function getSession(documentId: string): Promise<Session> {
 export type CreateSessionInput = {
   title: string;
   date?: string;
+  endDate?: string;
   location?: string;
   capacity?: number;
   paymentInfo?: string;
   paymentQrId?: number; // uploaded media id
 };
 
+// datetime-local strings have no timezone — treat as local and emit proper UTC ISO
+function localToISO(v?: string): string | null {
+  if (!v) return null;
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? null : d.toISOString();
+}
+
 export async function createSession(input: CreateSessionInput): Promise<Session> {
   const payload = {
     data: {
       title: input.title,
-      date: input.date || null,
+      date: localToISO(input.date),
+      endDate: localToISO(input.endDate),
       location: input.location || null,
       capacity: input.capacity ?? 15,
       paymentInfo: input.paymentInfo || null,
@@ -45,13 +54,30 @@ export async function createSession(input: CreateSessionInput): Promise<Session>
   return data.data;
 }
 
+// Format a session's date/time for display. Same-day range shows date once.
+export function formatSessionWhen(
+  date?: string | null,
+  endDate?: string | null,
+  fallback = "no date",
+): string {
+  if (!date) return fallback;
+  const start = new Date(date);
+  if (!endDate) return start.toLocaleString();
+  const end = new Date(endDate);
+  const timeOpts: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
+  if (start.toDateString() === end.toDateString()) {
+    return `${start.toLocaleDateString()} · ${start.toLocaleTimeString([], timeOpts)} – ${end.toLocaleTimeString([], timeOpts)}`;
+  }
+  return `${start.toLocaleString()} – ${end.toLocaleString()}`;
+}
+
 export async function deleteSession(documentId: string): Promise<void> {
   await api.delete(`/sessions/${documentId}`);
 }
 
 export async function updateSession(
   documentId: string,
-  patch: Partial<Pick<Session, "isOpen" | "title" | "location" | "date" | "paymentInfo">>
+  patch: Partial<Pick<Session, "isOpen" | "title" | "location" | "date" | "endDate" | "paymentInfo">>
 ): Promise<Session> {
   const { data } = await api.put<Wrap<Session>>(
     `/sessions/${documentId}`,

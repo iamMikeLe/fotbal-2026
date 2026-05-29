@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { getSession } from "../lib/sessions";
+import { formatSessionWhen, getSession } from "../lib/sessions";
 import PublicGameView from "../features/game/PublicGameView";
 
 export default function PastGame() {
@@ -22,7 +22,7 @@ export default function PastGame() {
             <div className="min-w-0">
               <h1 className="card-title">{s.title}</h1>
               <p className="text-sm opacity-60">
-                {s.date ? new Date(s.date).toLocaleString() : "Date TBA"} · {s.location || "Location TBA"}
+                {formatSessionWhen(s.date, s.endDate, "Date TBA")} · {s.location || "Location TBA"}
               </p>
             </div>
             <Link to="/" className="btn btn-ghost btn-sm shrink-0">← Back</Link>

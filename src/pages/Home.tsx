@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { listSessions } from "../lib/sessions";
+import { formatSessionWhen, listSessions } from "../lib/sessions";
 import type { Session } from "../types";
 
 // Sort newest first by date (fallback to createdAt when date is missing).
@@ -47,7 +47,7 @@ export default function Home() {
                 <div className="min-w-0">
                   <div className="font-medium truncate">{s.title}</div>
                   <div className="text-xs opacity-60 truncate">
-                    {s.date ? new Date(s.date).toLocaleString() : "no date"}
+                    {formatSessionWhen(s.date, s.endDate)}
                     {s.location ? ` · ${s.location}` : ""}
                   </div>
                 </div>
