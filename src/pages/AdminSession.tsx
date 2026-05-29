@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { deletePlayer, formatSessionWhen, getSession, setPlayerPaid, updateSession } from "../lib/sessions";
@@ -13,8 +14,23 @@ export default function AdminSession() {
     enabled: !!id,
   });
 
+  // Local edit state for the YouTube/full-match URL, reset during render
+  // whenever the server value changes (avoids setState-in-effect).
+  const serverVideoUrl = s?.fullVideoUrl ?? "";
+  const [videoUrl, setVideoUrl] = useState(serverVideoUrl);
+  const [lastServerVideoUrl, setLastServerVideoUrl] = useState(serverVideoUrl);
+  if (lastServerVideoUrl !== serverVideoUrl) {
+    setLastServerVideoUrl(serverVideoUrl);
+    setVideoUrl(serverVideoUrl);
+  }
+
   const toggleOpen = useMutation({
     mutationFn: () => updateSession(id, { isOpen: !s?.isOpen }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["session", id] }),
+  });
+
+  const saveVideoUrl = useMutation({
+    mutationFn: () => updateSession(id, { fullVideoUrl: videoUrl.trim() || null }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["session", id] }),
   });
 
@@ -63,6 +79,37 @@ export default function AdminSession() {
           {qrSrc && (
             <img src={qrSrc} alt="Payment QR"
               className="mt-4 w-40 h-40 object-contain rounded border border-base-300" />
+          )}
+        </div>
+      </section>
+
+      <section className="card bg-base-100 shadow">
+        <div className="card-body py-4 gap-2">
+          <h2 className="font-semibold text-sm opacity-70">Full match video (YouTube)</h2>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              className="input input-bordered flex-1"
+              type="url"
+              placeholder="https://youtube.com/watch?v=..."
+              value={videoUrl}
+              onChange={(e) => setVideoUrl(e.target.value)}
+            />
+            <button
+              className="btn btn-primary"
+              disabled={
+                saveVideoUrl.isPending ||
+                videoUrl.trim() === (s.fullVideoUrl ?? "")
+              }
+              onClick={() => saveVideoUrl.mutate()}
+            >
+              {saveVideoUrl.isPending ? "Saving…" : "Save"}
+            </button>
+          </div>
+          {s.fullVideoUrl && (
+            <a href={s.fullVideoUrl} target="_blank" rel="noopener noreferrer"
+              className="link link-primary text-xs break-all">
+              {s.fullVideoUrl}
+            </a>
           )}
         </div>
       </section>

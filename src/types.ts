@@ -56,6 +56,7 @@ export type Session = {
   location?: string | null;
   capacity: number;
   paymentInfo?: string | null;
+  fullVideoUrl?: string | null;
   isOpen: boolean;
   paymentQr?: StrapiMedia | null;
   players?: Player[];

@@ -110,6 +110,17 @@ export default function PublicGameView({ session, showHowItWorks = true }: Props
           readOnly
         />
 
+        {session.fullVideoUrl && (
+          <a
+            href={session.fullVideoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-error gap-2 w-full"
+          >
+            <span aria-hidden>▶</span> Watch full match here
+          </a>
+        )}
+
         {isRotation && showHowItWorks && <HowItWorks />}
       </div>
     </section>
