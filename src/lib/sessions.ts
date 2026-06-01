@@ -54,7 +54,14 @@ export async function createSession(input: CreateSessionInput): Promise<Session>
   return data.data;
 }
 
+// Czech weekday name (pondělí, úterý, …) — capitalized.
+function czechWeekday(d: Date): string {
+  const name = new Intl.DateTimeFormat("cs-CZ", { weekday: "long" }).format(d);
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
 // Format a session's date/time for display. Same-day range shows date once.
+// Prepends the Czech weekday name everywhere.
 export function formatSessionWhen(
   date?: string | null,
   endDate?: string | null,
@@ -62,13 +69,13 @@ export function formatSessionWhen(
 ): string {
   if (!date) return fallback;
   const start = new Date(date);
-  if (!endDate) return start.toLocaleString();
+  if (!endDate) return `${czechWeekday(start)} · ${start.toLocaleString()}`;
   const end = new Date(endDate);
   const timeOpts: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
   if (start.toDateString() === end.toDateString()) {
-    return `${start.toLocaleDateString()} · ${start.toLocaleTimeString([], timeOpts)} – ${end.toLocaleTimeString([], timeOpts)}`;
+    return `${czechWeekday(start)} · ${start.toLocaleDateString()} · ${start.toLocaleTimeString([], timeOpts)} – ${end.toLocaleTimeString([], timeOpts)}`;
   }
-  return `${start.toLocaleString()} – ${end.toLocaleString()}`;
+  return `${czechWeekday(start)} · ${start.toLocaleString()} – ${czechWeekday(end)} · ${end.toLocaleString()}`;
 }
 
 export async function deleteSession(documentId: string): Promise<void> {
