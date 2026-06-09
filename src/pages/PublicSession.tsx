@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
-import { formatSessionWhen, getSession, registerPlayer, markPlayerPaid } from "../lib/sessions";
+import { downloadSessionIcs, formatSessionWhen, getSession, registerPlayer, markPlayerPaid } from "../lib/sessions";
 import { mediaUrl } from "../lib/api";
 import PublicGameView from "../features/game/PublicGameView";
 
@@ -118,6 +118,15 @@ export default function PublicSession() {
             {closed && <span className="badge badge-error">closed</span>}
             {!closed && full && <span className="badge badge-error">full</span>}
           </div>
+          {s.date && (
+            <button
+              type="button"
+              onClick={() => downloadSessionIcs(s, `${window.location.origin}/s/${s.documentId}`)}
+              className="btn btn-sm btn-outline gap-1 mt-3 self-start"
+            >
+              📅 Add to calendar
+            </button>
+          )}
         </div>
       </section>
 

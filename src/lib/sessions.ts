@@ -78,6 +78,64 @@ export function formatSessionWhen(
   return `${czechWeekday(start)} · ${start.toLocaleString()} – ${czechWeekday(end)} · ${end.toLocaleString()}`;
 }
 
+// ── Calendar (.ics) export ────────────────────────────────────────────────
+const pad2 = (n: number) => n.toString().padStart(2, "0");
+
+// ISO → "20260115T100000Z" (UTC basic format per RFC 5545)
+function toIcsUtc(iso: string): string {
+  const d = new Date(iso);
+  return (
+    `${d.getUTCFullYear()}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}` +
+    `T${pad2(d.getUTCHours())}${pad2(d.getUTCMinutes())}${pad2(d.getUTCSeconds())}Z`
+  );
+}
+
+// RFC 5545 §3.3.11 text escaping
+function icsEscape(s: string): string {
+  return s.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+}
+
+export function buildSessionIcs(session: Session, url: string): string {
+  if (!session.date) return "";
+  const start = session.date;
+  // Default to 90 min if no explicit end time.
+  const end =
+    session.endDate ??
+    new Date(new Date(start).getTime() + 90 * 60 * 1000).toISOString();
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//fotbal-2026//EN",
+    "CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT",
+    `UID:session-${session.documentId}@fotbal-2026`,
+    `DTSTAMP:${toIcsUtc(new Date().toISOString())}`,
+    `DTSTART:${toIcsUtc(start)}`,
+    `DTEND:${toIcsUtc(end)}`,
+    `SUMMARY:${icsEscape(session.title)}`,
+    session.location ? `LOCATION:${icsEscape(session.location)}` : "",
+    `URL:${url}`,
+    `DESCRIPTION:${icsEscape(`Details: ${url}`)}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].filter(Boolean);
+  return lines.join("\r\n");
+}
+
+export function downloadSessionIcs(session: Session, url: string): void {
+  const ics = buildSessionIcs(session, url);
+  if (!ics) return;
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const href = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = href;
+  a.download = `${session.title.replace(/[^a-z0-9-]+/gi, "-") || "session"}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(href);
+}
+
 export async function deleteSession(documentId: string): Promise<void> {
   await api.delete(`/sessions/${documentId}`);
 }
