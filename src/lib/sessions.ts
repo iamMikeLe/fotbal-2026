@@ -60,6 +60,14 @@ function czechWeekday(d: Date): string {
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
+// A session moves to "past" once its end (or start, if no end) time has elapsed,
+// regardless of whether it was ever explicitly closed.
+export function isSessionPast(session: Pick<Session, "date" | "endDate">): boolean {
+  const ref = session.endDate ?? session.date;
+  if (!ref) return false;
+  return new Date(ref).getTime() < Date.now();
+}
+
 // Format a session's date/time for display. Same-day range shows date once.
 // Prepends the Czech weekday name everywhere.
 export function formatSessionWhen(

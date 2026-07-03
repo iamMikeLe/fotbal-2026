@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { formatSessionWhen, listSessions } from "../lib/sessions";
+import { formatSessionWhen, isSessionPast, listSessions } from "../lib/sessions";
 import type { Session } from "../types";
 
 function sortByDateDesc(a: Session, b: Session): number {
@@ -15,9 +15,11 @@ export default function Home() {
     queryFn: listSessions,
   });
 
-  const active = sessions.filter((s) => s.isOpen).sort(sortByDateDesc);
+  const active = sessions
+    .filter((s) => s.isOpen && !isSessionPast(s))
+    .sort(sortByDateDesc);
   const past = sessions
-    .filter((s) => !s.isOpen && s.mode && (s.teams?.length ?? 0) > 0)
+    .filter((s) => isSessionPast(s) || (!s.isOpen && s.mode && (s.teams?.length ?? 0) > 0))
     .sort(sortByDateDesc);
 
   if (isLoading) {
