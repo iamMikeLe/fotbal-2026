@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { formatSessionWhen, listSessions } from "../lib/sessions";
 import type { Session } from "../types";
 
-// Sort newest first by date (fallback to createdAt when date is missing).
 function sortByDateDesc(a: Session, b: Session): number {
   const ad = a.date ?? a.createdAt;
   const bd = b.date ?? b.createdAt;
@@ -16,47 +15,152 @@ export default function Home() {
     queryFn: listSessions,
   });
 
-  // Hide sessions that never had a game configured (no mode / no teams).
-  const sorted = sessions
-    .filter((s) => s.mode && (s.teams?.length ?? 0) > 0)
+  const active = sessions.filter((s) => s.isOpen).sort(sortByDateDesc);
+  const past = sessions
+    .filter((s) => !s.isOpen && s.mode && (s.teams?.length ?? 0) > 0)
     .sort(sortByDateDesc);
 
-  return (
-    <div className="space-y-6">
-      <section className="card bg-base-100 shadow">
-        <div className="card-body">
-          <h1 className="card-title">Past games</h1>
-          <p className="text-sm opacity-70">
-            Browse previous soccer sessions and their results.
-          </p>
-        </div>
-      </section>
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-16">
+        <span className="loading loading-spinner loading-lg" />
+      </div>
+    );
+  }
 
-      {isLoading ? (
-        <span className="loading loading-spinner" />
-      ) : sorted.length === 0 ? (
-        <p className="opacity-60">No sessions yet.</p>
-      ) : (
-        <ul className="space-y-2">
-          {sorted.map((s) => (
-            <li key={s.documentId} className="card bg-base-100 shadow-sm">
-              <Link
-                to={`/past/${s.documentId}`}
-                className="card-body p-4 flex-row items-center justify-between gap-3 hover:bg-base-200 rounded-2xl"
-              >
-                <div className="min-w-0">
-                  <div className="font-medium truncate">{s.title}</div>
-                  <div className="text-xs opacity-60 truncate">
-                    {formatSessionWhen(s.date, s.endDate)}
-                    {s.location ? ` · ${s.location}` : ""}
-                  </div>
-                </div>
-                <span className="opacity-50 shrink-0">›</span>
-              </Link>
-            </li>
+  return (
+    <div className="space-y-10">
+      {active.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="text-xs font-bold uppercase tracking-widest opacity-50 px-1">
+            Next game
+          </h2>
+          {active.map((s) => (
+            <ActiveCard key={s.documentId} session={s} />
           ))}
-        </ul>
+        </section>
       )}
+
+      <section className="space-y-3">
+        <h2 className="text-xs font-bold uppercase tracking-widest opacity-50 px-1">
+          Past games
+        </h2>
+        {past.length === 0 ? (
+          <p className="opacity-60 text-sm px-1">No past sessions yet.</p>
+        ) : (
+          <ul className="space-y-2">
+            {past.map((s) => (
+              <PastRow key={s.documentId} session={s} />
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
+  );
+}
+
+function ActiveCard({ session: s }: { session: Session }) {
+  const players = s.players ?? [];
+  const full = players.length >= s.capacity;
+  const pct = Math.min((players.length / s.capacity) * 100, 100);
+
+  return (
+    <Link to={`/s/${s.documentId}`} className="block">
+      <div className="card bg-primary text-primary-content shadow-xl hover:brightness-110 active:scale-[0.99] transition-all">
+        <div className="card-body p-5 gap-4">
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="text-xl font-bold leading-tight">{s.title}</h2>
+            <span
+              className={`badge badge-lg shrink-0 font-semibold border-0 ${
+                full
+                  ? "bg-error text-error-content"
+                  : "bg-white/25 text-primary-content"
+              }`}
+            >
+              {full ? "Full" : "Open"}
+            </span>
+          </div>
+
+          <div className="space-y-1.5 text-sm opacity-90">
+            {s.date && (
+              <div className="flex items-center gap-2">
+                <span>📅</span>
+                <span>{formatSessionWhen(s.date, s.endDate)}</span>
+              </div>
+            )}
+            {s.location && (
+              <div className="flex items-center gap-2">
+                <span>📍</span>
+                <span>{s.location}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-sm font-medium">
+              <span>
+                {players.length} / {s.capacity} registered
+              </span>
+              {!full && (
+                <span className="opacity-70">
+                  {s.capacity - players.length} spots left
+                </span>
+              )}
+            </div>
+            <div className="w-full bg-white/20 rounded-full h-1.5">
+              <div
+                className="bg-white/80 h-1.5 rounded-full transition-all"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end">
+            <span className="btn btn-sm bg-white/20 hover:bg-white/30 border-0 text-primary-content font-semibold">
+              {full ? "View session" : "Register now"} →
+            </span>
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+function PastRow({ session: s }: { session: Session }) {
+  const players = s.players ?? [];
+  const paidCount = players.filter((p) => p.paid).length;
+
+  return (
+    <li>
+      <Link
+        to={`/past/${s.documentId}`}
+        className="card bg-base-100 shadow-sm hover:bg-base-200 active:scale-[0.99] transition-all block"
+      >
+        <div className="card-body p-4 flex-row items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="font-semibold truncate">{s.title}</div>
+            <div className="text-xs opacity-60 truncate mt-0.5">
+              {formatSessionWhen(s.date, s.endDate)}
+              {s.location ? ` · ${s.location}` : ""}
+            </div>
+            {(s.fullVideoUrl || players.length > 0) && (
+              <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                {s.fullVideoUrl && (
+                  <span className="badge badge-xs badge-ghost gap-1">
+                    ▶ video
+                  </span>
+                )}
+                {players.length > 0 && (
+                  <span className="badge badge-xs badge-ghost">
+                    {paidCount}/{players.length} paid
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+          <span className="opacity-40 shrink-0 text-lg">›</span>
+        </div>
+      </Link>
+    </li>
   );
 }

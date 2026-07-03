@@ -142,7 +142,7 @@ export async function deleteSession(documentId: string): Promise<void> {
 
 export async function updateSession(
   documentId: string,
-  patch: Partial<Pick<Session, "isOpen" | "title" | "location" | "date" | "endDate" | "paymentInfo" | "fullVideoUrl">>
+  patch: Partial<Pick<Session, "isOpen" | "title" | "location" | "date" | "endDate" | "paymentInfo" | "fullVideoUrl" | "description">>
 ): Promise<Session> {
   const { data } = await api.put<Wrap<Session>>(
     `/sessions/${documentId}`,

@@ -24,6 +24,15 @@ export default function AdminSession() {
     setVideoUrl(serverVideoUrl);
   }
 
+  // Same pattern for description / match recap text.
+  const serverDescription = s?.description ?? "";
+  const [description, setDescription] = useState(serverDescription);
+  const [lastServerDescription, setLastServerDescription] = useState(serverDescription);
+  if (lastServerDescription !== serverDescription) {
+    setLastServerDescription(serverDescription);
+    setDescription(serverDescription);
+  }
+
   const toggleOpen = useMutation({
     mutationFn: () => updateSession(id, { isOpen: !s?.isOpen }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["session", id] }),
@@ -31,6 +40,11 @@ export default function AdminSession() {
 
   const saveVideoUrl = useMutation({
     mutationFn: () => updateSession(id, { fullVideoUrl: videoUrl.trim() || null }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["session", id] }),
+  });
+
+  const saveDescription = useMutation({
+    mutationFn: () => updateSession(id, { description: description.trim() || null }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["session", id] }),
   });
 
@@ -111,6 +125,28 @@ export default function AdminSession() {
               {s.fullVideoUrl}
             </a>
           )}
+        </div>
+      </section>
+
+      <section className="card bg-base-100 shadow">
+        <div className="card-body py-4 gap-2">
+          <h2 className="font-semibold text-sm opacity-70">Match recap (shown on past game page)</h2>
+          <textarea
+            className="textarea textarea-bordered w-full min-h-28 text-sm"
+            placeholder="Write a short summary of what happened in this session…"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+          <button
+            className="btn btn-primary btn-sm self-end"
+            disabled={
+              saveDescription.isPending ||
+              description.trim() === (s.description ?? "")
+            }
+            onClick={() => saveDescription.mutate()}
+          >
+            {saveDescription.isPending ? "Saving…" : "Save recap"}
+          </button>
         </div>
       </section>
 
