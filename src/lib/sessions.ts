@@ -205,6 +205,18 @@ export async function cancelPlayer(
   return data.data;
 }
 
+// Public re-registration after canceling: requires the same phone number used
+// to register originally, and is subject to the same capacity/open checks.
+export async function reregisterPlayer(
+  documentId: string,
+  phone: string
+): Promise<Player> {
+  const { data } = await api.put<Wrap<Player>>(`/players/${documentId}`, {
+    data: { canceled: false, phone: phone.trim() },
+  });
+  return data.data;
+}
+
 // Admin-only: unconditional toggle (uses JWT).
 export async function setPlayerPaid(
   documentId: string,

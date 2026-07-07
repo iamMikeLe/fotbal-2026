@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
-import { downloadSessionIcs, formatSessionWhen, getSession, registerPlayer, markPlayerPaid, cancelPlayer } from "../lib/sessions";
+import { downloadSessionIcs, formatSessionWhen, getSession, registerPlayer, markPlayerPaid, cancelPlayer, reregisterPlayer } from "../lib/sessions";
 import { mediaUrl } from "../lib/api";
 import PublicGameView from "../features/game/PublicGameView";
 
@@ -42,6 +42,11 @@ export default function PublicSession() {
   const [cancelFor, setCancelFor] = useState<{ documentId: string; name: string } | null>(null);
   const [cancelPhone, setCancelPhone] = useState("");
   const [cancelError, setCancelError] = useState<string | null>(null);
+
+  // Per-player re-registration dialog state
+  const [reregisterFor, setReregisterFor] = useState<{ documentId: string; name: string } | null>(null);
+  const [reregisterPhone, setReregisterPhone] = useState("");
+  const [reregisterError, setReregisterError] = useState<string | null>(null);
 
   const [copied, setCopied] = useState(false);
   const copyPaymentInfo = async () => {
@@ -89,6 +94,15 @@ export default function PublicSession() {
     onError: (err) => setCancelError(apiErrorMessage(err) || "Could not cancel registration"),
   });
 
+  const reregister = useMutation({
+    mutationFn: ({ pid, ph }: { pid: string; ph: string }) => reregisterPlayer(pid, ph),
+    onSuccess: () => {
+      setReregisterFor(null); setReregisterPhone(""); setReregisterError(null);
+      qc.invalidateQueries({ queryKey: ["session", id] });
+    },
+    onError: (err) => setReregisterError(apiErrorMessage(err) || "Could not re-register"),
+  });
+
   if (isLoading) return <span className="loading loading-spinner" />;
   if (error || !s) return <p>Session not found.</p>;
 
@@ -129,6 +143,17 @@ export default function PublicSession() {
     if (!isValidPhone(trimmed))
       return setCancelError("Phone must be exactly 9 digits");
     cancel.mutate({ pid: cancelFor.documentId, ph: trimmed });
+  };
+
+  const onConfirmReregister = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reregisterFor) return;
+    setReregisterError(null);
+    const trimmed = reregisterPhone.trim();
+    if (!trimmed) return setReregisterError("Phone number is required");
+    if (!isValidPhone(trimmed))
+      return setReregisterError("Phone must be exactly 9 digits");
+    reregister.mutate({ pid: reregisterFor.documentId, ph: trimmed });
   };
 
   return (
@@ -299,7 +324,21 @@ export default function PublicSession() {
                         {i + 1}. {p.name}
                       </div>
                     </div>
-                    <span className="badge badge-sm badge-error badge-outline">Canceled</span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="badge badge-sm badge-error badge-outline">Canceled</span>
+                      {!closed && !full && (
+                        <button
+                          className="btn btn-xs btn-outline btn-success"
+                          onClick={() => {
+                            setReregisterFor({ documentId: p.documentId, name: p.name });
+                            setReregisterPhone("");
+                            setReregisterError(null);
+                          }}
+                        >
+                          Re-register
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </li>
               ))}
@@ -350,8 +389,8 @@ export default function PublicSession() {
             <p className="text-sm opacity-70 mt-1">
               Enter the phone number you used when registering as
               <span className="font-medium"> {cancelFor.name}</span> to confirm
-              you no longer want to come. This can't be undone — you'll need to
-              register again if you change your mind.
+              you no longer want to come. You can re-register later from the
+              "Wall of Shame" list below if you change your mind.
             </p>
             <form onSubmit={onConfirmCancel} className="space-y-3 mt-3">
               <input className="input input-bordered w-full" type="tel"
@@ -373,6 +412,39 @@ export default function PublicSession() {
           </div>
           <form method="dialog" className="modal-backdrop">
             <button onClick={() => { setCancelFor(null); setCancelError(null); }}>close</button>
+          </form>
+        </dialog>
+      )}
+
+      {reregisterFor && (
+        <dialog open className="modal modal-bottom sm:modal-middle">
+          <div className="modal-box">
+            <h3 className="font-bold text-lg">Re-register?</h3>
+            <p className="text-sm opacity-70 mt-1">
+              Enter the phone number you originally registered with as
+              <span className="font-medium"> {reregisterFor.name}</span> to
+              confirm your spot again.
+            </p>
+            <form onSubmit={onConfirmReregister} className="space-y-3 mt-3">
+              <input className="input input-bordered w-full" type="tel"
+                value={reregisterPhone} onChange={(e) => setReregisterPhone(e.target.value)}
+                inputMode="numeric" pattern="[0-9]{9}" maxLength={9}
+                placeholder="9-digit phone" autoFocus required />
+              {reregisterError && <div className="alert alert-error py-2 text-sm">{reregisterError}</div>}
+              <div className="modal-action mt-1">
+                <button type="button" className="btn btn-ghost"
+                  onClick={() => { setReregisterFor(null); setReregisterError(null); }}>
+                  Back
+                </button>
+                <button type="submit" disabled={reregister.isPending} className="btn btn-success">
+                  {reregister.isPending && <span className="loading loading-spinner loading-sm" />}
+                  {reregister.isPending ? "Confirming…" : "Confirm re-registration"}
+                </button>
+              </div>
+            </form>
+          </div>
+          <form method="dialog" className="modal-backdrop">
+            <button onClick={() => { setReregisterFor(null); setReregisterError(null); }}>close</button>
           </form>
         </dialog>
       )}
