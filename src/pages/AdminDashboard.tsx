@@ -9,7 +9,16 @@ import {
   uploadFile,
 } from "../lib/sessions";
 import { mediaUrl } from "../lib/api";
+import type { StrapiMedia } from "../types";
 
+const NEW_PAYMENT_OPTION = "__new__";
+
+type PaymentOption = {
+  key: string;
+  label: string;
+  paymentInfo: string;
+  paymentQr: StrapiMedia | null;
+};
 
 export default function AdminDashboard() {
   const qc = useQueryClient();
@@ -18,14 +27,21 @@ export default function AdminDashboard() {
     queryFn: listSessions,
   });
 
-  // Reusable defaults from the most recent session that has them, so the admin
-  // sets payment info / QR once and they auto-fill for future sessions.
-  const defaults = useMemo(() => {
-    const latest = sessions.find((s) => s.paymentInfo || s.paymentQr);
-    return {
-      paymentInfo: latest?.paymentInfo ?? "",
-      paymentQr: latest?.paymentQr ?? null,
-    };
+  // Every distinct payment info/QR combo used across past sessions, most
+  // recent first, so the admin can pick one instead of retyping it.
+  const paymentOptions = useMemo<PaymentOption[]>(() => {
+    const seen = new Map<string, PaymentOption>();
+    for (const s of sessions) {
+      if (!s.paymentInfo && !s.paymentQr) continue;
+      const key = `${s.paymentInfo ?? ""}|${s.paymentQr?.id ?? ""}`;
+      if (seen.has(key)) continue;
+      const firstLine = (s.paymentInfo ?? "").split("\n")[0].trim();
+      const label =
+        (firstLine.length > 40 ? `${firstLine.slice(0, 40)}…` : firstLine) ||
+        (s.paymentQr ? "QR code only" : "Saved payment");
+      seen.set(key, { key, label, paymentInfo: s.paymentInfo ?? "", paymentQr: s.paymentQr ?? null });
+    }
+    return Array.from(seen.values());
   }, [sessions]);
 
   const [title, setTitle] = useState("");
@@ -33,16 +49,28 @@ export default function AdminDashboard() {
   const [endDate, setEndDate] = useState("");
   const [location, setLocation] = useState("");
   const [capacity, setCapacity] = useState(15);
-  // Track user edits separately so defaults can update without clobbering input.
-  const [paymentInfoEdited, setPaymentInfoEdited] = useState(false);
+  const [paymentOptionKey, setPaymentOptionKey] = useState(NEW_PAYMENT_OPTION);
   const [paymentInfoValue, setPaymentInfoValue] = useState("");
+  const [selectedQr, setSelectedQr] = useState<StrapiMedia | null>(null);
   const [qr, setQr] = useState<File | null>(null);
   const [qrCleared, setQrCleared] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Effective values: user overrides take priority, otherwise use defaults.
-  const paymentInfo = paymentInfoEdited ? paymentInfoValue : defaults.paymentInfo;
-  const reusedQr = qrCleared ? null : defaults.paymentQr;
+  const reusedQr = qrCleared ? null : selectedQr;
+
+  const onSelectPaymentOption = (key: string) => {
+    setPaymentOptionKey(key);
+    setQr(null);
+    setQrCleared(false);
+    if (key === NEW_PAYMENT_OPTION) {
+      setPaymentInfoValue("");
+      setSelectedQr(null);
+      return;
+    }
+    const option = paymentOptions.find((o) => o.key === key);
+    setPaymentInfoValue(option?.paymentInfo ?? "");
+    setSelectedQr(option?.paymentQr ?? null);
+  };
 
   const create = useMutation({
     mutationFn: async () => {
@@ -55,13 +83,13 @@ export default function AdminDashboard() {
         endDate: endDate || undefined,
         location: location || undefined,
         capacity,
-        paymentInfo: paymentInfo || undefined,
+        paymentInfo: paymentInfoValue || undefined,
         paymentQrId,
       });
     },
     onSuccess: () => {
       setTitle(""); setDate(""); setEndDate(""); setLocation(""); setCapacity(15);
-      setPaymentInfoEdited(false); setPaymentInfoValue("");
+      setPaymentOptionKey(NEW_PAYMENT_OPTION); setPaymentInfoValue(""); setSelectedQr(null);
       setQr(null); setQrCleared(false); setError(null);
       qc.invalidateQueries({ queryKey: ["sessions"] });
     },
@@ -102,6 +130,19 @@ export default function AdminDashboard() {
               value={location} onChange={(e) => setLocation(e.target.value)} />
             <input className="input input-bordered" type="number" min={1} max={50}
               value={capacity} onChange={(e) => setCapacity(Number(e.target.value))} />
+            {paymentOptions.length > 0 && (
+              <label className="form-control sm:col-span-2">
+                <span className="label-text text-xs opacity-60">Payment info</span>
+                <select className="select select-bordered w-full"
+                  value={paymentOptionKey}
+                  onChange={(e) => onSelectPaymentOption(e.target.value)}>
+                  <option value={NEW_PAYMENT_OPTION}>New (type manually)</option>
+                  {paymentOptions.map((o) => (
+                    <option key={o.key} value={o.key}>{o.label}</option>
+                  ))}
+                </select>
+              </label>
+            )}
             <div className="flex flex-col gap-1.5">
               <input className="file-input file-input-bordered w-full" type="file" accept="image/*"
                 onChange={(e) => setQr(e.target.files?.[0] || null)} />
@@ -109,7 +150,7 @@ export default function AdminDashboard() {
                 <div className="flex items-center gap-2 text-xs opacity-70">
                   <img src={mediaUrl(reusedQr.url) ?? ""} alt="Saved QR"
                     className="w-8 h-8 object-contain rounded border border-base-300 bg-base-100" />
-                  <span>Reusing saved QR</span>
+                  <span>Using selected QR</span>
                   <button type="button" className="btn btn-ghost btn-xs ml-auto"
                     onClick={() => setQrCleared(true)}>Clear</button>
                 </div>
@@ -117,8 +158,8 @@ export default function AdminDashboard() {
             </div>
             <textarea className="textarea textarea-bordered sm:col-span-2"
               placeholder="Payment info (IBAN, notes...)" rows={2}
-              value={paymentInfo}
-              onChange={(e) => { setPaymentInfoEdited(true); setPaymentInfoValue(e.target.value); }} />
+              value={paymentInfoValue}
+              onChange={(e) => setPaymentInfoValue(e.target.value)} />
             {error && <div className="alert alert-error py-2 text-sm sm:col-span-2">{error}</div>}
             <button type="submit" disabled={create.isPending} className="btn btn-primary sm:col-span-2">
               {create.isPending && <span className="loading loading-spinner loading-sm" />}
