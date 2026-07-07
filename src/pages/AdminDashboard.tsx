@@ -27,15 +27,18 @@ export default function AdminDashboard() {
     queryFn: listSessions,
   });
 
-  // Every distinct payment info/QR combo used across past sessions, most
-  // recent first, so the admin can pick one instead of retyping it.
+  // Every distinct payment info used across past sessions, most recent first,
+  // so the admin can pick one instead of retyping it. Deduped by the info
+  // text itself (not the QR media id) — re-uploading the same QR image for
+  // the same note would otherwise get a new media id and show as a "duplicate".
   const paymentOptions = useMemo<PaymentOption[]>(() => {
     const seen = new Map<string, PaymentOption>();
     for (const s of sessions) {
       if (!s.paymentInfo && !s.paymentQr) continue;
-      const key = `${s.paymentInfo ?? ""}|${s.paymentQr?.id ?? ""}`;
+      const normalizedInfo = (s.paymentInfo ?? "").replace(/\r\n/g, "\n").trim();
+      const key = normalizedInfo || `qr:${s.paymentQr?.id ?? "none"}`;
       if (seen.has(key)) continue;
-      const firstLine = (s.paymentInfo ?? "").split("\n")[0].trim();
+      const firstLine = normalizedInfo.split("\n")[0];
       const label =
         (firstLine.length > 40 ? `${firstLine.slice(0, 40)}…` : firstLine) ||
         (s.paymentQr ? "QR code only" : "Saved payment");
