@@ -130,9 +130,26 @@ export function buildSessionIcs(session: Session, url: string): string {
   return lines.join("\r\n");
 }
 
+// Facebook/Messenger/Instagram etc. open links in an embedded in-app browser
+// that blocks blob: downloads and the `download` attribute entirely — there's
+// no way to make the native "Add to Calendar" flow work inside them.
+export function isInAppBrowser(): boolean {
+  const ua = navigator.userAgent || "";
+  return /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|MicroMessenger|TikTok/i.test(ua);
+}
+
 export function downloadSessionIcs(session: Session, url: string): void {
   const ics = buildSessionIcs(session, url);
   if (!ics) return;
+
+  if (isInAppBrowser()) {
+    // Blob/download-attribute downloads don't work in these webviews; a plain
+    // data: URI navigation is the only thing with a chance of being handled
+    // (and still may not work — the button shows a hint to open in a real browser).
+    window.open(`data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`, "_blank");
+    return;
+  }
+
   const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
   const href = URL.createObjectURL(blob);
   const a = document.createElement("a");

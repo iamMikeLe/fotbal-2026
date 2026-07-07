@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
-import { downloadSessionIcs, formatSessionWhen, getSession, registerPlayer, markPlayerPaid, cancelPlayer, reregisterPlayer } from "../lib/sessions";
+import { downloadSessionIcs, formatSessionWhen, getSession, registerPlayer, markPlayerPaid, cancelPlayer, reregisterPlayer, isInAppBrowser } from "../lib/sessions";
 import { mediaUrl } from "../lib/api";
 import PublicGameView from "../features/game/PublicGameView";
 
@@ -171,13 +171,22 @@ export default function PublicSession() {
             {!closed && full && <span className="badge badge-error">full</span>}
           </div>
           {s.date && (
-            <button
-              type="button"
-              onClick={() => downloadSessionIcs(s, `${window.location.origin}/s/${s.documentId}`)}
-              className="btn btn-sm btn-outline gap-1 mt-3 self-start"
-            >
-              📅 Add to calendar
-            </button>
+            <div className="mt-3">
+              <button
+                type="button"
+                onClick={() => downloadSessionIcs(s, `${window.location.origin}/s/${s.documentId}`)}
+                className="btn btn-sm btn-outline gap-1 self-start"
+              >
+                📅 Add to calendar
+              </button>
+              {isInAppBrowser() && (
+                <p className="text-xs opacity-60 mt-1">
+                  Calendar download doesn't work in the Facebook/Messenger/Instagram
+                  in-app browser — tap ⋯ (or the share icon) and choose "Open in
+                  browser" first.
+                </p>
+              )}
+            </div>
           )}
         </div>
       </section>
