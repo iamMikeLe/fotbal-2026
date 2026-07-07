@@ -194,6 +194,17 @@ export async function markPlayerPaid(
   return data.data;
 }
 
+// Public self-removal: requires the player's own phone number as confirmation.
+export async function cancelPlayer(
+  documentId: string,
+  phone: string
+): Promise<Player> {
+  const { data } = await api.put<Wrap<Player>>(`/players/${documentId}`, {
+    data: { canceled: true, phone: phone.trim() },
+  });
+  return data.data;
+}
+
 // Admin-only: unconditional toggle (uses JWT).
 export async function setPlayerPaid(
   documentId: string,

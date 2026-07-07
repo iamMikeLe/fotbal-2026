@@ -12,6 +12,7 @@ export type Player = {
   name: string;
   phone?: string | null;
   paid: boolean;
+  canceled: boolean;
   createdAt: string;
   team?: { id: number; documentId: string } | null;
 };

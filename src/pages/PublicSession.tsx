@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
-import { downloadSessionIcs, formatSessionWhen, getSession, registerPlayer, markPlayerPaid } from "../lib/sessions";
+import { downloadSessionIcs, formatSessionWhen, getSession, registerPlayer, markPlayerPaid, cancelPlayer } from "../lib/sessions";
 import { mediaUrl } from "../lib/api";
 import PublicGameView from "../features/game/PublicGameView";
 
@@ -38,6 +38,11 @@ export default function PublicSession() {
   const [payPhone, setPayPhone] = useState("");
   const [payError, setPayError] = useState<string | null>(null);
 
+  // Per-player cancel-registration dialog state
+  const [cancelFor, setCancelFor] = useState<{ documentId: string; name: string } | null>(null);
+  const [cancelPhone, setCancelPhone] = useState("");
+  const [cancelError, setCancelError] = useState<string | null>(null);
+
   const [copied, setCopied] = useState(false);
   const copyPaymentInfo = async () => {
     if (!s?.paymentInfo) return;
@@ -51,9 +56,11 @@ export default function PublicSession() {
   };
 
   const players = s?.players ?? [];
-  const full = s ? players.length >= s.capacity : false;
+  const activePlayers = players.filter((p) => !p.canceled);
+  const canceledPlayers = players.filter((p) => p.canceled);
+  const full = s ? activePlayers.length >= s.capacity : false;
   const isDuplicate = (n: string) =>
-    players.some((p) => p.name.trim().toLowerCase() === n.trim().toLowerCase());
+    activePlayers.some((p) => p.name.trim().toLowerCase() === n.trim().toLowerCase());
 
   const register = useMutation({
     mutationFn: () => registerPlayer(id, { name, phone }),
@@ -71,6 +78,15 @@ export default function PublicSession() {
       qc.invalidateQueries({ queryKey: ["session", id] });
     },
     onError: (err) => setPayError(apiErrorMessage(err) || "Could not mark as paid"),
+  });
+
+  const cancel = useMutation({
+    mutationFn: ({ pid, ph }: { pid: string; ph: string }) => cancelPlayer(pid, ph),
+    onSuccess: () => {
+      setCancelFor(null); setCancelPhone(""); setCancelError(null);
+      qc.invalidateQueries({ queryKey: ["session", id] });
+    },
+    onError: (err) => setCancelError(apiErrorMessage(err) || "Could not cancel registration"),
   });
 
   if (isLoading) return <span className="loading loading-spinner" />;
@@ -104,6 +120,17 @@ export default function PublicSession() {
     pay.mutate({ pid: payFor.documentId, ph: trimmed });
   };
 
+  const onConfirmCancel = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cancelFor) return;
+    setCancelError(null);
+    const trimmed = cancelPhone.trim();
+    if (!trimmed) return setCancelError("Phone number is required");
+    if (!isValidPhone(trimmed))
+      return setCancelError("Phone must be exactly 9 digits");
+    cancel.mutate({ pid: cancelFor.documentId, ph: trimmed });
+  };
+
   return (
     <div className="space-y-6">
       <section className="card bg-base-100 shadow">
@@ -113,7 +140,7 @@ export default function PublicSession() {
             {formatSessionWhen(s.date, s.endDate, "Date TBA")} · {s.location || "Location TBA"}
           </p>
           <div className="mt-2 flex items-center gap-2">
-            <span className="font-medium">{players.length}</span>
+            <span className="font-medium">{activePlayers.length}</span>
             <span className="opacity-60">/ {s.capacity} registered</span>
             {closed && <span className="badge badge-error">closed</span>}
             {!closed && full && <span className="badge badge-error">full</span>}
@@ -204,14 +231,14 @@ export default function PublicSession() {
 
       <details className="collapse collapse-arrow bg-base-100 shadow" open>
         <summary className="collapse-title font-semibold text-lg">
-          Players ({players.length})
+          Players ({activePlayers.length})
         </summary>
         <div className="collapse-content">
-          {players.length === 0 ? (
+          {activePlayers.length === 0 ? (
             <p className="opacity-60">Be the first to register.</p>
           ) : (
             <ol className="space-y-2">
-              {players.map((p, i) => (
+              {activePlayers.map((p, i) => (
                 <li key={p.documentId} className="card bg-base-200 shadow-sm">
                   <div className="card-body p-3 flex-row items-center justify-between gap-2">
                     <div className="min-w-0">
@@ -238,6 +265,16 @@ export default function PublicSession() {
                           Mark paid
                         </button>
                       )}
+                      <button
+                        className="btn btn-xs btn-outline btn-error"
+                        onClick={() => {
+                          setCancelFor({ documentId: p.documentId, name: p.name });
+                          setCancelPhone("");
+                          setCancelError(null);
+                        }}
+                      >
+                        Can't come
+                      </button>
                     </div>
                   </div>
                 </li>
@@ -246,6 +283,30 @@ export default function PublicSession() {
           )}
         </div>
       </details>
+
+      {canceledPlayers.length > 0 && (
+        <details className="collapse collapse-arrow bg-base-100 shadow">
+          <summary className="collapse-title font-semibold text-lg">
+            Wall of Shame — bailed ({canceledPlayers.length})
+          </summary>
+          <div className="collapse-content">
+            <ol className="space-y-2">
+              {canceledPlayers.map((p, i) => (
+                <li key={p.documentId} className="card bg-base-200 shadow-sm opacity-60">
+                  <div className="card-body p-3 flex-row items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-medium truncate line-through">
+                        {i + 1}. {p.name}
+                      </div>
+                    </div>
+                    <span className="badge badge-sm badge-error badge-outline">Canceled</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </details>
+      )}
 
       <PublicGameView session={s} />
 
@@ -278,6 +339,40 @@ export default function PublicSession() {
           </div>
           <form method="dialog" className="modal-backdrop">
             <button onClick={() => { setPayFor(null); setPayError(null); }}>close</button>
+          </form>
+        </dialog>
+      )}
+
+      {cancelFor && (
+        <dialog open className="modal modal-bottom sm:modal-middle">
+          <div className="modal-box">
+            <h3 className="font-bold text-lg">Cancel your spot?</h3>
+            <p className="text-sm opacity-70 mt-1">
+              Enter the phone number you used when registering as
+              <span className="font-medium"> {cancelFor.name}</span> to confirm
+              you no longer want to come. This can't be undone — you'll need to
+              register again if you change your mind.
+            </p>
+            <form onSubmit={onConfirmCancel} className="space-y-3 mt-3">
+              <input className="input input-bordered w-full" type="tel"
+                value={cancelPhone} onChange={(e) => setCancelPhone(e.target.value)}
+                inputMode="numeric" pattern="[0-9]{9}" maxLength={9}
+                placeholder="9-digit phone" autoFocus required />
+              {cancelError && <div className="alert alert-error py-2 text-sm">{cancelError}</div>}
+              <div className="modal-action mt-1">
+                <button type="button" className="btn btn-ghost"
+                  onClick={() => { setCancelFor(null); setCancelError(null); }}>
+                  Back
+                </button>
+                <button type="submit" disabled={cancel.isPending} className="btn btn-error">
+                  {cancel.isPending && <span className="loading loading-spinner loading-sm" />}
+                  {cancel.isPending ? "Canceling…" : "Confirm cancellation"}
+                </button>
+              </div>
+            </form>
+          </div>
+          <form method="dialog" className="modal-backdrop">
+            <button onClick={() => { setCancelFor(null); setCancelError(null); }}>close</button>
           </form>
         </dialog>
       )}
