@@ -1,7 +1,23 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { formatSessionWhen, isSessionPast, listSessions } from "../lib/sessions";
+import { formatSessionWhen, isSessionPast, isUrlLike, listSessions } from "../lib/sessions";
 import type { Session } from "../types";
+
+function LocationLink({ location, className }: { location: string; className?: string }) {
+  if (!isUrlLike(location)) return <span className={className}>{location}</span>;
+  const href = /^https?:\/\//i.test(location) ? location : `https://${location}`;
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={(e) => e.stopPropagation()}
+      className={`underline underline-offset-2 hover:opacity-80 ${className ?? ""}`}
+    >
+      {location}
+    </a>
+  );
+}
 
 function sortByDateDesc(a: Session, b: Session): number {
   const ad = a.date ?? a.createdAt;
@@ -62,14 +78,17 @@ export default function Home() {
 }
 
 function ActiveCard({ session: s }: { session: Session }) {
+  const navigate = useNavigate();
   const players = s.players ?? [];
   const full = players.length >= s.capacity;
   const pct = Math.min((players.length / s.capacity) * 100, 100);
 
   return (
-    <Link to={`/s/${s.documentId}`} className="block">
-      <div className="card bg-primary text-primary-content shadow-xl hover:brightness-110 active:scale-[0.99] transition-all">
-        <div className="card-body p-5 gap-4">
+    <div
+      onClick={() => navigate(`/s/${s.documentId}`)}
+      className="card bg-primary text-primary-content shadow-xl hover:brightness-110 active:scale-[0.99] transition-all cursor-pointer"
+    >
+      <div className="card-body p-5 gap-4">
           <div className="flex items-start justify-between gap-3">
             <h2 className="text-xl font-bold leading-tight">{s.title}</h2>
             <span
@@ -93,7 +112,7 @@ function ActiveCard({ session: s }: { session: Session }) {
             {s.location && (
               <div className="flex items-center gap-2">
                 <span>📍</span>
-                <span>{s.location}</span>
+                <LocationLink location={s.location} />
               </div>
             )}
           </div>
@@ -124,7 +143,7 @@ function ActiveCard({ session: s }: { session: Session }) {
           </div>
         </div>
       </div>
-    </Link>
+    </div>
   );
 }
 

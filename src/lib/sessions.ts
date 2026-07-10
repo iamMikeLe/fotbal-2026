@@ -60,6 +60,14 @@ function czechWeekday(d: Date): string {
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
+// Whether a location string looks like a clickable URL (bare domains like
+// "maps.app.goo.gl/xyz" count too, not just ones with an explicit scheme).
+export function isUrlLike(location: string): boolean {
+  const trimmed = location.trim();
+  if (/^https?:\/\//i.test(trimmed)) return true;
+  return /^[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(trimmed);
+}
+
 // A session moves to "past" once its end (or start, if no end) time has elapsed,
 // regardless of whether it was ever explicitly closed.
 export function isSessionPast(session: Pick<Session, "date" | "endDate">): boolean {
