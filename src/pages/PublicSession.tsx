@@ -274,7 +274,7 @@ export default function PublicSession() {
             <ol className="space-y-2">
               {activePlayers.map((p, i) => (
                 <li key={p.documentId} className="card bg-base-200 shadow-sm">
-                  <div className="card-body p-3 flex-row items-center justify-between gap-2">
+                  <div className="card-body p-3 flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
                     <div className="min-w-0">
                       <div className="font-medium truncate">
                         {i + 1}. {p.name}
@@ -283,7 +283,7 @@ export default function PublicSession() {
                         {new Date(p.createdAt).toLocaleString()}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
                       <span className={`badge badge-sm ${p.paid ? "badge-success" : "badge-ghost"}`}>
                         {p.paid ? "Paid" : "Unpaid"}
                       </span>
@@ -327,13 +327,13 @@ export default function PublicSession() {
             <ol className="space-y-2">
               {canceledPlayers.map((p, i) => (
                 <li key={p.documentId} className="card bg-base-200 shadow-sm opacity-60">
-                  <div className="card-body p-3 flex-row items-center justify-between gap-2">
+                  <div className="card-body p-3 flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
                     <div className="min-w-0">
                       <div className="font-medium truncate line-through">
                         {i + 1}. {p.name}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
                       <span className="badge badge-sm badge-error badge-outline">Canceled</span>
                       {!closed && !full && (
                         <button

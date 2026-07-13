@@ -160,7 +160,7 @@ export default function AdminSession() {
           <ul className="space-y-2">
             {players.map((p) => (
               <li key={p.documentId} className="card bg-base-100 shadow-sm">
-                <div className="card-body p-3 flex-row items-center justify-between gap-3">
+                <div className="card-body p-3 flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3">
                   <div className="min-w-0">
                     <div className="font-medium truncate">{p.name}</div>
                     {p.phone ? (
@@ -175,7 +175,7 @@ export default function AdminSession() {
                       {new Date(p.createdAt).toLocaleString()}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
                     <button
                       onClick={() => togglePaid.mutate({ pid: p.documentId, paid: !p.paid })}
                       disabled={togglePaid.isPending}
