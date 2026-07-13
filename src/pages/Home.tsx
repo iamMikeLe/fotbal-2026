@@ -89,58 +89,57 @@ function ActiveCard({ session: s }: { session: Session }) {
       className="card bg-primary text-primary-content shadow-xl hover:brightness-110 active:scale-[0.99] transition-all cursor-pointer"
     >
       <div className="card-body p-5 gap-4">
-          <div className="flex items-start justify-between gap-3">
-            <h2 className="text-xl font-bold leading-tight">{s.title}</h2>
-            <span
-              className={`badge badge-lg shrink-0 font-semibold border-0 ${
-                full
-                  ? "bg-error text-error-content"
-                  : "bg-white/25 text-primary-content"
-              }`}
-            >
-              {full ? "Full" : "Open"}
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="text-xl font-bold leading-tight">{s.title}</h2>
+          <span
+            className={`badge badge-lg shrink-0 font-semibold border-0 ${
+              full
+                ? "bg-error text-error-content"
+                : "bg-white/25 text-primary-content"
+            }`}
+          >
+            {full ? "Full" : "Open"}
+          </span>
+        </div>
+
+        <div className="space-y-1.5 text-sm opacity-90">
+          {s.date && (
+            <div className="flex items-center gap-2">
+              <span>📅</span>
+              <span>{formatSessionWhen(s.date, s.endDate)}</span>
+            </div>
+          )}
+          {s.location && (
+            <div className="flex items-center gap-2">
+              <span>📍</span>
+              <LocationLink location={s.location} />
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-sm font-medium">
+            <span>
+              {players.length} / {s.capacity} registered
             </span>
-          </div>
-
-          <div className="space-y-1.5 text-sm opacity-90">
-            {s.date && (
-              <div className="flex items-center gap-2">
-                <span>📅</span>
-                <span>{formatSessionWhen(s.date, s.endDate)}</span>
-              </div>
-            )}
-            {s.location && (
-              <div className="flex items-center gap-2">
-                <span>📍</span>
-                <LocationLink location={s.location} />
-              </div>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-sm font-medium">
-              <span>
-                {players.length} / {s.capacity} registered
+            {!full && (
+              <span className="opacity-70">
+                {s.capacity - players.length} spots left
               </span>
-              {!full && (
-                <span className="opacity-70">
-                  {s.capacity - players.length} spots left
-                </span>
-              )}
-            </div>
-            <div className="w-full bg-white/20 rounded-full h-1.5">
-              <div
-                className="bg-white/80 h-1.5 rounded-full transition-all"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
+            )}
           </div>
+          <div className="w-full bg-white/20 rounded-full h-1.5">
+            <div
+              className="bg-white/80 h-1.5 rounded-full transition-all"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+        </div>
 
-          <div className="flex justify-end">
-            <span className="btn btn-sm bg-white/20 hover:bg-white/30 border-0 text-primary-content font-semibold">
-              {full ? "View session" : "Register now"} →
-            </span>
-          </div>
+        <div className="flex justify-end">
+          <span className="btn btn-sm bg-white/20 hover:bg-white/30 border-0 text-primary-content font-semibold">
+            {full ? "View session" : "Register now"} →
+          </span>
         </div>
       </div>
     </div>
