@@ -79,7 +79,8 @@ export default function Home() {
 
 function ActiveCard({ session: s }: { session: Session }) {
   const navigate = useNavigate();
-  const players = s.players ?? [];
+  // Canceled players don't hold a spot — must match PublicSession's count.
+  const players = (s.players ?? []).filter((p) => !p.canceled);
   const full = players.length >= s.capacity;
   const pct = Math.min((players.length / s.capacity) * 100, 100);
 
