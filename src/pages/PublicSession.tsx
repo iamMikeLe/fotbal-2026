@@ -3,8 +3,8 @@ import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { downloadSessionIcs, formatSessionWhen, getSession, registerPlayer, markPlayerPaid, cancelPlayer, reregisterPlayer, isInAppBrowser } from "../lib/sessions";
-import { mediaUrl } from "../lib/api";
 import PublicGameView from "../features/game/PublicGameView";
+import PaymentInfoCard from "../components/PaymentInfoCard";
 
 function apiErrorMessage(err: unknown): string | null {
   if (axios.isAxiosError(err)) {
@@ -47,18 +47,6 @@ export default function PublicSession() {
   const [reregisterFor, setReregisterFor] = useState<{ documentId: string; name: string } | null>(null);
   const [reregisterPhone, setReregisterPhone] = useState("");
   const [reregisterError, setReregisterError] = useState<string | null>(null);
-
-  const [copied, setCopied] = useState(false);
-  const copyPaymentInfo = async () => {
-    if (!s?.paymentInfo) return;
-    try {
-      await navigator.clipboard.writeText(s.paymentInfo);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      setCopied(false);
-    }
-  };
 
   const players = s?.players ?? [];
   const activePlayers = players.filter((p) => !p.canceled);
@@ -107,7 +95,6 @@ export default function PublicSession() {
   if (error || !s) return <p>Session not found.</p>;
 
   const closed = !s.isOpen;
-  const qrSrc = mediaUrl(s.paymentQr?.url);
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -229,39 +216,11 @@ export default function PublicSession() {
         </section>
       )}
 
-      {(qrSrc || s.paymentInfo) && (
-        <section className="card bg-base-100 shadow">
-          <div className="card-body gap-3 p-4 sm:p-6">
-            <h2 className="card-title text-base sm:text-lg">
-              Payment info (pay after the game)
-            </h2>
-
-            {qrSrc && (
-              <div className="flex justify-center">
-                <img src={qrSrc} alt="Payment QR"
-                  className="w-40 h-40 sm:w-48 sm:h-48 object-contain rounded border border-base-300 bg-base-100" />
-              </div>
-            )}
-
-            {s.paymentInfo && (
-              <div className="relative">
-                <pre className="text-sm whitespace-pre-wrap wrap-break-word rounded-md bg-base-200 p-3 pr-20 font-mono leading-relaxed">
-{s.paymentInfo}
-                </pre>
-                <button type="button" onClick={copyPaymentInfo}
-                  className="btn btn-xs btn-primary absolute top-2 right-2">
-                  {copied ? "Copied" : "Copy"}
-                </button>
-              </div>
-            )}
-
-            <p className="text-xs opacity-60">
-              After paying, find your name below and tap “Mark paid”. You will
-              be asked for the phone number you registered with.
-            </p>
-          </div>
-        </section>
-      )}
+      <PaymentInfoCard
+        session={s}
+        title="Payment info (pay after the game)"
+        hint="After paying, find your name below and tap “Mark paid”. You will be asked for the phone number you registered with."
+      />
 
       <details className="collapse collapse-arrow bg-base-100 shadow" open>
         <summary className="collapse-title font-semibold text-lg">

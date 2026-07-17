@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { formatSessionWhen, getSession, markPlayerPaid } from "../lib/sessions";
+import PaymentInfoCard from "../components/PaymentInfoCard";
 import type { Player } from "../types";
 
 function apiErrorMessage(err: unknown): string | null {
@@ -110,6 +111,16 @@ export default function PastGame() {
           <span>▶</span> Watch full match
         </a>
       )}
+
+      {/* Payment info — still shown after the game so stragglers can settle up */}
+      <PaymentInfoCard
+        session={s}
+        hint={
+          unpaidPlayers.length > 0
+            ? "Still owe for this game? Pay here, then find your name below and tap “Mark paid”."
+            : undefined
+        }
+      />
 
       {/* Players — paid / unpaid */}
       {players.length > 0 && (
