@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { formatSessionWhen, isSessionPast, isUrlLike, listSessions } from "../lib/sessions";
+import { formatSessionWhen, isPastGame, isSessionPast, isUrlLike, listSessions } from "../lib/sessions";
 import type { Session } from "../types";
 
 function LocationLink({ location, className }: { location: string; className?: string }) {
@@ -34,9 +34,7 @@ export default function Home() {
   const active = sessions
     .filter((s) => s.isOpen && !isSessionPast(s))
     .sort(sortByDateDesc);
-  const past = sessions
-    .filter((s) => isSessionPast(s) || (!s.isOpen && s.mode && (s.teams?.length ?? 0) > 0))
-    .sort(sortByDateDesc);
+  const past = sessions.filter(isPastGame).sort(sortByDateDesc);
 
   if (isLoading) {
     return (

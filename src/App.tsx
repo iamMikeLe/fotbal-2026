@@ -4,6 +4,7 @@ import RequireAuth from "./components/RequireAuth";
 import Home from "./pages/Home";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminDebts from "./pages/AdminDebts";
 import AdminSession from "./pages/AdminSession";
 import AdminGame from "./pages/AdminGame";
 import PublicSession from "./pages/PublicSession";
@@ -23,6 +24,14 @@ export default function App() {
             element={
               <RequireAuth>
                 <AdminDashboard />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="admin/debts"
+            element={
+              <RequireAuth>
+                <AdminDebts />
               </RequireAuth>
             }
           />

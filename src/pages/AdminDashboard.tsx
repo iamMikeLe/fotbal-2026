@@ -108,6 +108,11 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-8">
+      <Link to="/admin/debts" className="btn btn-outline btn-block justify-between">
+        <span>💸 Who hasn’t paid</span>
+        <span className="opacity-40">›</span>
+      </Link>
+
       <section className="card bg-base-100 shadow">
         <div className="card-body">
           <h2 className="card-title">Create new session</h2>
