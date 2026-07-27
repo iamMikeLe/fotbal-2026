@@ -53,8 +53,11 @@ export default function PastGame() {
   if (error || !s) return <p>Session not found.</p>;
 
   const players = s.players ?? [];
-  const paidPlayers = players.filter((p) => p.paid);
-  const unpaidPlayers = players.filter((p) => !p.paid);
+  // Players who bailed don't owe anything — they only show up on the Wall of Shame.
+  const activePlayers = players.filter((p) => !p.canceled);
+  const canceledPlayers = players.filter((p) => p.canceled);
+  const paidPlayers = activePlayers.filter((p) => p.paid);
+  const unpaidPlayers = activePlayers.filter((p) => !p.paid);
 
   const onConfirmPay = (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,12 +126,12 @@ export default function PastGame() {
       />
 
       {/* Players — paid / unpaid */}
-      {players.length > 0 && (
+      {activePlayers.length > 0 && (
         <section className="card bg-base-100 shadow">
           <div className="card-body p-4 sm:p-6 gap-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-semibold text-base">
-                Players ({players.length})
+                Players ({activePlayers.length})
               </h2>
               <div className="flex items-center gap-2">
                 <span className="badge badge-success">{paidPlayers.length} paid</span>
@@ -182,6 +185,32 @@ export default function PastGame() {
             )}
           </div>
         </section>
+      )}
+
+      {/* Wall of Shame — players who bailed. They owe nothing, so no pay action. */}
+      {canceledPlayers.length > 0 && (
+        <details className="collapse collapse-arrow bg-base-100 shadow">
+          <summary className="collapse-title font-semibold text-base">
+            Wall of Shame — bailed ({canceledPlayers.length})
+          </summary>
+          <div className="collapse-content">
+            <ul className="space-y-1.5">
+              {canceledPlayers.map((p, i) => (
+                <li
+                  key={p.documentId}
+                  className="flex items-center justify-between gap-2 rounded-lg bg-base-200 px-3 py-2.5 opacity-60"
+                >
+                  <span className="text-sm font-medium truncate line-through">
+                    {i + 1}. {p.name}
+                  </span>
+                  <span className="badge badge-sm badge-error badge-outline shrink-0">
+                    Canceled
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </details>
       )}
 
       {/* Pay confirmation modal */}
