@@ -29,10 +29,19 @@ export type CreateSessionInput = {
 };
 
 // datetime-local strings have no timezone — treat as local and emit proper UTC ISO
-function localToISO(v?: string): string | null {
+export function localToISO(v?: string): string | null {
   if (!v) return null;
   const d = new Date(v);
   return isNaN(d.getTime()) ? null : d.toISOString();
+}
+
+// Inverse of localToISO — ISO -> a datetime-local input's local-time string.
+export function isoToLocal(iso?: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  const pad = (n: number) => n.toString().padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 export async function createSession(input: CreateSessionInput): Promise<Session> {
@@ -185,7 +194,20 @@ export async function deleteSession(documentId: string): Promise<void> {
 
 export async function updateSession(
   documentId: string,
-  patch: Partial<Pick<Session, "isOpen" | "title" | "location" | "date" | "endDate" | "paymentInfo" | "fullVideoUrl" | "description">>
+  patch: Partial<
+    Pick<
+      Session,
+      | "isOpen"
+      | "title"
+      | "location"
+      | "date"
+      | "endDate"
+      | "paymentInfo"
+      | "fullVideoUrl"
+      | "description"
+      | "capacity"
+    >
+  > & { paymentQr?: number | null }
 ): Promise<Session> {
   const { data } = await api.put<Wrap<Session>>(
     `/sessions/${documentId}`,
