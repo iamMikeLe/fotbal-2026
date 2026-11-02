@@ -6,7 +6,7 @@ export default function Layout() {
       <div className="navbar bg-base-100 shadow-sm">
         <div className="max-w-3xl mx-auto w-full px-2">
           <div className="flex-1">
-            <Link to="/" className="btn btn-ghost text-lg">⚽ Fotbal amatérských banánů a vajec ⚽</Link>
+            <Link to="/" className="btn btn-ghost text-lg">⚽ Amaterský Fotbal ⚽</Link>
           </div>
         </div>
       </div>
