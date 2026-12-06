@@ -26,7 +26,8 @@
             "Bash(gh pr ready:*)",
             "Bash(gh pr checks:*)",
             "Bash(gh pr list:*)",
-            "Bash(git pull:*)"
+            "Bash(git pull:*)",
+            "Bash(gh repo view:*)"
         ],
         "deny": [
             "Bash(gh pr merge:*)",

@@ -69,7 +69,8 @@ public/              static assets
 - Small, local changes (1-3 files, nothing structural) run through `/quick-fix`: one `implementer` in a
   worktree, a diff review by the main session with `review-rules`, then the same commit checkpoint.
   Features, structural changes and unclear tasks use `/work-on`; several independent tasks use waves.
-- Sprints run through `/backlog`, `/plan-waves` and `/deliver`: one `wave-implementer` per issue,
+- `/audit` scans the codebase and drafts verified `SEC-`, `FIX-`, `REF-`, `DOC-` and `TEST-` issues.
+- Sprints run through `/backlog` (or `/audit`), `/plan-waves` and `/deliver`: one `wave-implementer` per issue,
   reviewed by the `wave-reviewer` with `review-rules`, at most 2 rounds. Wave-implementers commit, push
   their own task branch and open draft PRs without asking; comments on issues and PRs follow
   `/deliver`.

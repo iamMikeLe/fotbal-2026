@@ -17,6 +17,9 @@ code. Don't change any files.
 4. Issues in the same wave never change the same file. When several must touch one shared file, put
    them in different waves, or merge them into one PR if they're small and closely related. Say which.
 5. Ordering:
+   - `SEC-` issues (from `/audit`) before anything else that changes the same code, critical and high
+     ones in the first wave they fit;
+   - a `REF-` file split before the other issues that change that file;
    - bugs before the features that touch the same code, unless the feature rewrites it (then fold);
    - an API or endpoint before the client feature that uses it;
    - a shared component before the issues that style or restyle it;
