@@ -5,35 +5,15 @@ import {
   deletePlayer,
   formatSessionWhen,
   getSession,
-  isoToLocal,
   localToISO,
   setPlayerPaid,
   updateSession,
   uploadFile,
 } from "../lib/sessions";
 import { mediaUrl } from "../lib/api";
-import type { Session } from "../types";
 import GameSetup from "../features/game/GameSetup";
-
-type DetailsForm = {
-  title: string;
-  date: string;
-  endDate: string;
-  location: string;
-  capacity: number;
-  paymentInfo: string;
-};
-
-function toDetailsForm(s: Session): DetailsForm {
-  return {
-    title: s.title,
-    date: isoToLocal(s.date),
-    endDate: isoToLocal(s.endDate),
-    location: s.location ?? "",
-    capacity: s.capacity,
-    paymentInfo: s.paymentInfo ?? "",
-  };
-}
+import SessionDetailsForm, { type DetailsSave } from "../components/admin-session/SessionDetailsForm";
+import PlayerList from "../components/admin-session/PlayerList";
 
 export default function AdminSession() {
   const { id = "" } = useParams();
@@ -63,29 +43,13 @@ export default function AdminSession() {
     setDescription(serverDescription);
   }
 
-  // Same sync-on-server-change pattern for the editable session details.
-  const serverDetails = s ? toDetailsForm(s) : null;
-  const [details, setDetails] = useState(serverDetails);
-  const [lastServerDetails, setLastServerDetails] = useState(serverDetails);
-  if (JSON.stringify(lastServerDetails) !== JSON.stringify(serverDetails)) {
-    setLastServerDetails(serverDetails);
-    setDetails(serverDetails);
-  }
-  const [qr, setQr] = useState<File | null>(null);
-  const [qrCleared, setQrCleared] = useState(false);
-  const detailsChanged =
-    !!details &&
-    !!serverDetails &&
-    JSON.stringify(details) !== JSON.stringify(serverDetails);
-
   const toggleOpen = useMutation({
     mutationFn: () => updateSession(id, { isOpen: !s?.isOpen }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["session", id] }),
   });
 
   const saveDetails = useMutation({
-    mutationFn: async () => {
-      if (!details) return;
+    mutationFn: async ({ details, qr, qrCleared }: DetailsSave) => {
       let paymentQr: number | null | undefined;
       if (qr) paymentQr = await uploadFile(qr);
       else if (qrCleared) paymentQr = null;
@@ -99,11 +63,7 @@ export default function AdminSession() {
         paymentQr,
       });
     },
-    onSuccess: () => {
-      setQr(null);
-      setQrCleared(false);
-      qc.invalidateQueries({ queryKey: ["session", id] });
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["session", id] }),
   });
 
   const saveVideoUrl = useMutation({
@@ -165,64 +125,11 @@ export default function AdminSession() {
         </div>
       </section>
 
-      {details && (
-        <section className="card bg-base-100 shadow">
-          <div className="card-body py-4 gap-3">
-            <h2 className="font-semibold text-sm opacity-70">Session details</h2>
-            <input className="input input-bordered w-full" placeholder="Title"
-              value={details.title}
-              onChange={(e) => setDetails({ ...details, title: e.target.value })} />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="form-control">
-                <span className="label-text text-xs opacity-60">Start</span>
-                <input className="input input-bordered w-full" type="datetime-local"
-                  value={details.date}
-                  onChange={(e) => setDetails({ ...details, date: e.target.value })} />
-              </label>
-              <label className="form-control">
-                <span className="label-text text-xs opacity-60">End</span>
-                <input className="input input-bordered w-full" type="datetime-local"
-                  value={details.endDate}
-                  min={details.date || undefined}
-                  onChange={(e) => setDetails({ ...details, endDate: e.target.value })} />
-              </label>
-              <input className="input input-bordered" placeholder="Location"
-                value={details.location}
-                onChange={(e) => setDetails({ ...details, location: e.target.value })} />
-              <label className="form-control">
-                <span className="label-text text-xs opacity-60">Capacity</span>
-                <input className="input input-bordered w-full" type="number" min={1} max={50}
-                  value={details.capacity}
-                  onChange={(e) => setDetails({ ...details, capacity: Number(e.target.value) })} />
-              </label>
-            </div>
-            <textarea className="textarea textarea-bordered w-full" rows={2}
-              placeholder="Payment info (IBAN, notes...)"
-              value={details.paymentInfo}
-              onChange={(e) => setDetails({ ...details, paymentInfo: e.target.value })} />
-            <div className="flex flex-col gap-1.5">
-              <span className="label-text text-xs opacity-60">Payment QR</span>
-              {qrSrc && !qr && !qrCleared && (
-                <div className="flex items-center gap-2 text-xs opacity-70">
-                  <img src={qrSrc} alt="Payment QR"
-                    className="w-10 h-10 object-contain rounded border border-base-300 bg-base-100" />
-                  <button type="button" className="btn btn-ghost btn-xs"
-                    onClick={() => setQrCleared(true)}>Remove</button>
-                </div>
-              )}
-              <input className="file-input file-input-bordered w-full" type="file" accept="image/*"
-                onChange={(e) => { setQr(e.target.files?.[0] || null); setQrCleared(false); }} />
-            </div>
-            <button
-              className="btn btn-primary btn-sm self-end"
-              disabled={saveDetails.isPending || (!detailsChanged && !qr && !qrCleared)}
-              onClick={() => saveDetails.mutate()}
-            >
-              {saveDetails.isPending ? "Saving…" : "Save details"}
-            </button>
-          </div>
-        </section>
-      )}
+      <SessionDetailsForm
+        session={s}
+        isSaving={saveDetails.isPending}
+        onSave={(values, onSaved) => saveDetails.mutate(values, { onSuccess: onSaved })}
+      />
 
       <section className="card bg-base-100 shadow">
         <div className="card-body py-4 gap-2">
@@ -277,51 +184,13 @@ export default function AdminSession() {
         </div>
       </section>
 
-      <section>
-        <h2 className="font-semibold mb-3 text-lg">
-          Players ({players.length}/{s.capacity})
-        </h2>
-        {players.length === 0 ? (
-          <p className="opacity-60">Nobody registered yet.</p>
-        ) : (
-          <ul className="space-y-2">
-            {players.map((p) => (
-              <li key={p.documentId} className="card bg-base-100 shadow-sm">
-                <div className="card-body p-3 flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3">
-                  <div className="min-w-0">
-                    <div className="font-medium truncate">{p.name}</div>
-                    {p.phone ? (
-                      <a href={`tel:${p.phone}`}
-                        className="text-sm link link-primary break-all">
-                        {p.phone}
-                      </a>
-                    ) : (
-                      <span className="text-xs opacity-60">no phone</span>
-                    )}
-                    <div className="text-xs opacity-60 truncate">
-                      {new Date(p.createdAt).toLocaleString()}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-                    <button
-                      onClick={() => togglePaid.mutate({ pid: p.documentId, paid: !p.paid })}
-                      disabled={togglePaid.isPending}
-                      className={`btn btn-xs ${p.paid ? "btn-success" : "btn-outline btn-primary"}`}
-                      title={p.paid ? "Mark as unpaid" : "Mark as paid"}
-                    >
-                      {p.paid ? "Paid" : "Mark paid"}
-                    </button>
-                    <button
-                      onClick={() => confirm(`Remove ${p.name}?`) && removePlayer.mutate(p.documentId)}
-                      className="btn btn-xs btn-outline btn-error"
-                    >Remove</button>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <PlayerList
+        players={players}
+        capacity={s.capacity}
+        isTogglingPaid={togglePaid.isPending}
+        onTogglePaid={(pid, paid) => togglePaid.mutate({ pid, paid })}
+        onRemove={(pid) => removePlayer.mutate(pid)}
+      />
 
       <GameSetup session={s} />
       {s.mode && (
