@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import type { AuthUser } from "../types";
 
-export type AuthContextValue = {
+type AuthContextValue = {
   user: AuthUser | null;
   loading: boolean;
   login: (identifier: string, password: string) => Promise<void>;
