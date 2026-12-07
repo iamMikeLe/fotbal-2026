@@ -86,7 +86,7 @@ export function isSessionPast(session: Pick<Session, "date" | "endDate">): boole
 }
 
 // Whether a session belongs in the "past games" list. Time is the primary rule;
-// the second clause keeps closed dateless legacy sessions from vanishing.
+// the second clause keeps closed dateless sessions from vanishing.
 export function isPastGame(session: Session): boolean {
   return isSessionPast(session) || (!session.isOpen && !session.date);
 }

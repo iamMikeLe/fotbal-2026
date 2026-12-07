@@ -1,8 +1,7 @@
 # Fotbal 2026
 
 A web app for organising casual football sessions. Players sign up through a shared link, and the
-organiser builds teams, runs the game with a round timer, records goals and keeps track of who has
-paid.
+organiser manages sessions and keeps track of who has paid.
 
 **Live:** [fotbal-2026.vercel.app](https://fotbal-2026.vercel.app)
 

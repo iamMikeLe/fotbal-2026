@@ -14,6 +14,10 @@ const REMINDERS = [
         path: "src/lib/useAuth.ts",
         rule: "The auth hook: test login, logout and a reload of an admin page by hand in npm run dev.",
     },
+    {
+        path: "src/lib/auth.tsx",
+        rule: "The auth provider: test login, logout and a reload of an admin page by hand in npm run dev.",
+    },
 ];
 
 let input = "";
