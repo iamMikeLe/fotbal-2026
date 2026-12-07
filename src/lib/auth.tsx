@@ -1,27 +1,15 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { api, TOKEN_KEY } from "./api";
 import type { AuthUser } from "../types";
-
-type AuthCtx = {
-  user: AuthUser | null;
-  loading: boolean;
-  login: (identifier: string, password: string) => Promise<void>;
-  logout: () => void;
-};
-
-const Ctx = createContext<AuthCtx | undefined>(undefined);
+import { AuthContext } from "./useAuth";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !!localStorage.getItem(TOKEN_KEY));
 
   useEffect(() => {
-    const token = localStorage.getItem(TOKEN_KEY);
-    if (!token) {
-      setLoading(false);
-      return;
-    }
+    if (!localStorage.getItem(TOKEN_KEY)) return;
     api
       .get<AuthUser>("/users/me")
       .then((r) => setUser(r.data))
@@ -44,12 +32,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ user, loading, login, logout }}>{children}</Ctx.Provider>
+    <AuthContext.Provider value={{ user, loading, login, logout }}>
+      {children}
+    </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const ctx = useContext(Ctx);
-  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
-  return ctx;
 }
