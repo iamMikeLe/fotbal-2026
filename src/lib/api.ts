@@ -30,3 +30,12 @@ export function mediaUrl(url?: string | null): string | null {
   if (url.startsWith("http")) return url;
   return `${baseURL}${url}`;
 }
+
+// Message Strapi sent with a failed request, if any
+export function apiErrorMessage(err: unknown): string | null {
+  if (axios.isAxiosError(err)) {
+    const body = err.response?.data as { error?: { message?: string } } | undefined;
+    return body?.error?.message ?? null;
+  }
+  return null;
+}
