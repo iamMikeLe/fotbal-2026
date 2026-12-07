@@ -1,6 +1,6 @@
 import type { Player } from "../../types";
 
-type PlayerRef = { documentId: string; name: string };
+export type PlayerRef = { documentId: string; name: string };
 
 type Props = {
   activePlayers: Player[];

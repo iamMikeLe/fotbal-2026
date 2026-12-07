@@ -5,10 +5,8 @@ import { downloadSessionIcs, formatSessionWhen, getSession, registerPlayer, mark
 import PublicGameView from "../features/game/PublicGameView";
 import PaymentInfoCard from "../components/PaymentInfoCard";
 import RegisterForm from "../components/public-session/RegisterForm";
-import PlayerLists from "../components/public-session/PlayerLists";
+import PlayerLists, { type PlayerRef } from "../components/public-session/PlayerLists";
 import PhoneConfirmDialog from "../components/public-session/PhoneConfirmDialog";
-
-type PlayerRef = { documentId: string; name: string };
 
 export default function PublicSession() {
   const { id = "" } = useParams();
@@ -34,7 +32,7 @@ export default function PublicSession() {
 
   const register = useMutation({
     mutationFn: (input: { name: string; phone: string }) => registerPlayer(id, input),
-    onSuccess: refresh,
+    onSuccess: () => { refresh(); },
   });
 
   const pay = useMutation({
