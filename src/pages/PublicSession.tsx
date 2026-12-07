@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { downloadSessionIcs, formatSessionWhen, getSession, registerPlayer, markPlayerPaid, cancelPlayer, reregisterPlayer, isInAppBrowser } from "../lib/sessions";
-import PublicGameView from "../features/game/PublicGameView";
 import PaymentInfoCard from "../components/PaymentInfoCard";
 import RegisterForm from "../components/public-session/RegisterForm";
 import PlayerLists, { type PlayerRef } from "../components/public-session/PlayerLists";
@@ -113,8 +112,6 @@ export default function PublicSession() {
         onCancel={setCancelFor}
         onReregister={setReregisterFor}
       />
-
-      <PublicGameView session={s} />
 
       {payFor && (
         <PhoneConfirmDialog
