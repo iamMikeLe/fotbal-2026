@@ -11,7 +11,6 @@ import {
   uploadFile,
 } from "../lib/sessions";
 import { mediaUrl } from "../lib/api";
-import GameSetup from "../features/game/GameSetup";
 import SessionDetailsForm, { type DetailsSave } from "../components/admin-session/SessionDetailsForm";
 import PlayerList from "../components/admin-session/PlayerList";
 
@@ -191,16 +190,6 @@ export default function AdminSession() {
         onTogglePaid={(pid, paid) => togglePaid.mutate({ pid, paid })}
         onRemove={(pid) => removePlayer.mutate(pid)}
       />
-
-      <GameSetup session={s} />
-      {s.mode && (
-        <Link
-          to={`/admin/s/${s.documentId}/game`}
-          className="btn btn-primary btn-block"
-        >
-          Open game view →
-        </Link>
-      )}
     </div>
   );
 }

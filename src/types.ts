@@ -14,38 +14,6 @@ export type Player = {
   paid: boolean;
   canceled: boolean;
   createdAt: string;
-  team?: { id: number; documentId: string } | null;
-};
-
-export type GameMode = "two_teams" | "three_teams";
-
-export type Team = {
-  id: number;
-  documentId: string;
-  name: string;
-  color?: string | null;
-  players?: Player[];
-};
-
-export type Goal = {
-  id: number;
-  documentId: string;
-  createdAt: string;
-  player?: Player | null;
-  round?: { id: number; documentId: string } | null;
-  // Snapshotted team at the moment the goal was scored. Optional for legacy rows.
-  team?: { id: number; documentId: string } | null;
-  video?: StrapiMedia | null;
-};
-
-export type Round = {
-  id: number;
-  documentId: string;
-  index: number;
-  endedAt?: string | null;
-  teamA?: { id: number; documentId: string } | null;
-  teamB?: { id: number; documentId: string } | null;
-  winner?: { id: number; documentId: string } | null;
 };
 
 export type Session = {
@@ -63,10 +31,6 @@ export type Session = {
   paymentQr?: StrapiMedia | null;
   players?: Player[];
   createdAt: string;
-  mode?: GameMode | null;
-  teams?: Team[];
-  rounds?: Round[];
-  goals?: Goal[];
 };
 
 export type AuthUser = {

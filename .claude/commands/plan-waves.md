@@ -25,7 +25,6 @@ code. Don't change any files.
    - a shared component before the issues that style or restyle it;
    - a server-strapi change (schema, permissions) ships before the client feature that needs it; it
      lives in another repository, so list it as an external dependency, not an issue in a wave;
-   - changes to `src/types.ts` or `src/features/game/LiveGame3.tsx` never in the same wave as each other.
 6. 2-4 issues per wave. Merge waves that hold only one issue where files allow.
 7. Optional tasks and end-to-end tests go last and head the "cut first" list, followed by cosmetic bugs.
 

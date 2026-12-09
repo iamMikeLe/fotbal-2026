@@ -15,7 +15,7 @@ quality gate is clean.
 2. Open the closest existing example of what you're adding and match its shape:
    - a page with a query and a mutation -> `src/pages/AdminDebts.tsx`
    - a Strapi call -> `src/lib/sessions.ts`
-   - a hook -> `src/features/game/useRoundTimer.ts`
+   - a hook -> `src/lib/useAuth.ts`
    - a component -> `src/components/PaymentInfoCard.tsx`
 3. If the change is structural and no plan exists, stop and ask whether to run the `architect` first.
 4. If something blocking is unclear, ask instead of guessing.

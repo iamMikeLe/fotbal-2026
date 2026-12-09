@@ -11,8 +11,12 @@ const REMINDERS = [
         rule: "Response shapes must match the server-strapi schema.json; a new action may need a permission grant in server-strapi's src/index.ts.",
     },
     {
-        path: "src/features/game/useRoundTimer.ts",
-        rule: "The live game timer: test start, pause and resume by hand in npm run dev.",
+        path: "src/lib/useAuth.ts",
+        rule: "The auth hook: test login, logout and a reload of an admin page by hand in npm run dev.",
+    },
+    {
+        path: "src/lib/auth.tsx",
+        rule: "The auth provider: test login, logout and a reload of an admin page by hand in npm run dev.",
     },
 ];
 

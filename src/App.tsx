@@ -6,7 +6,6 @@ import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminDebts from "./pages/AdminDebts";
 import AdminSession from "./pages/AdminSession";
-import AdminGame from "./pages/AdminGame";
 import PublicSession from "./pages/PublicSession";
 import PastGame from "./pages/PastGame";
 
@@ -40,14 +39,6 @@ export default function App() {
             element={
               <RequireAuth>
                 <AdminSession />
-              </RequireAuth>
-            }
-          />
-          <Route
-            path="admin/s/:id/game"
-            element={
-              <RequireAuth>
-                <AdminGame />
               </RequireAuth>
             }
           />

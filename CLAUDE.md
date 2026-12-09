@@ -1,9 +1,8 @@
 # fotbal-2026
 
 A React 19 + Vite single-page app for organising casual football sessions: players sign up through a
-public session link; the admin manages sessions, teams, live games (round timer, goals), goal videos
-and player debts. React Query, axios, dnd-kit, Tailwind 4 + daisyUI; data from the server-strapi API
-(`VITE_STRAPI_URL`, see `.env.example`); deployed to Vercel.
+public session link; the admin manages sessions and player debts. React Query, axios, Tailwind 4 + daisyUI; data from the
+server-strapi API (`VITE_STRAPI_URL`, see `.env.example`); deployed to Vercel.
 
 ## Commands
 
@@ -17,9 +16,8 @@ and player debts. React Query, axios, dnd-kit, Tailwind 4 + daisyUI; data from t
 
 ```text
 src/pages/           route screens; admin/* routes are wrapped in RequireAuth (see src/App.tsx)
-src/features/game/   live game, team board, round timer, goal videos
 src/components/      layout, auth guard, shared cards
-src/lib/             api.ts (axios instances, mediaUrl), sessions.ts, game.ts, debts.ts, auth.tsx
+src/lib/             api.ts (axios instances, mediaUrl), sessions.ts, debts.ts, auth.tsx
 src/types.ts         shared types for the Strapi content types
 public/              static assets
 ```
@@ -39,7 +37,7 @@ public/              static assets
   player create and update. Admin pages are under `admin/*` behind `RequireAuth`.
 - `datetime-local` values go through `localToISO` / `isoToLocal`; media URLs through `mediaUrl()`.
 - Examples: page with query and mutation `src/pages/AdminDebts.tsx`; API module
-  `src/lib/sessions.ts`; hook `src/features/game/useRoundTimer.ts`; component
+  `src/lib/sessions.ts`; hook `src/lib/useAuth.ts`; component
   `src/components/PaymentInfoCard.tsx`.
 - Code style: double quotes and semicolons (no formatter is configured; match the file).
 - Components and pages are default exports; `src/lib/` uses named exports.
