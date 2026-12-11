@@ -8,7 +8,8 @@ import {
   listSessions,
   uploadFile,
 } from "../lib/sessions";
-import { mediaUrl } from "../lib/api";
+import { apiErrorMessage, mediaUrl } from "../lib/api";
+import CopyLinkButton from "../components/CopyLinkButton";
 import type { StrapiMedia } from "../types";
 
 const NEW_PAYMENT_OPTION = "__new__";
@@ -58,6 +59,7 @@ export default function AdminDashboard() {
   const [qr, setQr] = useState<File | null>(null);
   const [qrCleared, setQrCleared] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const reusedQr = qrCleared ? null : selectedQr;
 
@@ -96,12 +98,14 @@ export default function AdminDashboard() {
       setQr(null); setQrCleared(false); setError(null);
       qc.invalidateQueries({ queryKey: ["sessions"] });
     },
-    onError: (e: Error) => setError(e.message),
+    onError: (e: unknown) => setError(apiErrorMessage(e) || "Could not create the session"),
   });
 
   const del = useMutation({
     mutationFn: (documentId: string) => deleteSession(documentId),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["sessions"] }),
+    onMutate: () => setDeleteError(null),
+    onError: (e: unknown) => setDeleteError(apiErrorMessage(e) || "Could not delete the session"),
   });
 
   const origin = window.location.origin;
@@ -179,6 +183,7 @@ export default function AdminDashboard() {
 
       <section>
         <h2 className="font-semibold mb-3 text-lg">Sessions</h2>
+        {deleteError && <div role="alert" className="alert alert-error py-2 text-sm mb-3">{deleteError}</div>}
         {isLoading ? (
           <span className="loading loading-spinner" />
         ) : sessions.length === 0 ? (
@@ -200,10 +205,7 @@ export default function AdminDashboard() {
                       <div className="text-xs opacity-40 truncate">{link}</div>
                     </div>
                     <div className="flex gap-2 shrink-0">
-                      <button
-                        onClick={() => navigator.clipboard.writeText(link)}
-                        className="btn btn-xs btn-outline"
-                      >Copy link</button>
+                      <CopyLinkButton link={link} />
                       <button
                         onClick={() => confirm("Delete session?") && del.mutate(s.documentId)}
                         className="btn btn-xs btn-outline btn-error"

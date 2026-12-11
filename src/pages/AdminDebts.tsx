@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiErrorMessage } from "../lib/api";
 import { setPlayerPaid } from "../lib/players";
 import { formatSessionWhen, isPastGame, listSessions } from "../lib/sessions";
 import { collectDebtors, matchesDebtorQuery, type Debtor } from "../lib/debts";
@@ -13,6 +14,7 @@ export default function AdminDebts() {
   });
 
   const [query, setQuery] = useState("");
+  const [paidError, setPaidError] = useState<string | null>(null);
 
   const debtors = useMemo(() => collectDebtors(sessions), [sessions]);
 
@@ -24,6 +26,8 @@ export default function AdminDebts() {
   const markPaid = useMutation({
     mutationFn: (playerDocumentId: string) => setPlayerPaid(playerDocumentId, true),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["sessions"] }),
+    onMutate: () => setPaidError(null),
+    onError: (e: unknown) => setPaidError(apiErrorMessage(e) || "Could not mark as paid"),
   });
 
   const totalDebts = debtors.reduce((sum, d) => sum + d.debts.length, 0);
@@ -72,6 +76,8 @@ export default function AdminDebts() {
           )}
         </div>
       </section>
+
+      {paidError && <div role="alert" className="alert alert-error py-2 text-sm">{paidError}</div>}
 
       {debtors.length === 0 ? (
         <section className="card bg-base-100 shadow">
