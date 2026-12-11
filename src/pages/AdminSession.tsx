@@ -9,7 +9,8 @@ import {
   uploadFile,
 } from "../lib/sessions";
 import { deletePlayer, setPlayerPaid } from "../lib/players";
-import { mediaUrl } from "../lib/api";
+import { apiErrorMessage, mediaUrl } from "../lib/api";
+import CopyLinkButton from "../components/CopyLinkButton";
 import SessionDetailsForm, { type DetailsSave } from "../components/admin-session/SessionDetailsForm";
 import PlayerList from "../components/admin-session/PlayerList";
 
@@ -41,9 +42,19 @@ export default function AdminSession() {
     setDescription(serverDescription);
   }
 
+  // Two error lines: one above the details, one next to the player list so a
+  // failed Remove or Mark paid shows where the admin clicked.
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [playerError, setPlayerError] = useState<string | null>(null);
+  const reportFailure = (fallback: string, setError = setActionError) => ({
+    onMutate: () => setError(null),
+    onError: (e: unknown) => setError(apiErrorMessage(e) || fallback),
+  });
+
   const toggleOpen = useMutation({
     mutationFn: () => updateSession(id, { isOpen: !s?.isOpen }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["session", id] }),
+    ...reportFailure("Could not update the session"),
   });
 
   const saveDetails = useMutation({
@@ -62,26 +73,31 @@ export default function AdminSession() {
       });
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["session", id] }),
+    ...reportFailure("Could not save the details"),
   });
 
   const saveVideoUrl = useMutation({
     mutationFn: () => updateSession(id, { fullVideoUrl: videoUrl.trim() || null }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["session", id] }),
+    ...reportFailure("Could not save the video link"),
   });
 
   const saveDescription = useMutation({
     mutationFn: () => updateSession(id, { description: description.trim() || null }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["session", id] }),
+    ...reportFailure("Could not save the recap"),
   });
 
   const removePlayer = useMutation({
     mutationFn: (pid: string) => deletePlayer(pid),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["session", id] }),
+    ...reportFailure("Could not remove the player", setPlayerError),
   });
 
   const togglePaid = useMutation({
     mutationFn: (v: { pid: string; paid: boolean }) => setPlayerPaid(v.pid, v.paid),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["session", id] }),
+    ...reportFailure("Could not update the payment", setPlayerError),
   });
 
   if (isLoading) return <span className="loading loading-spinner" />;
@@ -106,14 +122,16 @@ export default function AdminSession() {
               <p className="text-xs opacity-40 break-all mt-1">{link}</p>
             </div>
             <div className="flex flex-col gap-2 shrink-0">
-              <button
-                onClick={() => navigator.clipboard.writeText(link)}
-                className="btn btn-xs btn-outline"
-              >Copy link</button>
+              <CopyLinkButton link={link} />
               <button
                 onClick={() => toggleOpen.mutate()}
+                disabled={toggleOpen.isPending}
                 className="btn btn-xs btn-outline"
-              >{s.isOpen ? "Close session" : "Reopen session"}</button>
+              >
+                {toggleOpen.isPending
+                  ? s.isOpen ? "Closing…" : "Reopening…"
+                  : s.isOpen ? "Close session" : "Reopen session"}
+              </button>
             </div>
           </div>
           {qrSrc && (
@@ -122,6 +140,8 @@ export default function AdminSession() {
           )}
         </div>
       </section>
+
+      {actionError && <div role="alert" className="alert alert-error py-2 text-sm">{actionError}</div>}
 
       <SessionDetailsForm
         session={s}
@@ -181,6 +201,8 @@ export default function AdminSession() {
           </button>
         </div>
       </section>
+
+      {playerError && <div role="alert" className="alert alert-error py-2 text-sm">{playerError}</div>}
 
       <PlayerList
         players={players}
