@@ -29,17 +29,17 @@ describe("PlayerLists", () => {
     const handlers = setup([player({}), player({ id: 2, documentId: "d2", name: "Petr" })]);
 
     await userEvent.click(screen.getByRole("button", { name: "Actions for Petr" }));
-    await userEvent.click(screen.getByRole("menuitem", { name: "Can't come" }));
+    await userEvent.click(screen.getByRole("button", { name: "Can't come" }));
 
     expect(handlers.onCancel).toHaveBeenCalledWith({ documentId: "d2", name: "Petr" });
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: /Actions for/ })).not.toBeInTheDocument();
   });
 
   it("calls onMarkPaid from the menu of an unpaid player", async () => {
     const handlers = setup([player({})]);
 
     await userEvent.click(screen.getByRole("button", { name: "Actions for Karel" }));
-    await userEvent.click(screen.getByRole("menuitem", { name: "Mark paid" }));
+    await userEvent.click(screen.getByRole("button", { name: "Mark paid" }));
 
     expect(handlers.onMarkPaid).toHaveBeenCalledWith({ documentId: "d1", name: "Karel" });
   });
@@ -50,15 +50,40 @@ describe("PlayerLists", () => {
     expect(screen.getByText("Paid")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Actions for Karel" }));
 
-    expect(screen.queryByRole("menuitem", { name: "Mark paid" })).not.toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: "Can't come" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mark paid" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Can't come" })).toBeInTheDocument();
   });
 
   it("closes the menu with Escape", async () => {
     setup([player({})]);
     await userEvent.click(screen.getByRole("button", { name: "Actions for Karel" }));
     await userEvent.keyboard("{Escape}");
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: /Actions for/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Actions for Karel" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Actions for Karel" })).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("closes the menu on a click outside it", async () => {
+    setup([player({})]);
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Karel" }));
+    await userEvent.click(document.body);
+    expect(screen.queryByRole("group", { name: /Actions for/ })).not.toBeInTheDocument();
+  });
+
+  it("closes the menu when focus leaves it", async () => {
+    setup([player({}), player({ id: 2, documentId: "d2", name: "Petr" })]);
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Karel" }));
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+    expect(screen.queryByRole("group", { name: /Actions for/ })).not.toBeInTheDocument();
+  });
+
+  it("returns focus to the row button when an action is chosen", async () => {
+    setup([player({})]);
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Karel" }));
+    await userEvent.click(screen.getByRole("button", { name: "Mark paid" }));
+    expect(screen.getByRole("button", { name: "Actions for Karel" })).toHaveFocus();
   });
 
   it("does not show the registration time", () => {
@@ -70,13 +95,13 @@ describe("PlayerLists", () => {
     const handlers = setup([], [player({ canceled: true })]);
 
     expect(screen.getByText("Wall of Shame — bailed (1)")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Re-register" }));
+    await userEvent.click(screen.getByRole("button", { name: "Re-register Karel" }));
     expect(handlers.onReregister).toHaveBeenCalledWith({ documentId: "d1", name: "Karel" });
   });
 
   it("hides Re-register when re-registering is not allowed", () => {
     setup([], [player({ canceled: true })], false);
-    expect(screen.queryByRole("button", { name: "Re-register" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Re-register Karel" })).not.toBeInTheDocument();
   });
 
   it("shows the empty message and no shame list when nobody registered", () => {

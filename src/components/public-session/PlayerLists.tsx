@@ -18,7 +18,7 @@ type Props = {
 function Section({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) {
   return (
     <details className="group rounded-box bg-base-100 shadow" open={open}>
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 font-display text-xl font-semibold [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 rounded-box focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-base-content cursor-pointer list-none items-center justify-between px-4 font-display text-xl font-semibold [&::-webkit-details-marker]:hidden">
         {title}
         <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 fill-none stroke-current stroke-2 transition-transform group-open:rotate-180">
           <path d="M4 7l6 6 6-6" />
@@ -29,7 +29,7 @@ function Section({ title, open, children }: { title: string; open?: boolean; chi
   );
 }
 
-const rowClass = "relative flex h-11 items-center gap-2 border-t border-base-300 px-2 first:border-t-0";
+const rowClass = "relative flex items-center gap-2 border-t border-base-300 px-2 first:border-t-0";
 
 export default function PlayerLists({
   activePlayers, canceledPlayers, canReregister, onMarkPaid, onCancel, onReregister,
@@ -58,6 +58,7 @@ export default function PlayerLists({
   }, [menuFor]);
 
   const choose = (action: (player: PlayerRef) => void, p: Player) => {
+    triggers.current.get(p.documentId)?.focus();
     setMenuFor(null);
     action({ documentId: p.documentId, name: p.name });
   };
@@ -72,7 +73,7 @@ export default function PlayerLists({
         ) : (
           <ol aria-label={t(roster, "players")}>
             {activePlayers.map((p, i) => (
-              <li key={p.documentId} className={rowClass}>
+              <li key={p.documentId} className={`${rowClass} h-11`}>
                 <span className="w-7 shrink-0 text-right font-display text-lg tabular-nums">{i + 1}</span>
                 <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
                 {p.paid && (
@@ -83,7 +84,15 @@ export default function PlayerLists({
                     {t(roster, "paid")}
                   </span>
                 )}
-                <div data-roster-menu className="shrink-0">
+                <div
+                  data-roster-menu
+                  className="shrink-0"
+                  onBlur={(event) => {
+                    // A null relatedTarget is a mouse press on a button in Safari or a click outside the page; the other handlers cover it.
+                    const next = event.relatedTarget;
+                    if (next instanceof Node && !event.currentTarget.contains(next)) setMenuFor(null);
+                  }}
+                >
                   <button
                     type="button"
                     ref={(node) => {
@@ -92,7 +101,7 @@ export default function PlayerLists({
                     }}
                     className="btn btn-ghost size-11 min-h-11 p-0"
                     aria-label={`${t(roster, "actionsFor")} ${p.name}`}
-                    aria-haspopup="menu"
+                    aria-controls={menuFor === p.documentId ? `roster-menu-${p.documentId}` : undefined}
                     aria-expanded={menuFor === p.documentId}
                     onClick={() => setMenuFor(menuFor === p.documentId ? null : p.documentId)}
                   >
@@ -101,13 +110,17 @@ export default function PlayerLists({
                     </svg>
                   </button>
                   {menuFor === p.documentId && (
-                    <div role="menu" className="absolute right-2 top-full z-10 w-56 overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-lg">
+                    <div
+                      role="group"
+                      id={`roster-menu-${p.documentId}`}
+                      aria-label={`${t(roster, "actionsFor")} ${p.name}`}
+                      className="absolute right-2 top-full z-10 w-56 overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-lg">
                       {!p.paid && (
-                        <button role="menuitem" type="button" className={itemClass} onClick={() => choose(onMarkPaid, p)}>
+                        <button type="button" className={itemClass} onClick={() => choose(onMarkPaid, p)}>
                           {t(roster, "markPaid")}
                         </button>
                       )}
-                      <button role="menuitem" type="button" className={`${itemClass} text-error`} onClick={() => choose(onCancel, p)}>
+                      <button type="button" className={`${itemClass} text-error`} onClick={() => choose(onCancel, p)}>
                         {t(roster, "cantCome")}
                       </button>
                     </div>
@@ -121,15 +134,16 @@ export default function PlayerLists({
 
       {canceledPlayers.length > 0 && (
         <Section title={`${t(roster, "bailed")} (${canceledPlayers.length})`}>
-          <ol>
+          <ol aria-label={t(roster, "bailed")}>
             {canceledPlayers.map((p, i) => (
-              <li key={p.documentId} className={rowClass}>
+              <li key={p.documentId} className={`${rowClass} min-h-14 py-1`}>
                 <span className="w-7 shrink-0 text-right font-display text-lg tabular-nums">{i + 1}</span>
                 <span className="min-w-0 flex-1 truncate font-medium line-through">{p.name}</span>
                 {canReregister && (
                   <button
                     type="button"
                     className="btn btn-secondary min-h-11 shrink-0"
+                    aria-label={`${t(roster, "reregister")} ${p.name}`}
                     onClick={() => onReregister({ documentId: p.documentId, name: p.name })}
                   >
                     {t(roster, "reregister")}
