@@ -44,6 +44,7 @@ npm run dev
 | `npm run dev` | Start the development server |
 | `npm run build` | Type-check and build for production |
 | `npm run lint` | Run ESLint |
+| `npm test` | Run the tests once |
 | `npm run preview` | Preview the production build |
 
 ## Project structure
