@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { downloadSessionIcs, formatSessionWhen, getSession, registerPlayer, markPlayerPaid, cancelPlayer, reregisterPlayer, isInAppBrowser } from "../lib/sessions";
+import { downloadSessionIcs, isInAppBrowser } from "../lib/calendar";
+import { cancelPlayer, markPlayerPaid, registerPlayer, reregisterPlayer } from "../lib/players";
+import { formatSessionWhen, getSession } from "../lib/sessions";
 import PaymentInfoCard from "../components/PaymentInfoCard";
 import RegisterForm from "../components/public-session/RegisterForm";
 import PlayerLists, { type PlayerRef } from "../components/public-session/PlayerLists";

@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
-import { formatSessionWhen, getSession, markPlayerPaid } from "../lib/sessions";
+import { markPlayerPaid } from "../lib/players";
+import { formatSessionWhen, getSession } from "../lib/sessions";
 import PaymentInfoCard from "../components/PaymentInfoCard";
 import type { Player } from "../types";
 

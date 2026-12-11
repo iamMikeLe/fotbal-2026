@@ -2,14 +2,13 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  deletePlayer,
   formatSessionWhen,
   getSession,
   localToISO,
-  setPlayerPaid,
   updateSession,
   uploadFile,
 } from "../lib/sessions";
+import { deletePlayer, setPlayerPaid } from "../lib/players";
 import { mediaUrl } from "../lib/api";
 import SessionDetailsForm, { type DetailsSave } from "../components/admin-session/SessionDetailsForm";
 import PlayerList from "../components/admin-session/PlayerList";

@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { formatSessionWhen, isPastGame, listSessions, setPlayerPaid } from "../lib/sessions";
+import { setPlayerPaid } from "../lib/players";
+import { formatSessionWhen, isPastGame, listSessions } from "../lib/sessions";
 import { collectDebtors, matchesDebtorQuery, type Debtor } from "../lib/debts";
 
 export default function AdminDebts() {
