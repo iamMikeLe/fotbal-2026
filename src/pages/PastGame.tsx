@@ -110,7 +110,7 @@ export default function PastGame() {
           href={s.fullVideoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn btn-error btn-lg w-full gap-2 shadow-lg"
+          className="btn btn-neutral btn-lg w-full gap-2 shadow-lg"
         >
           <span>▶</span> Watch full match
         </a>
