@@ -42,11 +42,13 @@ export default function AdminSession() {
     setDescription(serverDescription);
   }
 
-  // One error line for every admin action on this page.
+  // Two error lines: one above the details, one next to the player list so a
+  // failed Remove or Mark paid shows where the admin clicked.
   const [actionError, setActionError] = useState<string | null>(null);
-  const reportFailure = (fallback: string) => ({
-    onMutate: () => setActionError(null),
-    onError: (e: unknown) => setActionError(apiErrorMessage(e) || fallback),
+  const [playerError, setPlayerError] = useState<string | null>(null);
+  const reportFailure = (fallback: string, setError = setActionError) => ({
+    onMutate: () => setError(null),
+    onError: (e: unknown) => setError(apiErrorMessage(e) || fallback),
   });
 
   const toggleOpen = useMutation({
@@ -89,13 +91,13 @@ export default function AdminSession() {
   const removePlayer = useMutation({
     mutationFn: (pid: string) => deletePlayer(pid),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["session", id] }),
-    ...reportFailure("Could not remove the player"),
+    ...reportFailure("Could not remove the player", setPlayerError),
   });
 
   const togglePaid = useMutation({
     mutationFn: (v: { pid: string; paid: boolean }) => setPlayerPaid(v.pid, v.paid),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["session", id] }),
-    ...reportFailure("Could not update the payment"),
+    ...reportFailure("Could not update the payment", setPlayerError),
   });
 
   if (isLoading) return <span className="loading loading-spinner" />;
@@ -199,6 +201,8 @@ export default function AdminSession() {
           </button>
         </div>
       </section>
+
+      {playerError && <div role="alert" className="alert alert-error py-2 text-sm">{playerError}</div>}
 
       <PlayerList
         players={players}

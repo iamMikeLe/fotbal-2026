@@ -22,13 +22,15 @@ export default function CopyLinkButton({ link }: { link: string }) {
   };
 
   return (
-    <>
+    <div className="flex flex-col items-stretch gap-1">
       <button type="button" onClick={copy} className="btn btn-xs btn-outline">
         {status === "copied" ? "Copied" : "Copy link"}
       </button>
       {status === "failed" && (
-        <span role="alert" className="text-xs text-error">Could not copy the link</span>
+        <span role="alert" className="text-xs text-error text-center max-w-24">
+          Could not copy the link
+        </span>
       )}
-    </>
+    </div>
   );
 }
