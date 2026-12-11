@@ -33,7 +33,7 @@ quality gate is clean.
 
 ## Quality gate
 
-Run the project's check command (`npm run lint && npm run build`, see `CLAUDE.md`) and fix every failure before
+Run the project's check command (`npm run lint && npm run build && npm test`, see `CLAUDE.md`) and fix every failure before
 saying you're done. Never leave a known failure behind. Report the real output.
 
 ## What you do not do
