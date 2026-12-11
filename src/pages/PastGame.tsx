@@ -79,7 +79,7 @@ export default function PastGame() {
             <div className="min-w-0">
               <h1 className="card-title text-xl leading-tight">{s.title}</h1>
               {s.date && (
-                <p className="text-sm opacity-60 mt-1">
+                <p className="font-display text-lg opacity-60 mt-1">
                   📅 {formatSessionWhen(s.date, s.endDate)}
                 </p>
               )}
@@ -110,7 +110,7 @@ export default function PastGame() {
           href={s.fullVideoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn btn-error btn-lg w-full gap-2 shadow-lg"
+          className="btn btn-neutral btn-lg w-full gap-2 shadow-lg"
         >
           <span>▶</span> Watch full match
         </a>
@@ -135,9 +135,9 @@ export default function PastGame() {
                 Players ({activePlayers.length})
               </h2>
               <div className="flex items-center gap-2">
-                <span className="badge badge-success">{paidPlayers.length} paid</span>
+                <span className="badge badge-success font-display font-semibold">{paidPlayers.length} paid</span>
                 {unpaidPlayers.length > 0 && (
-                  <span className="badge badge-ghost">{unpaidPlayers.length} unpaid</span>
+                  <span className="badge badge-ghost font-display font-semibold">{unpaidPlayers.length} unpaid</span>
                 )}
               </div>
             </div>
