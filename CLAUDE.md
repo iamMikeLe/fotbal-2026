@@ -9,8 +9,9 @@ server-strapi API (`VITE_STRAPI_URL`, see `.env.example`); deployed to Vercel.
 - `npm ci` - install dependencies
 - `npm run dev` - run the app locally (copy `.env.example` to `.env` and point it at a local Strapi)
 - `npm run lint`, `npm run build` (runs `tsc -b`, then `vite build`) - the individual checks
-- No format or test tooling exists yet
-- `npm run lint && npm run build` - all of the above in order; must pass before a PR (the `/check` command runs it)
+- `npm test` - run the tests once (Vitest, jsdom, Testing Library)
+- No format tooling exists yet
+- `npm run lint && npm run build && npm test` - all of the above in order; must pass before a PR (the `/check` command runs it)
 
 ## Structure
 
@@ -75,8 +76,8 @@ public/              static assets
 
 ## Tests
 
-- No test runner is set up yet. Until one is added, the gate is lint and build, and a change is
-  checked in `npm run dev` against a local Strapi, never the production API.
+- The gate is lint, build and `npm test`; a change is also checked in `npm run dev` against a
+  local Strapi, never the production API.
 - Tests sit next to the file they test, following the project's naming (`foo.ts` -> `foo.test.ts`, `Foo.tsx` -> `Foo.test.tsx`).
 - New logic gets a test for the main path and at least one edge or failure case.
 - Test behaviour through the public interface, not implementation details.

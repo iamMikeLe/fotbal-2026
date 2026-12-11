@@ -44,6 +44,7 @@ npm run dev
 | `npm run dev` | Start the development server |
 | `npm run build` | Type-check and build for production |
 | `npm run lint` | Run ESLint |
+| `npm test` | Run the tests once |
 | `npm run preview` | Preview the production build |
 
 ## Project structure
@@ -61,7 +62,7 @@ games (`/past/:id`) don't.
 
 ## Quality
 
-ESLint and the TypeScript build are the checks today; there is no test suite yet. Work is planned,
+The quality gate is `npm run lint && npm run build && npm test`. Work is planned,
 built and reviewed with the Claude Code workflow in [`CLAUDE.md`](CLAUDE.md) and `.claude/`.
 
 ## Deployment

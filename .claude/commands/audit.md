@@ -23,7 +23,7 @@ You find problems and file issues. You never change code: the fixes go through `
 Cheap and certain, before any agent reads code. Send each output to a scratchpad file and read the
 exit code directly.
 
-- The quality gate: `npm run lint && npm run build`. Failing checks belong to `/backlog`'s `CHORE-CHECK`; note
+- The quality gate: `npm run lint && npm run build && npm test`. Failing checks belong to `/backlog`'s `CHORE-CHECK`; note
   them, don't file them again.
 - Known vulnerable dependencies: `npm audit --omit=dev`. Only with tools the repo already has;
   never install a scanner.
