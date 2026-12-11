@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { formatSessionWhen, isPastGame, isSessionPast, isUrlLike, listSessions } from "../lib/sessions";
+import { formatSessionWhen, isUrlLike, listSessions, paidCounts, splitGames } from "../lib/sessions";
 import type { Session } from "../types";
 
 function LocationLink({ location, className }: { location: string; className?: string }) {
@@ -19,22 +19,13 @@ function LocationLink({ location, className }: { location: string; className?: s
   );
 }
 
-function sortByDateDesc(a: Session, b: Session): number {
-  const ad = a.date ?? a.createdAt;
-  const bd = b.date ?? b.createdAt;
-  return bd.localeCompare(ad);
-}
-
 export default function Home() {
   const { data: sessions = [], isLoading } = useQuery({
     queryKey: ["sessions"],
     queryFn: listSessions,
   });
 
-  const active = sessions
-    .filter((s) => s.isOpen && !isSessionPast(s))
-    .sort(sortByDateDesc);
-  const past = sessions.filter(isPastGame).sort(sortByDateDesc);
+  const { upcoming: active, past } = splitGames(sessions);
 
   if (isLoading) {
     return (
@@ -80,6 +71,7 @@ function ActiveCard({ session: s }: { session: Session }) {
   // Canceled players don't hold a spot — must match PublicSession's count.
   const players = (s.players ?? []).filter((p) => !p.canceled);
   const full = players.length >= s.capacity;
+  const closed = !s.isOpen;
   const pct = Math.min((players.length / s.capacity) * 100, 100);
 
   return (
@@ -92,12 +84,12 @@ function ActiveCard({ session: s }: { session: Session }) {
           <h2 className="text-xl font-bold leading-tight">{s.title}</h2>
           <span
             className={`badge badge-lg shrink-0 font-semibold border-0 ${
-              full
+              closed || full
                 ? "bg-error text-error-content"
                 : "bg-white/25 text-primary-content"
             }`}
           >
-            {full ? "Full" : "Open"}
+            {closed ? "Registration closed" : full ? "Full" : "Open"}
           </span>
         </div>
 
@@ -121,7 +113,7 @@ function ActiveCard({ session: s }: { session: Session }) {
             <span>
               {players.length} / {s.capacity} registered
             </span>
-            {!full && (
+            {!full && !closed && (
               <span className="opacity-70">
                 {s.capacity - players.length} spots left
               </span>
@@ -137,7 +129,7 @@ function ActiveCard({ session: s }: { session: Session }) {
 
         <div className="flex justify-end">
           <span className="btn btn-sm bg-white/20 hover:bg-white/30 border-0 text-primary-content font-semibold">
-            {full ? "View session" : "Register now"} →
+            {full || closed ? "View session" : "Register now"} →
           </span>
         </div>
       </div>
@@ -146,8 +138,7 @@ function ActiveCard({ session: s }: { session: Session }) {
 }
 
 function PastRow({ session: s }: { session: Session }) {
-  const players = s.players ?? [];
-  const paidCount = players.filter((p) => p.paid).length;
+  const { paid: paidCount, total } = paidCounts(s);
 
   return (
     <li>
@@ -162,16 +153,16 @@ function PastRow({ session: s }: { session: Session }) {
               {formatSessionWhen(s.date, s.endDate)}
               {s.location ? ` · ${s.location}` : ""}
             </div>
-            {(s.fullVideoUrl || players.length > 0) && (
+            {(s.fullVideoUrl || total > 0) && (
               <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                 {s.fullVideoUrl && (
                   <span className="badge badge-xs badge-ghost gap-1">
                     ▶ video
                   </span>
                 )}
-                {players.length > 0 && (
+                {total > 0 && (
                   <span className="badge badge-xs badge-ghost">
-                    {paidCount}/{players.length} paid
+                    {paidCount}/{total} paid
                   </span>
                 )}
               </div>
