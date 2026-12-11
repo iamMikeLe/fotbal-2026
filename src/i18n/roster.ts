@@ -1,0 +1,35 @@
+import type { Messages } from "../lib/useI18n";
+
+// Player roster on the public session page.
+type RosterKey =
+  | "players"
+  | "firstToRegister"
+  | "paid"
+  | "actionsFor"
+  | "markPaid"
+  | "cantCome"
+  | "bailed"
+  | "reregister";
+
+export const roster: Messages<RosterKey> = {
+  en: {
+    players: "Players",
+    firstToRegister: "Be the first to register.",
+    paid: "Paid",
+    actionsFor: "Actions for",
+    markPaid: "Mark paid",
+    cantCome: "Can't come",
+    bailed: "Wall of Shame — bailed",
+    reregister: "Re-register",
+  },
+  cs: {
+    players: "Hráči",
+    firstToRegister: "Buďte první, kdo se přihlásí.",
+    paid: "Zaplaceno",
+    actionsFor: "Akce pro",
+    markPaid: "Označit jako zaplaceno",
+    cantCome: "Nemůžu přijít",
+    bailed: "Lavička hanby — vycouvali",
+    reregister: "Přihlásit znovu",
+  },
+};
