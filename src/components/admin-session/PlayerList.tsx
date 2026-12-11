@@ -15,40 +15,40 @@ type RowProps = {
   onRemove: (playerId: string) => void;
 };
 
-function PlayerRow({ player: p, isTogglingPaid, onTogglePaid, onRemove }: RowProps) {
+function PlayerRow({ player, isTogglingPaid, onTogglePaid, onRemove }: RowProps) {
   return (
-    <li className={`card bg-base-100 shadow-sm ${p.canceled ? "opacity-60" : ""}`}>
+    <li className={`card bg-base-100 shadow-sm ${player.canceled ? "opacity-60" : ""}`}>
       <div className="card-body p-3 flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3">
         <div className="min-w-0">
           <div className="font-medium truncate">
-            {p.name}
-            {p.canceled && <span className="badge badge-ghost badge-sm ml-2">cancelled</span>}
+            {player.name}
+            {player.canceled && <span className="badge badge-ghost badge-sm ml-2">cancelled</span>}
           </div>
-          {p.phone ? (
-            <a href={`tel:${p.phone}`}
+          {player.phone ? (
+            <a href={`tel:${player.phone}`}
               className="text-sm link link-primary break-all">
-              {p.phone}
+              {player.phone}
             </a>
           ) : (
             <span className="text-xs opacity-60">no phone</span>
           )}
           <div className="text-xs opacity-60 truncate">
-            {new Date(p.createdAt).toLocaleString()}
+            {new Date(player.createdAt).toLocaleString()}
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-          {!p.canceled && (
+          {!player.canceled && (
             <button
-              onClick={() => onTogglePaid(p.documentId, !p.paid)}
+              onClick={() => onTogglePaid(player.documentId, !player.paid)}
               disabled={isTogglingPaid}
-              className={`btn btn-xs ${p.paid ? "btn-success" : "btn-outline btn-primary"}`}
-              title={p.paid ? "Mark as unpaid" : "Mark as paid"}
+              className={`btn btn-xs ${player.paid ? "btn-success" : "btn-outline btn-primary"}`}
+              title={player.paid ? "Mark as unpaid" : "Mark as paid"}
             >
-              {p.paid ? "Paid" : "Mark paid"}
+              {player.paid ? "Paid" : "Mark paid"}
             </button>
           )}
           <button
-            onClick={() => confirm(`Remove ${p.name}?`) && onRemove(p.documentId)}
+            onClick={() => confirm(`Remove ${player.name}?`) && onRemove(player.documentId)}
             className="btn btn-xs btn-outline btn-error"
           >Remove</button>
         </div>
