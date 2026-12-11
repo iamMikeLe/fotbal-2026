@@ -14,7 +14,7 @@ import PhoneConfirmDialog from "../components/public-session/PhoneConfirmDialog"
 export default function PublicSession() {
   const { id = "" } = useParams();
   const { t } = useI18n();
-  const m = (key: SessionKey) => t(sessionMessages, key);
+  const text = (key: SessionKey) => t(sessionMessages, key);
   const qc = useQueryClient();
   const { data: s, isLoading, error } = useQuery({
     queryKey: ["session", id],
@@ -56,7 +56,7 @@ export default function PublicSession() {
   });
 
   if (isLoading) return <span className="loading loading-spinner" />;
-  if (error || !s) return <p>{m("notFound")}</p>;
+  if (error || !s) return <p>{text("notFound")}</p>;
 
   const over = isSessionPast(s);
   const state: SessionState = over ? "over" : !s.isOpen ? "closed" : full ? "full" : "open";
@@ -64,8 +64,8 @@ export default function PublicSession() {
   const paymentCard = (
     <PaymentInfoCard
       session={s}
-      title={m(over ? "paymentTitle" : "paymentTitleBeforeGame")}
-      hint={m("paymentHint")}
+      title={text(over ? "paymentTitle" : "paymentTitleBeforeGame")}
+      hint={text("paymentHint")}
       collapsed={!over}
     />
   );
@@ -98,16 +98,16 @@ export default function PublicSession() {
 
       {payFor && (
         <PhoneConfirmDialog
-          title={m("payTitle")}
+          title={text("payTitle")}
           description={<>
-            {m("payDescriptionBefore")}
-            <span className="font-medium"> {payFor.name}</span>{m("payDescriptionAfter")}
+            {text("payDescriptionBefore")}
+            <span className="font-medium"> {payFor.name}</span>{text("payDescriptionAfter")}
           </>}
-          backLabel={m("cancelAction")}
-          confirmLabel={m("confirm")}
-          pendingLabel={m("confirming")}
+          backLabel={text("cancelAction")}
+          confirmLabel={text("confirm")}
+          pendingLabel={text("confirming")}
           confirmClassName="btn-primary"
-          failureMessage={m("payFailed")}
+          failureMessage={text("payFailed")}
           isPending={pay.isPending}
           onConfirm={(ph) => pay.mutateAsync({ pid: payFor.documentId, ph })}
           onClose={() => setPayFor(null)}
@@ -116,16 +116,16 @@ export default function PublicSession() {
 
       {cancelFor && (
         <PhoneConfirmDialog
-          title={m("cancelTitle")}
+          title={text("cancelTitle")}
           description={<>
-            {m("cancelDescriptionBefore")}
-            <span className="font-medium"> {cancelFor.name}</span> {m("cancelDescriptionAfter")}
+            {text("cancelDescriptionBefore")}
+            <span className="font-medium"> {cancelFor.name}</span> {text("cancelDescriptionAfter")}
           </>}
-          backLabel={m("back")}
-          confirmLabel={m("cancelConfirm")}
-          pendingLabel={m("canceling")}
+          backLabel={text("back")}
+          confirmLabel={text("cancelConfirm")}
+          pendingLabel={text("canceling")}
           confirmClassName="btn-error"
-          failureMessage={m("cancelFailed")}
+          failureMessage={text("cancelFailed")}
           isPending={cancel.isPending}
           onConfirm={(ph) => cancel.mutateAsync({ pid: cancelFor.documentId, ph })}
           onClose={() => setCancelFor(null)}
@@ -134,16 +134,16 @@ export default function PublicSession() {
 
       {reregisterFor && (
         <PhoneConfirmDialog
-          title={m("reregisterTitle")}
+          title={text("reregisterTitle")}
           description={<>
-            {m("reregisterDescriptionBefore")}
-            <span className="font-medium"> {reregisterFor.name}</span> {m("reregisterDescriptionAfter")}
+            {text("reregisterDescriptionBefore")}
+            <span className="font-medium"> {reregisterFor.name}</span> {text("reregisterDescriptionAfter")}
           </>}
-          backLabel={m("back")}
-          confirmLabel={m("reregisterConfirm")}
-          pendingLabel={m("confirming")}
+          backLabel={text("back")}
+          confirmLabel={text("reregisterConfirm")}
+          pendingLabel={text("confirming")}
           confirmClassName="btn-success"
-          failureMessage={m("reregisterFailed")}
+          failureMessage={text("reregisterFailed")}
           isPending={reregister.isPending}
           onConfirm={(ph) => reregister.mutateAsync({ pid: reregisterFor.documentId, ph })}
           onClose={() => setReregisterFor(null)}

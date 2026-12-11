@@ -62,7 +62,7 @@ export const sessionMessages: Messages<SessionKey> = {
     paymentTitle: "Payment info",
     paymentTitleBeforeGame: "Payment info (pay after the game)",
     paymentHint:
-      "After paying, find your name in the list and tap “Mark paid”. You will be asked for the phone number you registered with.",
+      "After paying, open the ⋮ menu by your name and choose “Mark paid”. You will be asked for the phone number you registered with.",
     copy: "Copy",
     copied: "Copied",
     paymentQrAlt: "Payment QR",
@@ -107,7 +107,7 @@ export const sessionMessages: Messages<SessionKey> = {
     paymentTitle: "Platební údaje",
     paymentTitleBeforeGame: "Platební údaje (platí se po hře)",
     paymentHint:
-      "Po zaplacení najděte své jméno v seznamu a klepněte na „Zaplaceno“. Budete požádáni o telefonní číslo, se kterým jste se přihlásili.",
+      "Po zaplacení otevřete u svého jména nabídku ⋮ a zvolte „Označit jako zaplaceno“. Budete požádáni o telefonní číslo, se kterým jste se přihlásili.",
     copy: "Kopírovat",
     copied: "Zkopírováno",
     paymentQrAlt: "QR kód pro platbu",
@@ -121,7 +121,7 @@ export const sessionMessages: Messages<SessionKey> = {
     cancelTitle: "Zrušit své místo?",
     cancelDescriptionBefore: "Zadejte telefonní číslo, se kterým jste se přihlásili jako",
     cancelDescriptionAfter:
-      "a potvrďte, že už nechcete přijít. Když si to rozmyslíte, můžete se znovu přihlásit ze seznamu „Wall of Shame“ níže.",
+      "a potvrďte, že už nechcete přijít. Když si to rozmyslíte, můžete se znovu přihlásit ze seznamu „Lavička hanby“ níže.",
     back: "Zpět",
     cancelConfirm: "Potvrdit zrušení",
     canceling: "Rušení…",

@@ -67,7 +67,7 @@ export default function SessionHeader({
           </p>
         )}
 
-        {s.date && (
+        {s.date && state !== "over" && (
           <div>
             <button
               type="button"
