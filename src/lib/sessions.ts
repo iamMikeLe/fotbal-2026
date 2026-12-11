@@ -91,6 +91,30 @@ export function isPastGame(session: Session): boolean {
   return isSessionPast(session) || (!session.isOpen && !session.date);
 }
 
+// Upcoming games (soonest first, dateless last) and past games (newest first).
+// A closed session that hasn't happened yet stays upcoming.
+export function splitGames(sessions: Session[]): { upcoming: Session[]; past: Session[] } {
+  const time = (s: Session) => (s.date ? new Date(s.date).getTime() : null);
+  const upcoming = sessions
+    .filter((s) => !isPastGame(s))
+    .sort((a, b) => {
+      const at = time(a);
+      const bt = time(b);
+      if (at === null || bt === null) return (at === null ? 1 : 0) - (bt === null ? 1 : 0);
+      return at - bt;
+    });
+  const past = sessions
+    .filter(isPastGame)
+    .sort((a, b) => (b.date ?? b.createdAt).localeCompare(a.date ?? a.createdAt));
+  return { upcoming, past };
+}
+
+// Players who still hold a spot (didn't cancel), and how many of them paid.
+export function paidCounts(session: Session): { paid: number; total: number } {
+  const players = (session.players ?? []).filter((p) => !p.canceled);
+  return { paid: players.filter((p) => p.paid).length, total: players.length };
+}
+
 // Format a session's date/time for display. Same-day range shows date once.
 // Prepends the Czech weekday name everywhere.
 export function formatSessionWhen(
