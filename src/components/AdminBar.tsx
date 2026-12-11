@@ -1,12 +1,9 @@
-import { useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { admin } from "../i18n/admin";
-import { useAuth } from "../lib/useAuth";
 import { useI18n } from "../lib/useI18n";
 
 export default function AdminBar() {
   const { t } = useI18n();
-  const { logout } = useAuth();
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
@@ -16,25 +13,9 @@ export default function AdminBar() {
     { to: "/admin/debts", label: t(admin, "unpaid"), current: onUnpaid },
   ];
 
-  // Log out only once the bar has left the screen. Clearing the user while an
-  // admin page is still mounted makes RequireAuth redirect to the login page
-  // instead of home.
-  const leaving = useRef(false);
-  const latestLogout = useRef(logout);
-  useEffect(() => {
-    latestLogout.current = logout;
-  });
-  useEffect(
-    () => () => {
-      if (leaving.current) latestLogout.current();
-    },
-    [],
-  );
-
-  const handleLogout = () => {
-    leaving.current = true;
-    navigate("/");
-  };
+  // /logout clears the session, then replaces itself with home, so Back
+  // doesn't return to an admin page.
+  const handleLogout = () => navigate("/logout", { replace: true });
 
   return (
     <nav aria-label={t(admin, "adminMenu")} className="flex items-center gap-2 mb-6">

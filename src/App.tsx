@@ -1,5 +1,6 @@
 import { BrowserRouter, Outlet, Route, Routes } from "react-router-dom";
 import AdminBar from "./components/AdminBar";
+import Logout from "./components/Logout";
 import Layout from "./components/Layout";
 import RequireAuth from "./components/RequireAuth";
 import Home from "./pages/Home";
@@ -18,6 +19,7 @@ export default function App() {
           <Route index element={<Home />} />
           <Route path="s/:id" element={<PublicSession />} />
           <Route path="past/:id" element={<PastGame />} />
+          <Route path="logout" element={<Logout />} />
           <Route path="admin/login" element={<AdminLogin />} />
           <Route
             element={
