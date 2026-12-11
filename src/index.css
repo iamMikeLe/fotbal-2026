@@ -28,6 +28,14 @@
   --color-warning-content: #1a1a10;
   --color-error: #c8372d;
   --color-error-content: #ffffff;
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
 }
 
 @plugin "daisyui/theme" {
@@ -55,6 +63,14 @@
   --color-warning-content: #1a1a10;
   --color-error: #e5675d;
   --color-error-content: #1a0907;
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
 }
 
 @theme {
@@ -71,6 +87,7 @@ h1, h2, h3, .font-display {
 
 /* Yellow is the main-action fill; as text or outline on a light base it is unreadable,
    so outline buttons use the secondary colour (pitch green / light green) instead. */
+.link-primary,
 .btn-outline.btn-primary:not(:hover):not(:focus-visible):not(:active):not(.btn-active) {
   color: var(--color-secondary);
   border-color: var(--color-secondary);

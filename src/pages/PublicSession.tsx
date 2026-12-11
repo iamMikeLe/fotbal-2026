@@ -61,11 +61,11 @@ export default function PublicSession() {
       <section className="card bg-base-100 shadow">
         <div className="card-body">
           <h1 className="card-title">{s.title}</h1>
-          <p className="text-sm opacity-60">
+          <p className="font-display text-lg opacity-60">
             {formatSessionWhen(s.date, s.endDate, "Date TBA")} · {s.location || "Location TBA"}
           </p>
           <div className="mt-2 flex items-center gap-2">
-            <span className="font-medium">{activePlayers.length}</span>
+            <span className="font-display text-2xl font-semibold">{activePlayers.length}</span>
             <span className="opacity-60">/ {s.capacity} registered</span>
             {closed && <span className="badge badge-error">closed</span>}
             {!closed && full && <span className="badge badge-error">full</span>}
