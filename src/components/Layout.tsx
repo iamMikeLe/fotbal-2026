@@ -13,7 +13,7 @@ export default function Layout() {
   return (
     <div className="min-h-full flex flex-col bg-base-200">
       <div className="navbar bg-neutral text-neutral-content shadow-sm">
-        <div className="max-w-3xl mx-auto w-full px-2">
+        <div className="max-w-3xl mx-auto w-full px-2 flex items-center">
           <div className="flex-1">
             <Link to="/" className="btn btn-ghost font-display text-xl tracking-wide">⚽ {t(common, "brand")} ⚽</Link>
           </div>
