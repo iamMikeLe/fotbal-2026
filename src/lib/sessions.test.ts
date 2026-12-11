@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paidCounts, splitGames } from "./sessions";
+import { formatSessionWhen, paidCounts, splitGames } from "./sessions";
 import type { Player, Session } from "../types";
 
 const hour = 60 * 60 * 1000;
@@ -61,5 +61,29 @@ describe("paidCounts", () => {
       }),
     );
     expect(counts).toEqual({ paid: 1, total: 2 });
+  });
+});
+
+describe("formatSessionWhen", () => {
+  const start = new Date(2026, 11, 11, 18, 0).toISOString();
+  const end = new Date(2026, 11, 11, 19, 30).toISOString();
+  const nextDay = new Date(2026, 11, 12, 2, 0).toISOString();
+
+  it("formats a same-day range in English by default, without seconds", () => {
+    expect(formatSessionWhen(start, end)).toBe("Fri 11 Dec · 18:00–19:30");
+  });
+
+  it("formats a same-day range in Czech", () => {
+    expect(formatSessionWhen(start, end, "no date", "cs")).toBe("Pá 11. 12. · 18:00–19:30");
+  });
+
+  it("formats a session without an end in both languages", () => {
+    expect(formatSessionWhen(start)).toBe("Fri 11 Dec · 18:00");
+    expect(formatSessionWhen(start, null, "no date", "cs")).toBe("Pá 11. 12. · 18:00");
+  });
+
+  it("formats a range over two days and a missing date", () => {
+    expect(formatSessionWhen(start, nextDay)).toBe("Fri 11 Dec · 18:00 – Sat 12 Dec · 02:00");
+    expect(formatSessionWhen(null, null, "TBA")).toBe("TBA");
   });
 });

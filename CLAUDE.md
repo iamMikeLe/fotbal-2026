@@ -36,6 +36,10 @@ public/              static assets
   and `src/lib/`, then components and pages.
 - Public pages (`s/:id`, `past/:id`) use only what server-strapi grants the Public role: reads, plus
   player create and update. Admin pages are under `admin/*` behind `RequireAuth`.
+- Text shown to users lives in `src/i18n/<area>.ts` as `{ en, cs }` messages (type `Messages` in
+  `src/lib/useI18n.ts`); components read it with `const { t } = useI18n()` and `t(common, "key")`.
+  A new string needs both languages (a missing one fails the build). English is the default.
+  Pass `language` to `formatSessionWhen` on screens that are translated.
 - `datetime-local` values go through `localToISO` / `isoToLocal`; media URLs through `mediaUrl()`.
 - Examples: page with query and mutation `src/pages/AdminDebts.tsx`; API module
   `src/lib/sessions.ts`; hook `src/lib/useAuth.ts`; component
