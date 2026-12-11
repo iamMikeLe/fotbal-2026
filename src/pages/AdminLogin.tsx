@@ -12,6 +12,7 @@ export default function AdminLogin() {
   const loc = useLocation() as { state?: { from?: { pathname: string } } };
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  // After a failed login: the server's message, or "" to show the translated default.
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -28,7 +29,7 @@ export default function AdminLogin() {
       const msg =
         axios.isAxiosError(err) &&
         (err.response?.data as { error?: { message?: string } } | undefined)?.error?.message;
-      setError(msg || t(common, "loginFailed"));
+      setError(msg || "");
     } finally {
       setBusy(false);
     }
@@ -59,7 +60,11 @@ export default function AdminLogin() {
               className="input input-bordered w-full mt-1"
             />
           </label>
-          {error && <div className="alert alert-error py-2 text-sm">{error}</div>}
+          {error !== null && (
+            <div role="alert" className="alert alert-error py-2 text-sm">
+              {error || t(common, "loginFailed")}
+            </div>
+          )}
           <button type="submit" disabled={busy} className="btn btn-primary w-full">
             {busy && <span className="loading loading-spinner loading-sm" />}
             {busy ? t(common, "signingIn") : t(common, "signIn")}

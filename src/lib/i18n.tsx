@@ -6,7 +6,11 @@ import type { Language, Messages } from "./useI18n";
 const LANGUAGE_KEY = "language";
 
 function storedLanguage(): Language {
-  return localStorage.getItem(LANGUAGE_KEY) === "cs" ? "cs" : "en";
+  try {
+    return localStorage.getItem(LANGUAGE_KEY) === "cs" ? "cs" : "en";
+  } catch {
+    return "en"; // storage blocked (private mode, policy)
+  }
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
@@ -17,7 +21,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, [language]);
 
   const setLanguage = (next: Language) => {
-    localStorage.setItem(LANGUAGE_KEY, next);
+    try {
+      localStorage.setItem(LANGUAGE_KEY, next);
+    } catch {
+      // storage blocked: switch for this visit without saving
+    }
     setLanguageState(next);
   };
 
