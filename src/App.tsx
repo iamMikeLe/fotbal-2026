@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Outlet, Route, Routes } from "react-router-dom";
+import AdminBar from "./components/AdminBar";
 import Layout from "./components/Layout";
 import RequireAuth from "./components/RequireAuth";
 import Home from "./pages/Home";
@@ -19,29 +20,17 @@ export default function App() {
           <Route path="past/:id" element={<PastGame />} />
           <Route path="admin/login" element={<AdminLogin />} />
           <Route
-            path="admin"
             element={
               <RequireAuth>
-                <AdminDashboard />
+                <AdminBar />
+                <Outlet />
               </RequireAuth>
             }
-          />
-          <Route
-            path="admin/debts"
-            element={
-              <RequireAuth>
-                <AdminDebts />
-              </RequireAuth>
-            }
-          />
-          <Route
-            path="admin/s/:id"
-            element={
-              <RequireAuth>
-                <AdminSession />
-              </RequireAuth>
-            }
-          />
+          >
+            <Route path="admin" element={<AdminDashboard />} />
+            <Route path="admin/debts" element={<AdminDebts />} />
+            <Route path="admin/s/:id" element={<AdminSession />} />
+          </Route>
           <Route path="*" element={<Home />} />
         </Route>
       </Routes>
