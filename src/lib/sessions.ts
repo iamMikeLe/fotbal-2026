@@ -1,5 +1,6 @@
 import { api, uploadApi } from "./api";
 import type { Session } from "../types";
+import type { Language } from "./useI18n";
 
 // Strapi v5 response shape: { data: T, meta: ... }
 type Wrap<T> = { data: T };
@@ -63,12 +64,6 @@ export async function createSession(input: CreateSessionInput): Promise<Session>
   return data.data;
 }
 
-// Czech weekday name (pondělí, úterý, …) — capitalized.
-function czechWeekday(d: Date): string {
-  const name = new Intl.DateTimeFormat("cs-CZ", { weekday: "long" }).format(d);
-  return name.charAt(0).toUpperCase() + name.slice(1);
-}
-
 // Whether a location string looks like a clickable URL (bare domains like
 // "maps.app.goo.gl/xyz" count too, not just ones with an explicit scheme).
 export function isUrlLike(location: string): boolean {
@@ -115,22 +110,33 @@ export function paidCounts(session: Session): { paid: number; total: number } {
   return { paid: players.filter((p) => p.paid).length, total: players.length };
 }
 
-// Format a session's date/time for display. Same-day range shows date once.
-// Prepends the Czech weekday name everywhere.
+// Format a session's date/time for display, e.g. "Fri 11 Dec · 18:00–19:30" (English) or
+// "Pá 11. 12. · 18:00–19:30" (Czech). A same-day range shows the date once; no seconds.
 export function formatSessionWhen(
   date?: string | null,
   endDate?: string | null,
   fallback = "no date",
+  language: Language = "en",
 ): string {
   if (!date) return fallback;
+  const locale = language === "cs" ? "cs-CZ" : "en-GB";
+  const part = (d: Date, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { hourCycle: "h23", ...options }).format(d);
+  const dayMonth: Intl.DateTimeFormatOptions =
+    language === "cs" ? { day: "numeric", month: "numeric" } : { day: "numeric", month: "short" };
+  const day = (d: Date) => {
+    const weekday = part(d, { weekday: "short" });
+    return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${part(d, dayMonth)}`;
+  };
+  const time = (d: Date) => part(d, { hour: "2-digit", minute: "2-digit" });
+
   const start = new Date(date);
-  if (!endDate) return `${czechWeekday(start)} · ${start.toLocaleString()}`;
+  if (!endDate) return `${day(start)} · ${time(start)}`;
   const end = new Date(endDate);
-  const timeOpts: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
   if (start.toDateString() === end.toDateString()) {
-    return `${czechWeekday(start)} · ${start.toLocaleDateString()} · ${start.toLocaleTimeString([], timeOpts)} – ${end.toLocaleTimeString([], timeOpts)}`;
+    return `${day(start)} · ${time(start)}–${time(end)}`;
   }
-  return `${czechWeekday(start)} · ${start.toLocaleString()} – ${czechWeekday(end)} · ${end.toLocaleString()}`;
+  return `${day(start)} · ${time(start)} – ${day(end)} · ${time(end)}`;
 }
 
 export async function deleteSession(documentId: string): Promise<void> {
