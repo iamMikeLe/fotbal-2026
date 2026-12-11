@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { downloadSessionIcs, isInAppBrowser } from "../lib/calendar";
 import { cancelPlayer, markPlayerPaid, registerPlayer, reregisterPlayer } from "../lib/players";
-import { formatSessionWhen, getSession } from "../lib/sessions";
+import { getSession, isSessionPast } from "../lib/sessions";
+import { useI18n } from "../lib/useI18n";
+import { sessionMessages, type SessionKey } from "../i18n/session";
+import SessionHeader, { type SessionState } from "../components/public-session/SessionHeader";
 import PaymentInfoCard from "../components/PaymentInfoCard";
 import RegisterForm from "../components/public-session/RegisterForm";
 import PlayerLists, { type PlayerRef } from "../components/public-session/PlayerLists";
@@ -11,6 +13,8 @@ import PhoneConfirmDialog from "../components/public-session/PhoneConfirmDialog"
 
 export default function PublicSession() {
   const { id = "" } = useParams();
+  const { t } = useI18n();
+  const m = (key: SessionKey) => t(sessionMessages, key);
   const qc = useQueryClient();
   const { data: s, isLoading, error } = useQuery({
     queryKey: ["session", id],
@@ -52,46 +56,25 @@ export default function PublicSession() {
   });
 
   if (isLoading) return <span className="loading loading-spinner" />;
-  if (error || !s) return <p>Session not found.</p>;
+  if (error || !s) return <p>{m("notFound")}</p>;
 
-  const closed = !s.isOpen;
+  const over = isSessionPast(s);
+  const state: SessionState = over ? "over" : !s.isOpen ? "closed" : full ? "full" : "open";
+  const canRegister = state === "open";
+  const paymentCard = (
+    <PaymentInfoCard
+      session={s}
+      title={m(over ? "paymentTitle" : "paymentTitleBeforeGame")}
+      hint={m("paymentHint")}
+      collapsed={!over}
+    />
+  );
 
   return (
     <div className="space-y-6">
-      <section className="card bg-base-100 shadow">
-        <div className="card-body">
-          <h1 className="card-title">{s.title}</h1>
-          <p className="font-display text-lg opacity-60">
-            {formatSessionWhen(s.date, s.endDate, "Date TBA")} · {s.location || "Location TBA"}
-          </p>
-          <div className="mt-2 flex items-center gap-2">
-            <span className="font-display text-2xl font-semibold">{activePlayers.length}</span>
-            <span className="opacity-60">/ {s.capacity} registered</span>
-            {closed && <span className="badge badge-error">closed</span>}
-            {!closed && full && <span className="badge badge-error">full</span>}
-          </div>
-          {s.date && (
-            <div className="mt-3">
-              <button
-                type="button"
-                onClick={() => downloadSessionIcs(s, `${window.location.origin}/s/${s.documentId}`)}
-                className="btn btn-sm btn-outline gap-1 self-start"
-              >
-                📅 Add to calendar
-              </button>
-              {isInAppBrowser() && (
-                <p className="text-xs opacity-60 mt-1">
-                  Calendar download doesn't work in the Facebook/Messenger/Instagram
-                  in-app browser — tap ⋯ (or the share icon) and choose "Open in
-                  browser" first.
-                </p>
-              )}
-            </div>
-          )}
-        </div>
-      </section>
+      <SessionHeader session={s} taken={activePlayers.length} state={state} />
 
-      {!closed && !full && (
+      {canRegister && (
         <RegisterForm
           isFull={full}
           isDuplicate={isDuplicate}
@@ -100,34 +83,31 @@ export default function PublicSession() {
         />
       )}
 
-      <PaymentInfoCard
-        session={s}
-        title="Payment info (pay after the game)"
-        hint="After paying, find your name below and tap “Mark paid”. You will be asked for the phone number you registered with."
-      />
+      {over && paymentCard}
 
       <PlayerLists
         activePlayers={activePlayers}
         canceledPlayers={canceledPlayers}
-        canReregister={!closed && !full}
+        canReregister={canRegister}
         onMarkPaid={setPayFor}
         onCancel={setCancelFor}
         onReregister={setReregisterFor}
       />
 
+      {!over && paymentCard}
+
       {payFor && (
         <PhoneConfirmDialog
-          title="Confirm payment"
+          title={m("payTitle")}
           description={<>
-            Enter the phone number you used when registering as
-            <span className="font-medium"> {payFor.name}</span>. This is only
-            to confirm it is really you.
+            {m("payDescriptionBefore")}
+            <span className="font-medium"> {payFor.name}</span>{m("payDescriptionAfter")}
           </>}
-          backLabel="Cancel"
-          confirmLabel="Confirm"
-          pendingLabel="Confirming…"
+          backLabel={m("cancelAction")}
+          confirmLabel={m("confirm")}
+          pendingLabel={m("confirming")}
           confirmClassName="btn-primary"
-          failureMessage="Could not mark as paid"
+          failureMessage={m("payFailed")}
           isPending={pay.isPending}
           onConfirm={(ph) => pay.mutateAsync({ pid: payFor.documentId, ph })}
           onClose={() => setPayFor(null)}
@@ -136,18 +116,16 @@ export default function PublicSession() {
 
       {cancelFor && (
         <PhoneConfirmDialog
-          title="Cancel your spot?"
+          title={m("cancelTitle")}
           description={<>
-            Enter the phone number you used when registering as
-            <span className="font-medium"> {cancelFor.name}</span> to confirm
-            you no longer want to come. You can re-register later from the
-            "Wall of Shame" list below if you change your mind.
+            {m("cancelDescriptionBefore")}
+            <span className="font-medium"> {cancelFor.name}</span> {m("cancelDescriptionAfter")}
           </>}
-          backLabel="Back"
-          confirmLabel="Confirm cancellation"
-          pendingLabel="Canceling…"
+          backLabel={m("back")}
+          confirmLabel={m("cancelConfirm")}
+          pendingLabel={m("canceling")}
           confirmClassName="btn-error"
-          failureMessage="Could not cancel registration"
+          failureMessage={m("cancelFailed")}
           isPending={cancel.isPending}
           onConfirm={(ph) => cancel.mutateAsync({ pid: cancelFor.documentId, ph })}
           onClose={() => setCancelFor(null)}
@@ -156,17 +134,16 @@ export default function PublicSession() {
 
       {reregisterFor && (
         <PhoneConfirmDialog
-          title="Re-register?"
+          title={m("reregisterTitle")}
           description={<>
-            Enter the phone number you originally registered with as
-            <span className="font-medium"> {reregisterFor.name}</span> to
-            confirm your spot again.
+            {m("reregisterDescriptionBefore")}
+            <span className="font-medium"> {reregisterFor.name}</span> {m("reregisterDescriptionAfter")}
           </>}
-          backLabel="Back"
-          confirmLabel="Confirm re-registration"
-          pendingLabel="Confirming…"
+          backLabel={m("back")}
+          confirmLabel={m("reregisterConfirm")}
+          pendingLabel={m("confirming")}
           confirmClassName="btn-success"
-          failureMessage="Could not re-register"
+          failureMessage={m("reregisterFailed")}
           isPending={reregister.isPending}
           onConfirm={(ph) => reregister.mutateAsync({ pid: reregisterFor.documentId, ph })}
           onClose={() => setReregisterFor(null)}
