@@ -48,6 +48,7 @@ function renderApp(path: string) {
             >
               <Route path="/admin" element={<Link to="/s/1">Open public page</Link>} />
               <Route path="/admin/debts" element={<p>Debts page</p>} />
+              <Route path="/admin/players" element={<p>Players page</p>} />
               <Route path="/admin/s/:id" element={<p>Admin session</p>} />
             </Route>
           </Routes>
@@ -67,6 +68,13 @@ describe("AdminBar", () => {
     renderApp("/admin/debts");
     expect(screen.getByRole("link", { name: "Unpaid" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Sessions" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("marks Players as current on the players route, and only that link", () => {
+    renderApp("/admin/players");
+    expect(screen.getByRole("link", { name: "Players" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Sessions" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Unpaid" })).not.toHaveAttribute("aria-current");
   });
 
   it("marks Sessions as current on a session page", () => {
@@ -93,6 +101,7 @@ describe("AdminBar", () => {
     localStorage.setItem("language", "cs");
     renderApp("/admin");
     expect(screen.getByRole("link", { name: "Neplatiči" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Hráči" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Odhlásit se" })).toBeInTheDocument();
   });
 });
