@@ -78,7 +78,7 @@ export default function PaymentInfoCard({
   if (collapsed) {
     return (
       <details className="collapse collapse-arrow bg-base-100 shadow">
-        <summary className="collapse-title min-h-11 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">{heading}{amount && <span className="font-display"> · {amount}</span>}</summary>
+        <summary className="collapse-title min-h-11 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">{heading}{amount && <span className="block font-display">{amount}</span>}</summary>
         <div className="collapse-content flex flex-col gap-3">{body}</div>
       </details>
     );

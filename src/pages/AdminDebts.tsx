@@ -185,12 +185,14 @@ function DebtorCard({
                 to={`/admin/s/${session.documentId}`}
                 className="min-w-0 flex-1 link link-hover py-1"
               >
-                <div className="text-sm font-medium truncate">{session.title}</div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <div className="text-sm font-medium truncate">{session.title}</div>
+                  {session.price != null && (
+                    <span className="font-display text-base shrink-0">{formatPrice(session.price, language)}</span>
+                  )}
+                </div>
                 <div className="font-display text-base opacity-80 truncate">{whenOf(session)}</div>
               </Link>
-              {session.price != null && (
-                <span className="font-display text-base shrink-0">{formatPrice(session.price, language)}</span>
-              )}
               <button
                 className="btn btn-sm btn-outline btn-primary min-h-11 shrink-0"
                 disabled={pendingId === player.documentId}
