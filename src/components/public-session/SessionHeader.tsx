@@ -2,6 +2,7 @@ import { downloadSessionIcs, isInAppBrowser } from "../../lib/calendar";
 import { formatSessionWhen, isUrlLike } from "../../lib/sessions";
 import { useI18n } from "../../lib/useI18n";
 import { sessionMessages } from "../../i18n/session";
+import ShareButton from "../ShareButton";
 import SpotStrip from "../SpotStrip";
 import type { Session } from "../../types";
 
@@ -67,8 +68,8 @@ export default function SessionHeader({
           </p>
         )}
 
-        {s.date && state !== "over" && (
-          <div>
+        <div className="flex flex-wrap items-start gap-2">
+          {s.date && state !== "over" && (
             <button
               type="button"
               onClick={() => downloadSessionIcs(s, `${window.location.origin}/s/${s.documentId}`)}
@@ -76,10 +77,17 @@ export default function SessionHeader({
             >
               📅 {t(sessionMessages, "addToCalendar")}
             </button>
-            {isInAppBrowser() && (
-              <p className="mt-1 text-sm">{t(sessionMessages, "inAppBrowserNote")}</p>
-            )}
-          </div>
+          )}
+          {state !== "over" && (
+            <ShareButton
+              session={s}
+              link={`${window.location.origin}/s/${s.documentId}`}
+              buttonClassName="btn-outline border-neutral-content text-neutral-content"
+            />
+          )}
+        </div>
+        {s.date && state !== "over" && isInAppBrowser() && (
+          <p className="text-sm">{t(sessionMessages, "inAppBrowserNote")}</p>
         )}
       </div>
     </section>
