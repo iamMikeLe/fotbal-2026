@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatSessionWhen, paidCounts, splitGames } from "./sessions";
+import { formatPrice, formatSessionWhen, paidCounts, parsePrice, splitGames } from "./sessions";
 import type { Player, Session } from "../types";
 
 const hour = 60 * 60 * 1000;
@@ -85,5 +85,30 @@ describe("formatSessionWhen", () => {
   it("formats a range over two days and a missing date", () => {
     expect(formatSessionWhen(start, nextDay)).toBe("Fri 11 Dec · 18:00 – Sat 12 Dec · 02:00");
     expect(formatSessionWhen(null, null, "TBA")).toBe("TBA");
+  });
+});
+
+describe("parsePrice", () => {
+  it("treats an empty field as no price", () => {
+    expect(parsePrice("  ")).toEqual({ valid: true, value: null });
+  });
+
+  it("accepts whole crowns, including 0", () => {
+    expect(parsePrice("150")).toEqual({ valid: true, value: 150 });
+    expect(parsePrice("0")).toEqual({ valid: true, value: 0 });
+  });
+
+  it("rejects negative, decimal and non-numeric input", () => {
+    for (const text of ["-5", "12.5", "1e2", "abc"]) {
+      expect(parsePrice(text).valid).toBe(false);
+    }
+  });
+});
+
+describe("formatPrice", () => {
+  it("writes whole crowns in the current language", () => {
+    expect(formatPrice(150, "en")).toBe("150 Kč");
+    expect(formatPrice(150, "cs")).toBe("150 Kč");
+    expect(formatPrice(1500, "cs")).toBe("1 500 Kč");
   });
 });
