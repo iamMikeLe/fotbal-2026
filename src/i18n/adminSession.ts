@@ -15,6 +15,8 @@ type AdminSessionKey =
   | "location"
   | "capacity"
   | "capacityInvalid"
+  | "price"
+  | "priceInvalid"
   | "paymentInfo"
   | "paymentQr"
   | "paymentQrAlt"
@@ -64,6 +66,8 @@ export const adminSession: Messages<AdminSessionKey> = {
     location: "Location",
     capacity: "Capacity",
     capacityInvalid: "Capacity must be a number from 1 to 50",
+    price: "Price per player (Kč)",
+    priceInvalid: "Price must be a whole number of crowns, 0 or more",
     paymentInfo: "Payment info (IBAN, notes...)",
     paymentQr: "Payment QR",
     paymentQrAlt: "Payment QR",
@@ -112,6 +116,8 @@ export const adminSession: Messages<AdminSessionKey> = {
     location: "Místo",
     capacity: "Kapacita",
     capacityInvalid: "Kapacita musí být číslo od 1 do 50",
+    price: "Cena na hráče (Kč)",
+    priceInvalid: "Cena musí být celé číslo korun, 0 nebo více",
     paymentInfo: "Platební údaje (IBAN, poznámky...)",
     paymentQr: "QR platba",
     paymentQrAlt: "QR platba",

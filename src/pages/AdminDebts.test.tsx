@@ -48,10 +48,10 @@ describe("AdminDebts amounts", () => {
     vi.mocked(listSessions).mockResolvedValue([game(1, 150), game(2, 100)]);
     renderPage();
 
-    expect(await screen.findByText("Owes 250 Kč")).toBeInTheDocument();
-    expect(screen.getByText("Total outstanding: 250 Kč")).toBeInTheDocument();
-    expect(screen.getByText("150 Kč")).toBeInTheDocument();
-    expect(screen.getByText("100 Kč")).toBeInTheDocument();
+    expect(await screen.findByText("Owes 250 Kč")).toBeInTheDocument();
+    expect(screen.getByText("Total outstanding: 250 Kč")).toBeInTheDocument();
+    expect(screen.getByText("150 Kč")).toBeInTheDocument();
+    expect(screen.getByText("100 Kč")).toBeInTheDocument();
   });
 
   it("shows no amounts when no session has a price", async () => {

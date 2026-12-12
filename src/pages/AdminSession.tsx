@@ -67,6 +67,8 @@ export default function AdminSession() {
         location: details.location.trim() || null,
         capacity: details.capacity,
         paymentInfo: details.paymentInfo.trim() || null,
+        // Only sent when changed, so saving other details works on a server without the field.
+        ...(details.price !== (s?.price ?? null) && { price: details.price }),
         paymentQr,
       });
     },

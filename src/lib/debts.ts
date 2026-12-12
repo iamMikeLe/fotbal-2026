@@ -52,6 +52,15 @@ export function collectDebtors(sessions: Session[]): Debtor[] {
     .sort((a, b) => b.debts.length - a.debts.length || a.name.localeCompare(b.name));
 }
 
+// What one person owes: the prices of their unpaid sessions (sessions without a price count 0).
+export function debtTotal(debtor: Debtor): number {
+  return debtor.debts.reduce((sum, { session }) => sum + (session.price ?? 0), 0);
+}
+
+export function totalOwed(debtors: Debtor[]): number {
+  return debtors.reduce((sum, debtor) => sum + debtTotal(debtor), 0);
+}
+
 export function matchesDebtorQuery(d: Debtor, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;

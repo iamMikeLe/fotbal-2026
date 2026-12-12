@@ -26,6 +26,7 @@ export type Session = {
   location?: string | null;
   capacity: number;
   paymentInfo?: string | null;
+  price?: number | null; // whole crowns per player; missing until server-strapi has the field
   fullVideoUrl?: string | null;
   isOpen: boolean;
   paymentQr?: StrapiMedia | null;

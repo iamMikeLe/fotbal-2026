@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { adminSession } from "../../i18n/adminSession";
-import { isoToLocal } from "../../lib/sessions";
+import { isoToLocal, parsePrice } from "../../lib/sessions";
 import { mediaUrl } from "../../lib/api";
 import { useI18n } from "../../lib/useI18n";
 import type { Session } from "../../types";
@@ -14,10 +14,11 @@ type DetailsForm = {
   location: string;
   capacity: string; // kept as typed so an empty field can be told apart from 0
   paymentInfo: string;
+  price: string; // whole crowns as typed; empty means no price
 };
 
 export type DetailsSave = {
-  details: Omit<DetailsForm, "capacity"> & { capacity: number };
+  details: Omit<DetailsForm, "capacity" | "price"> & { capacity: number; price: number | null };
   qr: File | null;
   qrCleared: boolean;
 };
@@ -30,6 +31,7 @@ function toDetailsForm(s: Session): DetailsForm {
     location: s.location ?? "",
     capacity: String(s.capacity),
     paymentInfo: s.paymentInfo ?? "",
+    price: s.price == null ? "" : String(s.price),
   };
 }
 
@@ -60,6 +62,7 @@ export default function SessionDetailsForm({ session, isSaving, onSave, onDirtyC
   const dirty = detailsChanged || qr !== null || qrCleared;
   const capacity = details.capacity.trim() === "" ? NaN : Number(details.capacity);
   const capacityValid = Number.isInteger(capacity) && capacity >= 1 && capacity <= MAX_CAPACITY;
+  const price = parsePrice(details.price);
   const qrSrc = mediaUrl(session.paymentQr?.url);
 
   useEffect(() => {
@@ -108,6 +111,17 @@ export default function SessionDetailsForm({ session, isSaving, onSave, onDirtyC
               <span className="text-sm text-error">{t(adminSession, "capacityInvalid")}</span>
             )}
           </label>
+          <label className="form-control gap-1">
+            <span className={fieldLabel}>{t(adminSession, "price")}</span>
+            <input className="input input-bordered w-full font-display" type="number" inputMode="numeric"
+              min={0} step={1}
+              aria-invalid={!price.valid}
+              value={details.price}
+              onChange={(e) => setDetails({ ...details, price: e.target.value })} />
+            {!price.valid && (
+              <span className="text-sm text-error">{t(adminSession, "priceInvalid")}</span>
+            )}
+          </label>
         </div>
         <label className="form-control gap-1">
           <span className={fieldLabel}>{t(adminSession, "paymentInfo")}</span>
@@ -132,9 +146,9 @@ export default function SessionDetailsForm({ session, isSaving, onSave, onDirtyC
         </div>
         <button
           className="btn btn-primary btn-sm self-end"
-          disabled={isSaving || !dirty || !capacityValid}
+          disabled={isSaving || !dirty || !capacityValid || !price.valid}
           onClick={() =>
-            onSave({ details: { ...details, capacity }, qr, qrCleared }, () => {
+            onSave({ details: { ...details, capacity, price: price.value }, qr, qrCleared }, () => {
               setQr(null);
               setQrCleared(false);
             })

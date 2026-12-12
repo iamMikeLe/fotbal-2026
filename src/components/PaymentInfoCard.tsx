@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { mediaUrl } from "../lib/api";
+import { formatPrice } from "../lib/sessions";
 import { useI18n } from "../lib/useI18n";
 import { sessionMessages } from "../i18n/session";
 import type { Session } from "../types";
@@ -13,17 +14,23 @@ export default function PaymentInfoCard({
   hint,
   collapsed = false,
 }: {
-  session: Pick<Session, "paymentInfo" | "paymentQr">;
+  session: Pick<Session, "paymentInfo" | "paymentQr" | "price">;
   title?: string;
   hint?: string;
   collapsed?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [copied, setCopied] = useState(false);
   const heading = title ?? t(sessionMessages, "paymentTitle");
 
   const qrSrc = mediaUrl(s.paymentQr?.url);
-  if (!qrSrc && !s.paymentInfo) return null;
+  if (!qrSrc && !s.paymentInfo && s.price == null) return null;
+  const amount = s.price == null ? null : formatPrice(s.price, language);
+  const priceLine = amount && (
+    <p className="text-sm">
+      {t(sessionMessages, "priceLabel")}: <span className="font-display text-base font-semibold">{amount}</span>
+    </p>
+  );
 
   const copyPaymentInfo = async () => {
     if (!s.paymentInfo) return;
@@ -38,6 +45,7 @@ export default function PaymentInfoCard({
 
   const body = (
     <>
+    {!collapsed && priceLine}
     {qrSrc && (
       <div className="flex justify-center">
         <img
@@ -70,7 +78,7 @@ export default function PaymentInfoCard({
   if (collapsed) {
     return (
       <details className="collapse collapse-arrow bg-base-100 shadow">
-        <summary className="collapse-title min-h-11 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">{heading}</summary>
+        <summary className="collapse-title min-h-11 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">{heading}{amount && <span className="font-display"> · {amount}</span>}</summary>
         <div className="collapse-content flex flex-col gap-3">{body}</div>
       </details>
     );
