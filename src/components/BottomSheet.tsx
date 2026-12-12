@@ -1,6 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { useI18n } from "../lib/useI18n";
-import { sessionMessages } from "../i18n/session";
+import { common } from "../i18n/common";
 
 type Props = {
   title: string;
@@ -13,6 +13,7 @@ type Props = {
 // element that had it before.
 export default function BottomSheet({ title, onClose, children }: Props) {
   const { t } = useI18n();
+  const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   // The element that had focus before the sheet opened. Kept in a ref because dev
@@ -38,17 +39,17 @@ export default function BottomSheet({ title, onClose, children }: Props) {
     <dialog
       ref={dialogRef}
       className="modal modal-bottom sm:modal-middle"
-      aria-labelledby="bottom-sheet-title"
+      aria-labelledby={titleId}
       onClose={onClose}
     >
       <div className="modal-box">
-        <h3 id="bottom-sheet-title" className="font-bold text-lg">
+        <h3 id={titleId} className="font-bold text-lg">
           {title}
         </h3>
         {children}
       </div>
       <form method="dialog" className="modal-backdrop">
-        <button tabIndex={-1} aria-label={t(sessionMessages, "close")} />
+        <button tabIndex={-1} aria-label={t(common, "close")} />
       </form>
     </dialog>
   );

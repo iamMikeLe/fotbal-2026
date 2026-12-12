@@ -5,6 +5,7 @@ import { cancelPlayer, markPlayerPaid, registerPlayer, reregisterPlayer } from "
 import { downloadSessionIcs } from "../lib/calendar";
 import { getSession, isSessionPast } from "../lib/sessions";
 import { useI18n } from "../lib/useI18n";
+import type { Session } from "../types";
 import { sessionMessages, type SessionKey } from "../i18n/session";
 import SessionHeader, { type SessionState } from "../components/public-session/SessionHeader";
 import PaymentInfoCard from "../components/PaymentInfoCard";
@@ -39,7 +40,7 @@ export default function PublicSession() {
 
   const register = useMutation({
     mutationFn: (input: { name: string; phone: string }) => registerPlayer(id, input),
-    onSuccess: () => { refresh(); },
+    onSuccess: refresh, // returning the refetch lets callers wait for the fresh roster
   });
 
   const pay = useMutation({
@@ -73,7 +74,7 @@ export default function PublicSession() {
   );
 
   return (
-    <div className="space-y-6 pb-24">
+    <div className={`space-y-6 ${canRegister ? "pb-24" : ""}`}>
       <SessionHeader session={s} taken={activePlayers.length} state={state} />
 
       {over && paymentCard}
@@ -90,7 +91,7 @@ export default function PublicSession() {
       {!over && paymentCard}
 
       {canRegister && (
-        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-base-300 bg-base-100 p-3">
+        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-base-300 bg-base-100 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="mx-auto max-w-3xl">
             <button type="button" className="btn btn-primary w-full"
               onClick={() => setRegisterOpen(true)}>
@@ -106,9 +107,12 @@ export default function PublicSession() {
           isDuplicate={isDuplicate}
           isPending={register.isPending}
           onRegister={async (input) => {
-            const place = activePlayers.length + 1;
-            await register.mutateAsync(input);
-            return { place };
+            const created = await register.mutateAsync(input);
+            // The roster is refetched by now; the number is the one the list shows.
+            const fresh = qc.getQueryData<Session>(["session", id])?.players ?? [];
+            const active = fresh.filter((p) => !p.canceled);
+            const position = active.findIndex((p) => p.documentId === created.documentId);
+            return { place: position >= 0 ? position + 1 : active.length };
           }}
           onAddToCalendar={s.date ? () => downloadSessionIcs(s, `${window.location.origin}/s/${s.documentId}`) : undefined}
           onClose={() => setRegisterOpen(false)}

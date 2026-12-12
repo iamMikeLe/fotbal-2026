@@ -8,7 +8,8 @@ if (typeof HTMLDialogElement.prototype.showModal !== "function") {
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
     this.setAttribute("open", "");
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      // A dialog removed by an earlier test is gone; its listener must not fire.
+      if (event.key !== "Escape" || !this.isConnected) return;
       const cancel = new Event("cancel", { cancelable: true });
       this.dispatchEvent(cancel);
       if (!cancel.defaultPrevented) this.close();

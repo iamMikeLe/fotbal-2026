@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiErrorMessage } from "../../lib/api";
 import { isValidPhone } from "../../lib/phone";
 import { useI18n } from "../../lib/useI18n";
@@ -29,6 +29,12 @@ export default function RegisterForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [showWhy, setShowWhy] = useState(false);
   const [place, setPlace] = useState<number | null>(null);
+  const doneButton = useRef<HTMLButtonElement>(null);
+
+  // Move focus to "Done" once, when the form is replaced by the confirmation.
+  useEffect(() => {
+    if (place !== null) doneButton.current?.focus();
+  }, [place]);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,8 +67,7 @@ export default function RegisterForm({
             📅 {text("addToCalendar")}
           </button>
         )}
-        <button type="button" className="btn btn-primary" onClick={onClose}
-          ref={(button) => button?.focus()}>
+        <button type="button" className="btn btn-primary" onClick={onClose} ref={doneButton}>
           {text("done")}
         </button>
       </div>
@@ -76,7 +81,7 @@ export default function RegisterForm({
       <>
         <p className="text-sm mt-1">
           {text("privacyShort")}{" "}
-          <button type="button" className="link" aria-expanded={showWhy} aria-controls="why-we-ask"
+          <button type="button" className="link" aria-expanded={showWhy} aria-controls={showWhy ? "why-we-ask" : undefined}
             onClick={() => setShowWhy(!showWhy)}>
             {text("whyWeAsk")}
           </button>
@@ -97,9 +102,9 @@ export default function RegisterForm({
             <input id="register-phone" className="input input-bordered w-full" type="tel"
               value={phone} onChange={(e) => setPhone(e.target.value)}
               inputMode="numeric" maxLength={9} autoComplete="tel-national"
-              placeholder={text("phoneHint")} required
-              aria-invalid={phoneError ? true : undefined}
-              aria-describedby={phoneError ? "register-phone-error" : undefined} />
+              required aria-invalid={phoneError ? true : undefined}
+              aria-describedby={phoneError ? "register-phone-error" : "register-phone-hint"} />
+            {!phoneError && <p id="register-phone-hint" className="mt-1 text-sm">{text("phoneHint")}</p>}
             {phoneError && <p id="register-phone-error" className="mt-1 text-sm text-error">{phoneError}</p>}
           </div>
           {formError && <div role="alert" className="alert alert-error py-2 text-sm">{formError}</div>}

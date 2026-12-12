@@ -43,7 +43,7 @@ describe("RegisterForm", () => {
   it("keeps the form open and shows the API error", async () => {
     const user = userEvent.setup();
     const onRegister = vi.fn().mockRejectedValue(new Error("boom"));
-    renderForm({ onRegister });
+    const props = renderForm({ onRegister });
 
     await user.type(screen.getByLabelText("Name"), "Alex");
     await user.type(screen.getByLabelText("Phone number"), "771594729");
@@ -51,6 +51,8 @@ describe("RegisterForm", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Registration failed");
     expect(screen.getByLabelText("Name")).toHaveValue("Alex");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(props.onClose).not.toHaveBeenCalled();
   });
 
   it("shows field errors next to their field", async () => {
