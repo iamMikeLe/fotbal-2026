@@ -11,7 +11,7 @@ function renderForm(patch: Partial<React.ComponentProps<typeof RegisterForm>> = 
     isPending: false,
     onRegister: vi.fn().mockResolvedValue({ place: 10 }),
     onAddToCalendar: vi.fn(),
-    onDone: vi.fn(),
+    onClose: vi.fn(),
     ...patch,
   };
   render(
@@ -37,7 +37,7 @@ describe("RegisterForm", () => {
     await user.click(screen.getByRole("button", { name: /add to calendar/i }));
     expect(props.onAddToCalendar).toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Done" }));
-    expect(props.onDone).toHaveBeenCalled();
+    expect(props.onClose).toHaveBeenCalled();
   });
 
   it("keeps the form open and shows the API error", async () => {
