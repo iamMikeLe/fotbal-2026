@@ -15,13 +15,22 @@ export default function BottomSheet({ title, onClose, children }: Props) {
   const { t } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
+  // The element that had focus before the sheet opened. Kept in a ref because dev
+  // StrictMode runs the effect twice, and the second run starts with focus inside the sheet.
+  const opener = useRef<Element | null>(null);
+
   useEffect(() => {
-    const opener = document.activeElement;
     const dialog = dialogRef.current;
-    dialog?.showModal();
+    if (!dialog) return;
+    if (!dialog.contains(document.activeElement)) opener.current = document.activeElement;
+    if (!dialog.open) dialog.showModal();
+    dialog.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+    // No close() on cleanup: removing the dialog takes it out of the top layer, and a close
+    // event would tell the parent to close a sheet that is already gone.
     return () => {
-      dialog?.close();
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+      if (opener.current instanceof HTMLElement && opener.current.isConnected) {
+        opener.current.focus();
+      }
     };
   }, []);
 

@@ -54,7 +54,7 @@ export default function PhoneConfirmDialog({
             inputMode="numeric" maxLength={9} autoComplete="tel-national"
             aria-invalid={fieldError ? true : undefined}
             aria-describedby={fieldError ? "confirm-phone-error" : undefined}
-            required autoFocus />
+            required data-autofocus />
           {fieldError && (
             <p id="confirm-phone-error" className="mt-1 text-sm text-error">{fieldError}</p>
           )}

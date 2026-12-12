@@ -61,7 +61,8 @@ export default function RegisterForm({
             📅 {text("addToCalendar")}
           </button>
         )}
-        <button type="button" className="btn btn-primary" onClick={onClose}>
+        <button type="button" className="btn btn-primary" onClick={onClose}
+          ref={(button) => button?.focus()}>
           {text("done")}
         </button>
       </div>
@@ -86,7 +87,7 @@ export default function RegisterForm({
             <label htmlFor="register-name" className="label text-sm">{text("nameLabel")}</label>
             <input id="register-name" className="input input-bordered w-full"
               value={name} onChange={(e) => setName(e.target.value)}
-              autoComplete="name" required autoFocus
+              autoComplete="name" required data-autofocus
               aria-invalid={nameError ? true : undefined}
               aria-describedby={nameError ? "register-name-error" : undefined} />
             {nameError && <p id="register-name-error" className="mt-1 text-sm text-error">{nameError}</p>}
