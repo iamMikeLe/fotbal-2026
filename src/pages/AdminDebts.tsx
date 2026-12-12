@@ -184,25 +184,21 @@ function DebtorCard({
         </ul>
 
         {d.phone && (
-          <details className="dropdown">
+          <details>
             <summary className="btn btn-outline min-h-11 list-none">{t(debts, "remind")}</summary>
-            <ul className="menu dropdown-content z-10 mt-1 w-52 rounded-box bg-base-100 p-2 shadow">
-              <li>
-                <a className="min-h-11" href={smsLink(d.phone, message)}>
-                  {t(debts, "remindBySms")}
-                </a>
-              </li>
-              <li>
-                <a
-                  className="min-h-11"
-                  href={whatsappLink(d.phone, message)}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {t(debts, "remindByWhatsapp")}
-                </a>
-              </li>
-            </ul>
+            <div className="mt-2 flex gap-2">
+              <a className="btn btn-outline btn-primary min-h-11 flex-1" href={smsLink(d.phone, message)}>
+                {t(debts, "remindBySms")}
+              </a>
+              <a
+                className="btn btn-outline btn-primary min-h-11 flex-1"
+                href={whatsappLink(d.phone, message)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t(debts, "remindByWhatsapp")}
+              </a>
+            </div>
           </details>
         )}
       </div>
