@@ -39,7 +39,7 @@ export default function PublicSession() {
     activePlayers.some((p) => p.name.trim().toLowerCase() === n.trim().toLowerCase());
 
   const phoneFor = (player: PlayerRef) =>
-    remembered && remembered.name.trim().toLowerCase() === player.name.trim().toLowerCase()
+    remembered?.playerIds.includes(player.documentId)
       ? remembered.phone
       : undefined;
 
@@ -97,7 +97,7 @@ export default function PublicSession() {
       )}
 
       <PlayerLists
-        rememberedName={remembered?.name}
+        myPlayerIds={remembered?.playerIds}
         activePlayers={activePlayers}
         canceledPlayers={canceledPlayers}
         canReregister={canRegister}
@@ -127,9 +127,7 @@ export default function PublicSession() {
           initialPlayer={remembered ?? undefined}
           onRegister={async (input) => {
             const created = await register.mutateAsync(input);
-            const saved = { name: input.name.trim(), phone: input.phone.trim() };
-            rememberPlayer(saved);
-            setRemembered(saved);
+            setRemembered(rememberPlayer({ name: input.name.trim(), phone: input.phone.trim() }, created.documentId));
             // The roster is refetched by now; the number is the one the list shows.
             const fresh = qc.getQueryData<Session>(["session", id])?.players ?? [];
             const active = fresh.filter((p) => !p.canceled);

@@ -10,8 +10,8 @@ type Props = {
   activePlayers: Player[];
   canceledPlayers: Player[];
   canReregister: boolean;
-  // Name saved on this device; the matching row is marked and gets "It's me" actions.
-  rememberedName?: string;
+  // documentIds of the registrations made from this device; those rows are marked and get "It's me" actions.
+  myPlayerIds?: string[];
   onMarkPaid: (player: PlayerRef) => void;
   onCancel: (player: PlayerRef) => void;
   onReregister: (player: PlayerRef) => void;
@@ -34,7 +34,7 @@ function Section({ title, open, children }: { title: string; open?: boolean; chi
 const rowClass = "relative flex items-center gap-2 border-t border-base-300 px-2 first:border-t-0";
 
 export default function PlayerLists({
-  activePlayers, canceledPlayers, canReregister, rememberedName, onMarkPaid, onCancel, onReregister,
+  activePlayers, canceledPlayers, canReregister, myPlayerIds = [], onMarkPaid, onCancel, onReregister,
 }: Props) {
   const { t } = useI18n();
   const [menuFor, setMenuFor] = useState<string | null>(null);
@@ -65,8 +65,7 @@ export default function PlayerLists({
     action({ documentId: p.documentId, name: p.name });
   };
 
-  const isMe = (p: Player) =>
-    !!rememberedName && p.name.trim().toLowerCase() === rememberedName.trim().toLowerCase();
+  const isMe = (p: Player) => myPlayerIds.includes(p.documentId);
   const youBadge = (
     <span className="shrink-0 rounded-full border border-base-content px-2 text-xs font-semibold">
       {t(roster, "you")}

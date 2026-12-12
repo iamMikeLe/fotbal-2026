@@ -1,9 +1,10 @@
 const REMEMBERED_PLAYER_KEY = "rememberedPlayer";
 
-export type RememberedPlayer = { name: string; phone: string };
+// The name and phone typed into the register form, and the documentIds of the registrations made
+// from this device (so only those rows are treated as the player's own).
+export type RememberedPlayer = { name: string; phone: string; playerIds: string[] };
 
-// Only the name and phone the player typed into the register form, kept on this device.
-// Storage can be blocked (private mode, policy), so every access is guarded.
+// Kept on this device only. Storage can be blocked (private mode, policy), so every access is guarded.
 export function readRememberedPlayer(): RememberedPlayer | null {
   try {
     const raw = localStorage.getItem(REMEMBERED_PLAYER_KEY);
@@ -14,7 +15,11 @@ export function readRememberedPlayer(): RememberedPlayer | null {
       "name" in value && typeof value.name === "string" &&
       "phone" in value && typeof value.phone === "string"
     ) {
-      return { name: value.name, phone: value.phone };
+      // Data saved before the ids were kept has none.
+      const playerIds = "playerIds" in value && Array.isArray(value.playerIds)
+        ? value.playerIds.filter((id): id is string => typeof id === "string")
+        : [];
+      return { name: value.name, phone: value.phone, playerIds };
     }
     return null;
   } catch {
@@ -22,12 +27,19 @@ export function readRememberedPlayer(): RememberedPlayer | null {
   }
 }
 
-export function rememberPlayer(player: RememberedPlayer) {
+// Saves the latest name and phone and adds the registration's documentId to the list.
+export function rememberPlayer(player: { name: string; phone: string }, playerId: string): RememberedPlayer {
+  const saved = {
+    name: player.name,
+    phone: player.phone,
+    playerIds: [...(readRememberedPlayer()?.playerIds ?? []), playerId],
+  };
   try {
-    localStorage.setItem(REMEMBERED_PLAYER_KEY, JSON.stringify({ name: player.name, phone: player.phone }));
+    localStorage.setItem(REMEMBERED_PLAYER_KEY, JSON.stringify(saved));
   } catch {
     // storage blocked: the form just won't be pre-filled next time
   }
+  return saved;
 }
 
 export function forgetPlayer() {

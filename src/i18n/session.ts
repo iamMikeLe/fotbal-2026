@@ -113,7 +113,7 @@ export const sessionMessages: Messages<SessionKey> = {
     privacyShort: "Your name is public. Your phone stays private.",
     whyWeAsk: "Why we ask",
     privacyLong:
-      "Your name appears in the public roster below. Your phone number is kept private and visible only to the organizer. It is used so we can contact you about changes or cancellations, and as a personal confirmation when you mark your payment.",
+      "Your name appears in the public roster below. Your phone number is kept private and visible only to the organizer. It is used so we can contact you about changes or cancellations, and as a personal confirmation when you mark your payment. After you register, your name and phone are also saved on this device only, so you don't have to retype them; \"Not you?\" removes them.",
     nameRequired: "Name is required",
     phoneRequired: "Phone number is required",
     phoneInvalid: "Phone must be exactly 9 digits (e.g. 771594729)",
@@ -177,7 +177,7 @@ export const sessionMessages: Messages<SessionKey> = {
     privacyShort: "Vaše jméno je veřejné. Telefon zůstává soukromý.",
     whyWeAsk: "Proč se ptáme",
     privacyLong:
-      "Vaše jméno se zobrazí ve veřejném seznamu níže. Telefonní číslo zůstává soukromé a vidí ho jen organizátor. Slouží k tomu, abychom vás mohli kontaktovat při změnách nebo zrušení, a jako osobní potvrzení, když označíte platbu.",
+      "Vaše jméno se zobrazí ve veřejném seznamu níže. Telefonní číslo zůstává soukromé a vidí ho jen organizátor. Slouží k tomu, abychom vás mohli kontaktovat při změnách nebo zrušení, a jako osobní potvrzení, když označíte platbu. Po přihlášení se jméno a telefon uloží také jen v tomto zařízení, abyste je nemuseli psát znovu; „Nejste to vy?“ je smaže.",
     nameRequired: "Zadejte jméno",
     phoneRequired: "Zadejte telefonní číslo",
     phoneInvalid: "Telefon musí mít přesně 9 číslic (např. 771594729)",
