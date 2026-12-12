@@ -55,7 +55,9 @@ export type SessionKey =
   | "nameTaken"
   | "sessionFull"
   | "youreIn"
-  | "done";
+  | "done"
+  | "savedOnDevice"
+  | "notYou";
 
 export const sessionMessages: Messages<SessionKey> = {
   en: {
@@ -119,6 +121,8 @@ export const sessionMessages: Messages<SessionKey> = {
     sessionFull: "Session is full",
     youreIn: "You're in, number {number}",
     done: "Done",
+    savedOnDevice: "Saved on this device:",
+    notYou: "Not you?",
   },
   cs: {
     notFound: "Událost nebyla nalezena.",
@@ -181,5 +185,7 @@ export const sessionMessages: Messages<SessionKey> = {
     sessionFull: "Událost je plná",
     youreIn: "Jste v tom, místo číslo {number}",
     done: "Hotovo",
+    savedOnDevice: "Uloženo v tomto zařízení:",
+    notYou: "Nejste to vy?",
   },
 };

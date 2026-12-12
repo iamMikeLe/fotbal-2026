@@ -14,16 +14,18 @@ type Props = {
   confirmClassName: string;
   failureMessage: string;
   isPending: boolean;
+  // Pre-fills the phone field, e.g. with the number saved on this device.
+  initialPhone?: string;
   onConfirm: (phone: string) => Promise<unknown>;
   onClose: () => void;
 };
 
 export default function PhoneConfirmDialog({
   title, description, backLabel, confirmLabel, pendingLabel, confirmClassName,
-  failureMessage, isPending, onConfirm, onClose,
+  failureMessage, isPending, initialPhone = "", onConfirm, onClose,
 }: Props) {
   const { t } = useI18n();
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState(initialPhone);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 

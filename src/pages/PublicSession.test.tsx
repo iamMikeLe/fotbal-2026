@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -127,10 +127,11 @@ describe("PublicSession states", () => {
     vi.mocked(getSession).mockResolvedValue(makeSession({ capacity: 5, players: [player(1), player(2)] }));
     renderPage();
 
-    expect((await screen.findByText("Player 2")).closest("li")).toHaveTextContent("You");
+    const row = async () => within(await screen.findByRole("list", { name: "Players" })).getByText("Player 2").closest("li");
+    expect(await row()).toHaveTextContent("You");
     await user.click(screen.getByRole("button", { name: "Not you?" }));
 
-    expect(screen.getByText("Player 2").closest("li")).not.toHaveTextContent("You");
+    expect(await row()).not.toHaveTextContent("You");
     expect(localStorage.getItem("rememberedPlayer")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Register" }));
     expect(screen.getByLabelText("Name")).toHaveValue("");
