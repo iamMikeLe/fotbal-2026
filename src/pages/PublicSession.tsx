@@ -4,6 +4,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cancelPlayer, markPlayerPaid, registerPlayer, reregisterPlayer } from "../lib/players";
 import { downloadSessionIcs } from "../lib/calendar";
 import { forgetPlayer, readRememberedPlayer, rememberPlayer } from "../lib/rememberedPlayer";
+import ErrorState from "../components/ErrorState";
+import { isNotFound } from "../lib/api";
+import { common } from "../i18n/common";
 import { getSession, isSessionPast } from "../lib/sessions";
 import { useI18n } from "../lib/useI18n";
 import type { Session } from "../types";
@@ -19,7 +22,7 @@ export default function PublicSession() {
   const { t } = useI18n();
   const text = (key: SessionKey) => t(sessionMessages, key);
   const qc = useQueryClient();
-  const { data: s, isLoading, error } = useQuery({
+  const { data: s, isLoading, error, refetch } = useQuery({
     queryKey: ["session", id],
     queryFn: () => getSession(id),
     enabled: !!id,
@@ -66,7 +69,11 @@ export default function PublicSession() {
   });
 
   if (isLoading) return <span className="loading loading-spinner" />;
-  if (error || !s) return <p>{text("notFound")}</p>;
+  if (error || !s) {
+    return isNotFound(error)
+      ? <ErrorState message={t(common, "gameNotFound")} />
+      : <ErrorState message={t(common, "loadFailed")} onRetry={() => refetch()} />;
+  }
 
   const over = isSessionPast(s);
   const state: SessionState = over ? "over" : !s.isOpen ? "closed" : full ? "full" : "open";

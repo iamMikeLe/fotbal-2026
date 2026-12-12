@@ -2,7 +2,6 @@ import type { Messages } from "../lib/useI18n";
 
 // Admin session page: switch, details form, after-game form, player list, dialogs.
 type AdminSessionKey =
-  | "notFound"
   | "noLocation"
   | "noDate"
   | "openSwitch"
@@ -52,7 +51,6 @@ type AdminSessionKey =
 
 export const adminSession: Messages<AdminSessionKey> = {
   en: {
-    notFound: "Not found.",
     noLocation: "No location",
     noDate: "No date",
     openSwitch: "Open for sign-ups",
@@ -101,7 +99,6 @@ export const adminSession: Messages<AdminSessionKey> = {
     stay: "Stay",
   },
   cs: {
-    notFound: "Nenalezeno.",
     noLocation: "Bez místa",
     noDate: "Bez data",
     openSwitch: "Otevřeno pro přihlášky",

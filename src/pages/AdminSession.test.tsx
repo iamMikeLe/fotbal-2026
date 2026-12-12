@@ -115,7 +115,9 @@ describe("AdminSession", () => {
 });
 
 describe("AdminSession load failures", () => {
-  beforeEach(() => vi.mocked(getSession).mockReset());
+  beforeEach(() => {
+    vi.mocked(getSession).mockReset();
+  });
 
   it("says the game doesn't exist for a 404", async () => {
     const response = { status: 404 } as AxiosError["response"]; // partial response

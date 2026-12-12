@@ -7,6 +7,8 @@ import { useI18n } from "../lib/useI18n";
 import { common } from "../i18n/common";
 import { pastGame, type PastGameKey } from "../i18n/pastGame";
 import { sessionMessages } from "../i18n/session";
+import ErrorState from "../components/ErrorState";
+import { isNotFound } from "../lib/api";
 import PaymentInfoCard from "../components/PaymentInfoCard";
 import PhoneConfirmDialog from "../components/public-session/PhoneConfirmDialog";
 import PlayerSection from "../components/past-game/PlayerSection";
@@ -17,7 +19,7 @@ export default function PastGame() {
   const { t, language } = useI18n();
   const text = (key: PastGameKey) => t(pastGame, key);
   const qc = useQueryClient();
-  const { data: s, isLoading, error } = useQuery({
+  const { data: s, isLoading, error, refetch } = useQuery({
     queryKey: ["session", id],
     queryFn: () => getSession(id),
     enabled: !!id,
@@ -40,7 +42,11 @@ export default function PastGame() {
       </div>
     );
   }
-  if (error || !s) return <p>{t(sessionMessages, "notFound")}</p>;
+  if (error || !s) {
+    return isNotFound(error)
+      ? <ErrorState message={t(common, "gameNotFound")} />
+      : <ErrorState message={t(common, "loadFailed")} onRetry={() => refetch()} />;
+  }
 
   const players = s.players ?? [];
   // Players who bailed don't owe anything; they only show up on the Wall of Shame.

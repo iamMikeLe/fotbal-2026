@@ -11,6 +11,7 @@ import AdminPlayers from "./pages/AdminPlayers";
 import AdminSession from "./pages/AdminSession";
 import PublicSession from "./pages/PublicSession";
 import PastGame from "./pages/PastGame";
+import NotFound from "./pages/NotFound";
 
 export default function App() {
   return (
@@ -35,7 +36,7 @@ export default function App() {
             <Route path="admin/players" element={<AdminPlayers />} />
             <Route path="admin/s/:id" element={<AdminSession />} />
           </Route>
-          <Route path="*" element={<Home />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </BrowserRouter>

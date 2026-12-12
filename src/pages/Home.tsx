@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { formatSessionWhen, isUrlLike, listSessions, paidCounts, splitGames } from "../lib/sessions";
 import SpotStrip from "../components/SpotStrip";
+import ErrorState from "../components/ErrorState";
+import { common } from "../i18n/common";
 import { homeMessages } from "../i18n/home";
 import { useI18n } from "../lib/useI18n";
 import type { Language } from "../lib/useI18n";
@@ -24,7 +26,7 @@ function LocationLink({ location, className }: { location: string; className?: s
 
 export default function Home() {
   const { t } = useI18n();
-  const { data: sessions = [], isLoading } = useQuery({
+  const { data: sessions = [], isLoading, error, refetch } = useQuery({
     queryKey: ["sessions"],
     queryFn: listSessions,
   });
@@ -38,6 +40,8 @@ export default function Home() {
       </div>
     );
   }
+
+  if (error) return <ErrorState message={t(common, "loadFailed")} onRetry={() => refetch()} />;
 
   return (
     <div className="space-y-10">
