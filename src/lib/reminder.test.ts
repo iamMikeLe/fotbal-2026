@@ -20,13 +20,18 @@ describe("reminder links", () => {
   const text = "Hi & bye?\n- Game";
 
   it("encodes the text in the SMS link", () => {
-    expect(smsLink("123456789", text)).toBe(`sms:123456789?body=${encodeURIComponent(text)}`);
+    expect(smsLink("123456789", text)).toBe(`sms:123456789?&body=${encodeURIComponent(text)}`);
   });
 
   it("adds the Czech prefix to a 9-digit number for WhatsApp", () => {
     expect(whatsappLink("123456789", text)).toBe(
       `https://wa.me/420123456789?text=${encodeURIComponent(text)}`,
     );
+  });
+
+  it("drops an existing country code before adding 420", () => {
+    expect(whatsappLink("+420 123 456 789", "x")).toBe("https://wa.me/420123456789?text=x");
+    expect(whatsappLink("00420123456789", "x")).toBe("https://wa.me/420123456789?text=x");
   });
 
   it("ignores spaces in a stored phone", () => {

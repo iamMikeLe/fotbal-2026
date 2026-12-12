@@ -1,14 +1,19 @@
 import type { Messages } from "../lib/useI18n";
 
 // Unpaid page. Placeholders ({count}, {name}, {query}) are filled by the page.
-type DebtsKey =
+export type DebtsKey =
   | "title"
-  | "pastSessions"
+  | "pastSessionsOne"
+  | "pastSessionsFew"
+  | "pastSessionsOther"
   | "playersOne"
-  | "playersMany"
+  | "playersFew"
+  | "playersOther"
   | "entriesOne"
-  | "entriesMany"
+  | "entriesFew"
+  | "entriesOther"
   | "searchPlaceholder"
+  | "searchLabel"
   | "markPaid"
   | "markPaidFailed"
   | "noPhone"
@@ -25,12 +30,17 @@ type DebtsKey =
 export const debts: Messages<DebtsKey> = {
   en: {
     title: "Unpaid",
-    pastSessions: "Across {count} past sessions",
+    pastSessionsOne: "Across {count} past session",
+    pastSessionsFew: "Across {count} past sessions",
+    pastSessionsOther: "Across {count} past sessions",
     playersOne: "{count} player",
-    playersMany: "{count} players",
+    playersFew: "{count} players",
+    playersOther: "{count} players",
     entriesOne: "{count} unpaid entry",
-    entriesMany: "{count} unpaid entries",
+    entriesFew: "{count} unpaid entries",
+    entriesOther: "{count} unpaid entries",
     searchPlaceholder: "Search name or phone…",
+    searchLabel: "Search unpaid players",
     markPaid: "Mark paid",
     markPaidFailed: "Could not mark as paid",
     noPhone: "no phone",
@@ -46,12 +56,17 @@ export const debts: Messages<DebtsKey> = {
   },
   cs: {
     title: "Neplatiči",
-    pastSessions: "Za {count} odehraných zápasů",
+    pastSessionsOne: "Za {count} odehraný zápas",
+    pastSessionsFew: "Za {count} odehrané zápasy",
+    pastSessionsOther: "Za {count} odehraných zápasů",
     playersOne: "{count} hráč",
-    playersMany: "{count} hráčů",
+    playersFew: "{count} hráči",
+    playersOther: "{count} hráčů",
     entriesOne: "{count} nezaplacená platba",
-    entriesMany: "{count} nezaplacených plateb",
+    entriesFew: "{count} nezaplacené platby",
+    entriesOther: "{count} nezaplacených plateb",
     searchPlaceholder: "Hledat jméno nebo telefon…",
+    searchLabel: "Hledat mezi neplatiči",
     markPaid: "Zaplaceno",
     markPaidFailed: "Nepodařilo se označit jako zaplaceno",
     noPhone: "bez telefonu",

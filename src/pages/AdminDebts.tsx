@@ -7,11 +7,20 @@ import { formatSessionWhen, isPastGame, listSessions } from "../lib/sessions";
 import { collectDebtors, matchesDebtorQuery, type Debt, type Debtor } from "../lib/debts";
 import { reminderText, smsLink, whatsappLink } from "../lib/reminder";
 import { useI18n } from "../lib/useI18n";
-import { debts } from "../i18n/debts";
+import { debts, type DebtsKey } from "../i18n/debts";
+
+type CountedMessage = "pastSessions" | "players" | "entries";
 
 export default function AdminDebts() {
   const qc = useQueryClient();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  // Picks the singular, few (Czech 2-4) or other wording for a count.
+  const counted = (message: CountedMessage, count: number) => {
+    const category = new Intl.PluralRules(language).select(count);
+    const suffix = category === "one" ? "One" : category === "few" ? "Few" : "Other";
+    const key: DebtsKey = `${message}${suffix}`;
+    return t(debts, key).replace("{count}", String(count));
+  };
   const { data: sessions = [], isLoading } = useQuery({
     queryKey: ["sessions"],
     queryFn: listSessions,
@@ -52,24 +61,18 @@ export default function AdminDebts() {
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h1 className="card-title text-xl leading-tight">{t(debts, "title")}</h1>
-              <p className="text-sm opacity-80 mt-1">
-                {t(debts, "pastSessions").replace("{count}", String(pastCount))}
+              <p className="font-display text-base opacity-80 mt-1">
+                {counted("pastSessions", pastCount)}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <span className="badge badge-error badge-lg font-display text-lg font-semibold">
-              {t(debts, debtors.length === 1 ? "playersOne" : "playersMany").replace(
-                "{count}",
-                String(debtors.length),
-              )}
+              {counted("players", debtors.length)}
             </span>
             <span className="badge badge-ghost badge-lg font-display text-lg">
-              {t(debts, totalDebts === 1 ? "entriesOne" : "entriesMany").replace(
-                "{count}",
-                String(totalDebts),
-              )}
+              {counted("entries", totalDebts)}
             </span>
           </div>
 
@@ -79,6 +82,7 @@ export default function AdminDebts() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t(debts, "searchPlaceholder")}
+              aria-label={t(debts, "searchLabel")}
             />
           )}
         </div>
@@ -185,7 +189,7 @@ function DebtorCard({
 
         {d.phone && (
           <details>
-            <summary className="btn btn-outline min-h-11 list-none">{t(debts, "remind")}</summary>
+            <summary className="btn btn-outline min-h-11 list-none [&::-webkit-details-marker]:hidden">{t(debts, "remind")}</summary>
             <div className="mt-2 flex gap-2">
               <a className="btn btn-outline btn-primary min-h-11 flex-1" href={smsLink(d.phone, message)}>
                 {t(debts, "remindBySms")}
