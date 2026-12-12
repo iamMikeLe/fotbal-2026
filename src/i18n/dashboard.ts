@@ -1,6 +1,6 @@
 import type { Messages } from "../lib/useI18n";
 
-// Admin dashboard: session list, create form, delete dialog and the copy-link button.
+// Admin dashboard: session list, create form, delete dialog.
 type DashboardKey =
   | "sessions"
   | "upcoming"
@@ -19,9 +19,6 @@ type DashboardKey =
   | "deleteMessage"
   | "deleteFailed"
   | "cancel"
-  | "copyLink"
-  | "copied"
-  | "copyFailed"
   | "createTitle"
   | "title"
   | "start"
@@ -61,9 +58,6 @@ export const dashboardMessages: Messages<DashboardKey> = {
     deleteMessage: "“{title}” and its players will be removed. This can't be undone.",
     deleteFailed: "Could not delete the session",
     cancel: "Cancel",
-    copyLink: "Copy link",
-    copied: "Copied",
-    copyFailed: "Could not copy the link",
     createTitle: "Create new session",
     title: "Title",
     start: "Start",
@@ -102,9 +96,6 @@ export const dashboardMessages: Messages<DashboardKey> = {
     deleteMessage: "„{title}“ a jeho hráči budou odstraněni. Tuto akci nelze vrátit.",
     deleteFailed: "Zápas se nepodařilo smazat",
     cancel: "Zrušit",
-    copyLink: "Kopírovat odkaz",
-    copied: "Zkopírováno",
-    copyFailed: "Odkaz se nepodařilo zkopírovat",
     createTitle: "Vytvořit nový zápas",
     title: "Název",
     start: "Začátek",

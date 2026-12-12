@@ -75,7 +75,7 @@ export default function AdminDashboard() {
       <ConfirmDialog
         open={toDelete !== null}
         title={t(dashboardMessages, "deleteSession")}
-        message={t(dashboardMessages, "deleteMessage").replace("{title}", toDelete?.title ?? "")}
+        message={t(dashboardMessages, "deleteMessage").replace("{title}", () => toDelete?.title ?? "")}
         confirmLabel={t(dashboardMessages, "delete")}
         cancelLabel={t(dashboardMessages, "cancel")}
         isPending={remove.isPending}

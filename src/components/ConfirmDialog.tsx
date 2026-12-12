@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 
 type Props = {
   open: boolean;
@@ -17,6 +17,7 @@ export default function ConfirmDialog({
   open, title, message, confirmLabel, cancelLabel, isPending = false, onConfirm, onCancel,
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
 
   useEffect(() => {
     const element = dialog.current;
@@ -26,9 +27,9 @@ export default function ConfirmDialog({
   }, [open]);
 
   return (
-    <dialog ref={dialog} onClose={onCancel} aria-labelledby="confirm-dialog-title" className="modal">
+    <dialog ref={dialog} onClose={onCancel} aria-labelledby={titleId} className="modal">
       <div className="modal-box">
-        <h3 id="confirm-dialog-title" className="text-lg font-bold">{title}</h3>
+        <h3 id={titleId} className="text-lg font-bold">{title}</h3>
         <p className="py-3">{message}</p>
         <div className="modal-action">
           <button type="button" className="btn" onClick={onCancel}>{cancelLabel}</button>

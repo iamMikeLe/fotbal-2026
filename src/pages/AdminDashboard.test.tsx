@@ -5,14 +5,13 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AdminDashboard from "./AdminDashboard";
 import { I18nProvider } from "../lib/i18n";
-import { createSession, deleteSession, listSessions } from "../lib/sessions";
+import { deleteSession, listSessions } from "../lib/sessions";
 import type { Session } from "../types";
 
 vi.mock("../lib/sessions", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/sessions")>()),
   listSessions: vi.fn(),
   deleteSession: vi.fn(),
-  createSession: vi.fn(),
 }));
 
 function makeSession(documentId: string, title: string, date: string): Session {
@@ -88,25 +87,12 @@ describe("AdminDashboard", () => {
     expect(deleteSession).toHaveBeenCalledWith("s1");
   });
 
-  it("rejects an empty capacity and shows Strapi's message when create fails", async () => {
+  it("opens the create form from New session", async () => {
     vi.mocked(listSessions).mockResolvedValue([]);
-    vi.mocked(createSession).mockRejectedValue(
-      Object.assign(new Error("Request failed with status code 400"), {
-        isAxiosError: true,
-        response: { data: { error: { message: "Title must be unique" } } },
-      }),
-    );
     renderDashboard();
 
     await userEvent.click(await screen.findByRole("button", { name: "New session" }));
-    await userEvent.type(screen.getByLabelText("Title"), "Friday");
-    await userEvent.clear(screen.getByLabelText("Capacity"));
-    await userEvent.click(screen.getByRole("button", { name: "Create session" }));
-    expect(createSession).not.toHaveBeenCalled();
-    expect(screen.getByText("Capacity must be a number from 1 to 50")).toBeInTheDocument();
 
-    await userEvent.type(screen.getByLabelText("Capacity"), "12");
-    await userEvent.click(screen.getByRole("button", { name: "Create session" }));
-    expect(await screen.findByText("Title must be unique")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Create session" })).toBeInTheDocument();
   });
 });

@@ -1,7 +1,14 @@
 import type { Messages } from "../lib/useI18n";
 
-// Admin bar.
-type AdminKey = "adminMenu" | "sessions" | "unpaid" | "logOut";
+// Admin bar and the copy-link button.
+type AdminKey =
+  | "adminMenu"
+  | "sessions"
+  | "unpaid"
+  | "logOut"
+  | "copyLink"
+  | "copied"
+  | "copyFailed";
 
 export const admin: Messages<AdminKey> = {
   en: {
@@ -9,11 +16,17 @@ export const admin: Messages<AdminKey> = {
     sessions: "Sessions",
     unpaid: "Unpaid",
     logOut: "Log out",
+    copyLink: "Copy link",
+    copied: "Copied",
+    copyFailed: "Could not copy the link",
   },
   cs: {
     adminMenu: "Správa",
     sessions: "Zápasy",
     unpaid: "Neplatiči",
     logOut: "Odhlásit se",
+    copyLink: "Kopírovat odkaz",
+    copied: "Zkopírováno",
+    copyFailed: "Odkaz se nepodařilo zkopírovat",
   },
 };

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { dashboardMessages } from "../i18n/dashboard";
+import { admin } from "../i18n/admin";
 import { useI18n } from "../lib/useI18n";
 
 const COPIED_MS = 1500;
@@ -27,11 +27,11 @@ export default function CopyLinkButton({ link }: { link: string }) {
   return (
     <div className="flex flex-col items-stretch gap-1">
       <button type="button" onClick={copy} className="btn btn-sm btn-outline">
-        {status === "copied" ? t(dashboardMessages, "copied") : t(dashboardMessages, "copyLink")}
+        {status === "copied" ? t(admin, "copied") : t(admin, "copyLink")}
       </button>
       {status === "failed" && (
         <span role="alert" className="text-xs text-error text-center max-w-24">
-          {t(dashboardMessages, "copyFailed")}
+          {t(admin, "copyFailed")}
         </span>
       )}
     </div>
