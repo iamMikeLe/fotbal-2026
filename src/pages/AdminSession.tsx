@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   formatSessionWhen,
   getSession,
+  isPastGame,
   localToISO,
   updateSession,
   uploadFile,
@@ -98,7 +99,8 @@ export default function AdminSession() {
 
   const players = s.players ?? [];
   const link = `${window.location.origin}/s/${s.documentId}`;
-  const hasStarted = hasSessionStarted(s.date);
+  // A closed session with no date counts as past, so its recap stays editable.
+  const showAfterGame = hasSessionStarted(s.date) || isPastGame(s);
 
   return (
     <div className="space-y-6">
@@ -123,7 +125,7 @@ export default function AdminSession() {
               <h1 className="card-title">{s.title}</h1>
               <p className="text-sm text-base-content/70">
                 <span className="font-display text-base">
-                  {formatSessionWhen(s.date, s.endDate, undefined, language)}
+                  {formatSessionWhen(s.date, s.endDate, t(adminSession, "noDate"), language)}
                 </span>{" "}
                 · {s.location || t(adminSession, "noLocation")}
               </p>
@@ -145,7 +147,7 @@ export default function AdminSession() {
         onDirtyChange={setDetailsDirty}
       />
 
-      {hasStarted && (
+      {showAfterGame && (
         <AfterGameForm
           session={s}
           isSaving={saveAfterGame.isPending}

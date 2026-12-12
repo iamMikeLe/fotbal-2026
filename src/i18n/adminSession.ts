@@ -4,6 +4,7 @@ import type { Messages } from "../lib/useI18n";
 type AdminSessionKey =
   | "notFound"
   | "noLocation"
+  | "noDate"
   | "openSwitch"
   | "openSwitchOpen"
   | "openSwitchClosed"
@@ -53,6 +54,7 @@ export const adminSession: Messages<AdminSessionKey> = {
   en: {
     notFound: "Not found.",
     noLocation: "No location",
+    noDate: "No date",
     openSwitch: "Open for sign-ups",
     openSwitchOpen: "Open",
     openSwitchClosed: "Closed",
@@ -101,6 +103,7 @@ export const adminSession: Messages<AdminSessionKey> = {
   cs: {
     notFound: "Nenalezeno.",
     noLocation: "Bez místa",
+    noDate: "Bez data",
     openSwitch: "Otevřeno pro přihlášky",
     openSwitchOpen: "Otevřeno",
     openSwitchClosed: "Zavřeno",

@@ -109,7 +109,7 @@ export default function PlayerList({
       <ConfirmDialog
         open={playerToRemove !== null}
         title={t(adminSession, "removeTitle")}
-        message={t(adminSession, "removeMessage").replace("{name}", playerToRemove?.name ?? "")}
+        message={t(adminSession, "removeMessage").replace("{name}", () => playerToRemove?.name ?? "")}
         confirmLabel={t(adminSession, "remove")}
         cancelLabel={t(adminSession, "cancel")}
         onConfirm={() => {

@@ -80,6 +80,13 @@ describe("AdminSession", () => {
     expect(await screen.findByRole("heading", { name: "After the game" })).toBeInTheDocument();
   });
 
+  it("keeps the recap editable for a closed session with no date", async () => {
+    vi.mocked(getSession).mockResolvedValue({ ...session, isOpen: false, date: null });
+    renderPage();
+
+    expect(await screen.findByRole("heading", { name: "After the game" })).toBeInTheDocument();
+  });
+
   it("does not allow an empty capacity", async () => {
     renderPage();
 
