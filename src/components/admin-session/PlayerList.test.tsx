@@ -5,7 +5,7 @@ import PlayerList from "./PlayerList";
 import { I18nProvider } from "../../lib/i18n";
 import type { Player } from "../../types";
 
-function makePlayer(id: number, name: string, canceled: boolean): Player {
+function makePlayer(id: number, name: string, canceled: boolean, waitlisted = false): Player {
   return {
     id,
     documentId: `doc-${id}`,
@@ -13,6 +13,7 @@ function makePlayer(id: number, name: string, canceled: boolean): Player {
     phone: null,
     paid: false,
     canceled,
+    waitlisted,
     createdAt: "2026-01-01T10:00:00.000Z",
   };
 }
@@ -32,6 +33,22 @@ function renderList(players: Player[], onRemove = vi.fn()) {
 }
 
 describe("PlayerList", () => {
+  it("lists the waitlist in queue order and does not count it against the capacity", () => {
+    renderList([
+      makePlayer(1, "Ana", false),
+      { ...makePlayer(3, "Cid", false, true), createdAt: "2026-01-03T10:00:00.000Z" },
+      { ...makePlayer(2, "Bob", false, true), createdAt: "2026-01-02T10:00:00.000Z" },
+    ]);
+
+    expect(screen.getByRole("heading", { name: "Players (1/10)" })).toBeInTheDocument();
+    const queue = screen.getByRole("region", { name: "Waitlist (2)" });
+    const rows = within(queue).getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent("1Bob");
+    expect(rows[1]).toHaveTextContent("2Cid");
+    expect(within(queue).getAllByRole("button", { name: "Remove" })).toHaveLength(2);
+    expect(within(queue).queryByRole("button", { name: /paid/i })).not.toBeInTheDocument();
+  });
+
   it("counts active players only and lists cancelled players apart", () => {
     renderList([
       makePlayer(1, "Ana", false),
