@@ -5,6 +5,7 @@ export type HomeKey =
   | "nextGame"
   | "pastGames"
   | "noPastGames"
+  | "dateTba"
   | "badgeOpen"
   | "badgeFull"
   | "badgeClosed"
@@ -23,6 +24,7 @@ export const homeMessages: Messages<HomeKey> = {
     nextGame: "Next game",
     pastGames: "Past games",
     noPastGames: "No past sessions yet.",
+    dateTba: "Date TBA",
     badgeOpen: "Open",
     badgeFull: "Full",
     badgeClosed: "Registration closed",
@@ -39,6 +41,7 @@ export const homeMessages: Messages<HomeKey> = {
     nextGame: "Další zápas",
     pastGames: "Minulé zápasy",
     noPastGames: "Zatím žádné minulé zápasy.",
+    dateTba: "Datum bude upřesněno",
     badgeOpen: "Otevřeno",
     badgeFull: "Plno",
     badgeClosed: "Registrace uzavřena",

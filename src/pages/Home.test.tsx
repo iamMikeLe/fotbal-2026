@@ -78,5 +78,7 @@ describe("Home next-game card", () => {
     expect(await screen.findByText("Další zápas")).toBeInTheDocument();
     expect(screen.getByText("Zbývají 3 místa")).toBeInTheDocument();
     expect(screen.getByText("Otevřeno")).toBeInTheDocument();
+    // Czech dates are numeric ("13. 12."), not English month names
+    expect(screen.queryByText(/[A-Z][a-z]{2} \d+ [A-Z][a-z]{2}/)).not.toBeInTheDocument();
   });
 });

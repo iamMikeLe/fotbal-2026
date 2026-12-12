@@ -113,7 +113,7 @@ function ActiveCard({ session: s }: { session: Session }) {
             <div className="flex items-center gap-2">
               <span aria-hidden="true">📅</span>
               <span className="font-display text-lg font-semibold">
-                {formatSessionWhen(s.date, s.endDate, language)}
+                {formatSessionWhen(s.date, s.endDate, t(homeMessages, "dateTba"), language)}
               </span>
             </div>
           )}
@@ -163,7 +163,7 @@ function PastRow({ session: s }: { session: Session }) {
           <div className="min-w-0 flex-1">
             <div className="font-semibold truncate">{s.title}</div>
             <div className="text-xs opacity-60 truncate mt-0.5">
-              {formatSessionWhen(s.date, s.endDate, language)}
+              {formatSessionWhen(s.date, s.endDate, t(homeMessages, "dateTba"), language)}
               {s.location ? ` · ${s.location}` : ""}
             </div>
             {(s.fullVideoUrl || total > 0) && (
