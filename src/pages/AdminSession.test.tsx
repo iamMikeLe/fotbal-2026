@@ -1,7 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AdminSession from "./AdminSession";
 import { I18nProvider } from "../lib/i18n";
@@ -31,7 +31,11 @@ function renderPage() {
       <MemoryRouter initialEntries={["/admin/s/s1"]}>
         <I18nProvider>
           <Routes>
-            <Route path="/admin/s/:id" element={<AdminSession />} />
+            <Route
+              path="/admin/s/:id"
+              element={<><Link to="/elsewhere">Elsewhere</Link><AdminSession /></>}
+            />
+            <Route path="/elsewhere" element={<p>Elsewhere page</p>} />
           </Routes>
         </I18nProvider>
       </MemoryRouter>
@@ -48,7 +52,7 @@ describe("AdminSession", () => {
     vi.mocked(updateSession).mockRejectedValue(new Error("boom"));
     renderPage();
 
-    const title = await screen.findByPlaceholderText("Title");
+    const title = await screen.findByLabelText("Title");
     await userEvent.type(title, " cup");
     await userEvent.click(screen.getByRole("button", { name: "Save details" }));
 
@@ -59,8 +63,52 @@ describe("AdminSession", () => {
     vi.mocked(updateSession).mockReturnValue(new Promise(() => {}));
     renderPage();
 
-    await userEvent.click(await screen.findByRole("button", { name: "Close session" }));
+    await userEvent.click(await screen.findByRole("switch", { name: /Open for sign-ups/ }));
 
-    expect(await screen.findByRole("button", { name: "Closing…" })).toBeDisabled();
+    await vi.waitFor(() => expect(screen.getByRole("switch")).toBeDisabled());
+  });
+
+  it("shows the after-game form only once the session has started", async () => {
+    vi.mocked(getSession).mockResolvedValue({ ...session, date: "2999-01-01T18:00:00.000Z" });
+    const { unmount } = renderPage();
+    await screen.findByLabelText("Title");
+    expect(screen.queryByRole("heading", { name: "After the game" })).not.toBeInTheDocument();
+    unmount();
+
+    vi.mocked(getSession).mockResolvedValue({ ...session, date: "2000-01-01T18:00:00.000Z" });
+    renderPage();
+    expect(await screen.findByRole("heading", { name: "After the game" })).toBeInTheDocument();
+  });
+
+  it("keeps the recap editable for a closed session with no date", async () => {
+    vi.mocked(getSession).mockResolvedValue({ ...session, isOpen: false, date: null });
+    renderPage();
+
+    expect(await screen.findByRole("heading", { name: "After the game" })).toBeInTheDocument();
+  });
+
+  it("does not allow an empty capacity", async () => {
+    renderPage();
+
+    const capacity = await screen.findByLabelText("Capacity");
+    await userEvent.clear(capacity);
+
+    expect(screen.getByText("Capacity must be a number from 1 to 50")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save details" })).toBeDisabled();
+  });
+
+  it("asks before leaving with unsaved changes", async () => {
+    renderPage();
+
+    await userEvent.type(await screen.findByLabelText("Title"), " cup");
+    await userEvent.click(screen.getByRole("link", { name: "Elsewhere" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Leave this page?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Stay" }));
+    expect(screen.queryByText("Elsewhere page")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("link", { name: "Elsewhere" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Leave" }));
+    expect(await screen.findByText("Elsewhere page")).toBeInTheDocument();
   });
 });

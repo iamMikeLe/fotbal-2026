@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import PlayerList from "./PlayerList";
+import { I18nProvider } from "../../lib/i18n";
 import type { Player } from "../../types";
 
 function makePlayer(id: number, name: string, canceled: boolean): Player {
@@ -18,13 +19,15 @@ function makePlayer(id: number, name: string, canceled: boolean): Player {
 
 function renderList(players: Player[], onRemove = vi.fn()) {
   return render(
-    <PlayerList
-      players={players}
-      capacity={10}
-      isTogglingPaid={false}
-      onTogglePaid={vi.fn()}
-      onRemove={onRemove}
-    />,
+    <I18nProvider>
+      <PlayerList
+        players={players}
+        capacity={10}
+        isTogglingPaid={false}
+        onTogglePaid={vi.fn()}
+        onRemove={onRemove}
+      />
+    </I18nProvider>,
   );
 }
 
@@ -44,16 +47,30 @@ describe("PlayerList", () => {
     expect(within(cancelled).getByRole("button", { name: "Remove" })).toBeInTheDocument();
   });
 
-  it("marks a cancelled player and removes it after confirmation", async () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
+  it("marks a cancelled player and removes it only after the dialog is confirmed", async () => {
     const onRemove = vi.fn();
     renderList([makePlayer(1, "Ana", false), makePlayer(3, "Cid", true)], onRemove);
 
     const cancelled = screen.getByRole("region", { name: "Cancelled" });
     expect(within(cancelled).getByText("cancelled")).toBeInTheDocument();
     await userEvent.click(within(cancelled).getByRole("button", { name: "Remove" }));
+    expect(onRemove).not.toHaveBeenCalled();
+
+    const dialog = screen.getByRole("dialog", { name: "Remove player" });
+    expect(dialog).toHaveTextContent("Remove Cid?");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Remove" }));
 
     expect(onRemove).toHaveBeenCalledWith("doc-3");
+  });
+
+  it("keeps the player when the dialog is cancelled", async () => {
+    const onRemove = vi.fn();
+    renderList([makePlayer(1, "Ana", false)], onRemove);
+
+    await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
+
+    expect(onRemove).not.toHaveBeenCalled();
   });
 
   it("shows no Cancelled section when nobody cancelled", () => {
