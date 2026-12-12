@@ -129,23 +129,19 @@ export default function AdminSession() {
               {s.isOpen ? t(adminSession, "openSwitchOpen") : t(adminSession, "openSwitchClosed")}
             </span>
           </label>
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h1 className="card-title">{s.title}</h1>
-              <p className="text-sm text-base-content/70">
-                <span className="font-display text-base">
-                  {formatSessionWhen(s.date, s.endDate, t(adminSession, "noDate"), language)}
-                </span>{" "}
-                · {s.location || t(adminSession, "noLocation")}
-              </p>
-              <p className="text-xs text-base-content/70 break-all mt-1">{link}</p>
-            </div>
-            <div className="shrink-0">
-              <div className="flex flex-wrap items-start justify-end gap-2">
-                <CopyLinkButton link={link} />
-                <ShareButton session={s} link={link} fallback="none" />
-              </div>
-            </div>
+          <div className="min-w-0">
+            <h1 className="card-title">{s.title}</h1>
+            <p className="text-sm text-base-content/70">
+              <span className="font-display text-base">
+                {formatSessionWhen(s.date, s.endDate, t(adminSession, "noDate"), language)}
+              </span>{" "}
+              · {s.location || t(adminSession, "noLocation")}
+            </p>
+            <p className="text-xs text-base-content/70 break-all mt-1">{link}</p>
+          </div>
+          <div className="flex flex-wrap items-start gap-2">
+            <CopyLinkButton link={link} />
+            <ShareButton session={s} link={link} fallback="none" />
           </div>
         </div>
       </section>
