@@ -13,6 +13,7 @@ export type Player = {
   phone?: string | null;
   paid: boolean;
   canceled: boolean;
+  waitlisted?: boolean; // in the queue for a full session; missing on servers before the waitlist
   createdAt: string;
 };
 

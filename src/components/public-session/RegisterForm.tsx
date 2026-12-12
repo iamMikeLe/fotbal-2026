@@ -6,12 +6,13 @@ import { sessionMessages, type SessionKey } from "../../i18n/session";
 import BottomSheet from "../BottomSheet";
 
 type Props = {
-  isFull: boolean;
+  // The session is full: the form puts the player on the waitlist.
+  waitlist: boolean;
   isDuplicate: (name: string) => boolean;
   isPending: boolean;
   // Pre-fills the form, e.g. with the player saved on this device.
   initialPlayer?: { name: string; phone: string };
-  onRegister: (input: { name: string; phone: string }) => Promise<{ place: number }>;
+  onRegister: (input: { name: string; phone: string }) => Promise<{ place: number; waitlisted: boolean }>;
   // Left out when the session has no date to put in a calendar.
   onAddToCalendar?: () => void;
   onClose: () => void;
@@ -19,24 +20,26 @@ type Props = {
 
 // Registration in a bottom sheet: the form first, then a confirmation with the place number.
 export default function RegisterForm({
-  isFull, isDuplicate, isPending, initialPlayer, onRegister, onAddToCalendar, onClose,
+  waitlist: waitlistNow, isDuplicate, isPending, initialPlayer, onRegister, onAddToCalendar, onClose,
 }: Props) {
   const { t } = useI18n();
   const text = (key: SessionKey) =>
     t(sessionMessages, key);
+  // Fixed when the sheet opens: signing up can fill the last place, which must not change the open sheet.
+  const [waitlist] = useState(waitlistNow);
   const [name, setName] = useState(initialPlayer?.name ?? "");
   const [phone, setPhone] = useState(initialPlayer?.phone ?? "");
   const [nameError, setNameError] = useState<string | null>(null);
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [showWhy, setShowWhy] = useState(false);
-  const [place, setPlace] = useState<number | null>(null);
+  const [result, setResult] = useState<{ place: number; waitlisted: boolean } | null>(null);
   const doneButton = useRef<HTMLButtonElement>(null);
 
   // Move focus to "Done" once, when the form is replaced by the confirmation.
   useEffect(() => {
-    if (place !== null) doneButton.current?.focus();
-  }, [place]);
+    if (result) doneButton.current?.focus();
+  }, [result]);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,19 +52,18 @@ export default function RegisterForm({
     if (!trimmedPhone) return setPhoneError(text("phoneRequired"));
     if (!isValidPhone(trimmedPhone)) return setPhoneError(text("phoneInvalid"));
     if (isDuplicate(trimmedName)) return setNameError(text("nameTaken"));
-    if (isFull) return setFormError(text("sessionFull"));
     try {
-      const registered = await onRegister({ name, phone });
-      setPlace(registered.place);
+      setResult(await onRegister({ name, phone }));
     } catch (err) {
       setFormError(apiErrorMessage(err) || text("registerFailed"));
     }
   };
 
+  const submitLabel = text(waitlist ? "joinWaitlist" : "register");
   const confirmation = (
     <>
       <p role="status" className="font-display text-2xl font-semibold mt-3">
-        {text("youreIn").replace("{number}", String(place))}
+        {text(result?.waitlisted ? "youreOnWaitlist" : "youreIn").replace("{number}", String(result?.place))}
       </p>
       <div className="modal-action flex-wrap">
         {onAddToCalendar && (
@@ -78,8 +80,8 @@ export default function RegisterForm({
 
   // One sheet for both views, so focus returns to the button that opened it.
   return (
-    <BottomSheet title={text("register")} onClose={onClose}>
-      {place !== null ? confirmation : (
+    <BottomSheet title={submitLabel} onClose={onClose}>
+      {result ? confirmation : (
       <>
         <p className="text-sm mt-1">
           {text("privacyShort")}{" "}
@@ -88,6 +90,7 @@ export default function RegisterForm({
             {text("whyWeAsk")}
           </button>
         </p>
+        {waitlist && <p className="text-sm mt-2 font-medium">{text("waitlistHint")}</p>}
         {showWhy && <p id="why-we-ask" className="text-sm mt-2">{text("privacyLong")}</p>}
         <form onSubmit={onSubmit} noValidate className="space-y-3 mt-3">
           <div>
@@ -113,7 +116,7 @@ export default function RegisterForm({
           <div className="modal-action mt-1">
             <button type="submit" disabled={isPending} className="btn btn-primary w-full">
               {isPending && <span className="loading loading-spinner loading-sm" />}
-              {isPending ? text("registering") : text("register")}
+              {isPending ? text(waitlist ? "joiningWaitlist" : "registering") : submitLabel}
             </button>
           </div>
         </form>

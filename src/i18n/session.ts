@@ -53,7 +53,14 @@ export type SessionKey =
   | "phoneRequired"
   | "phoneInvalid"
   | "nameTaken"
-  | "sessionFull"
+  | "joinWaitlist"
+  | "joiningWaitlist"
+  | "waitlistHint"
+  | "youreOnWaitlist"
+  | "leaveWaitlistTitle"
+  | "leaveWaitlistDescriptionAfter"
+  | "leaveWaitlistConfirm"
+  | "leaveWaitlistFailed"
   | "youreIn"
   | "done"
   | "savedOnDevice"
@@ -72,7 +79,7 @@ export const sessionMessages: Messages<SessionKey> = {
     badgeFull: "full",
     badgeOver: "over",
     stateFull:
-      "This session is full. If someone cancels, a place opens up here, so check back later.",
+      "This session is full. Join the waitlist: if someone cancels, the first in line moves up automatically.",
     stateClosed:
       "Registration for this session is closed. Contact the organiser if you still want to play.",
     stateOver: "This game is over, so you can no longer register.",
@@ -118,7 +125,14 @@ export const sessionMessages: Messages<SessionKey> = {
     phoneRequired: "Phone number is required",
     phoneInvalid: "Phone must be exactly 9 digits (e.g. 771594729)",
     nameTaken: "This name is already registered",
-    sessionFull: "Session is full",
+    joinWaitlist: "Join the waitlist",
+    joiningWaitlist: "Joining…",
+    waitlistHint: "The session is full. You move up automatically when someone cancels, and your place shows on this page.",
+    youreOnWaitlist: "You're on the waitlist, number {number}",
+    leaveWaitlistTitle: "Leave the waitlist?",
+    leaveWaitlistDescriptionAfter: "to confirm you want to leave the waitlist.",
+    leaveWaitlistConfirm: "Leave the waitlist",
+    leaveWaitlistFailed: "Could not leave the waitlist",
     youreIn: "You're in, number {number}",
     done: "Done",
     savedOnDevice: "Saved on this device:",
@@ -136,7 +150,7 @@ export const sessionMessages: Messages<SessionKey> = {
     badgeFull: "plno",
     badgeOver: "skončilo",
     stateFull:
-      "Tato událost je plná. Když se někdo odhlásí, místo se tu uvolní, takže se podívejte později.",
+      "Tato událost je plná. Zapište se na čekací listinu: když se někdo odhlásí, první v řadě automaticky postoupí.",
     stateClosed:
       "Přihlašování na tuto událost je uzavřeno. Chcete-li přesto hrát, kontaktujte organizátora.",
     stateOver: "Tato hra už skončila, takže se nelze přihlásit.",
@@ -182,7 +196,14 @@ export const sessionMessages: Messages<SessionKey> = {
     phoneRequired: "Zadejte telefonní číslo",
     phoneInvalid: "Telefon musí mít přesně 9 číslic (např. 771594729)",
     nameTaken: "Toto jméno už je přihlášené",
-    sessionFull: "Událost je plná",
+    joinWaitlist: "Zapsat se na čekací listinu",
+    joiningWaitlist: "Zapisování…",
+    waitlistHint: "Událost je plná. Když se někdo odhlásí, automaticky postoupíte a své místo uvidíte na této stránce.",
+    youreOnWaitlist: "Jste na čekací listině, pořadí {number}",
+    leaveWaitlistTitle: "Opustit čekací listinu?",
+    leaveWaitlistDescriptionAfter: "a potvrďte, že chcete čekací listinu opustit.",
+    leaveWaitlistConfirm: "Opustit čekací listinu",
+    leaveWaitlistFailed: "Čekací listinu se nepodařilo opustit",
     youreIn: "Jste v tom, místo číslo {number}",
     done: "Hotovo",
     savedOnDevice: "Uloženo v tomto zařízení:",

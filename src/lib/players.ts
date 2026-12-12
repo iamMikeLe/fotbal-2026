@@ -4,15 +4,17 @@ import type { Player } from "../types";
 // Strapi v5 response shape: { data: T, meta: ... }
 type Wrap<T> = { data: T };
 
+// `waitlist: true` queues the player when the session is full (the server gives a place when there is one).
 export async function registerPlayer(
   sessionDocumentId: string,
-  input: { name: string; phone: string }
+  input: { name: string; phone: string; waitlist?: boolean }
 ): Promise<Player> {
   const { data } = await api.post<Wrap<Player>>("/players", {
     data: {
       name: input.name.trim(),
       phone: input.phone.trim(),
       session: sessionDocumentId,
+      ...(input.waitlist ? { waitlist: true } : {}),
     },
   });
   return data.data;
