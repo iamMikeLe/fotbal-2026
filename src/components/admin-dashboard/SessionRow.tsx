@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import CopyLinkButton from "../CopyLinkButton";
+import ShareButton from "../ShareButton";
 import { dashboardMessages } from "../../i18n/dashboard";
 import { formatSessionWhen, paidCounts } from "../../lib/sessions";
 import { useI18n } from "../../lib/useI18n";
@@ -42,6 +43,7 @@ export default function SessionRow({ session, link, onDelete }: Props) {
         </p>
         <div className="flex flex-wrap items-start gap-2">
           <CopyLinkButton link={link} />
+          <ShareButton session={session} link={link} fallback="none" />
           <button
             type="button"
             onClick={() => onDelete(session)}

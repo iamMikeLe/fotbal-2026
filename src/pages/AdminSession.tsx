@@ -16,6 +16,7 @@ import { common } from "../i18n/common";
 import ErrorState from "../components/ErrorState";
 import { useI18n } from "../lib/useI18n";
 import CopyLinkButton from "../components/CopyLinkButton";
+import ShareButton from "../components/ShareButton";
 import SessionDetailsForm, { type DetailsSave } from "../components/admin-session/SessionDetailsForm";
 import AfterGameForm, { type AfterGameSave } from "../components/admin-session/AfterGameForm";
 import PlayerList from "../components/admin-session/PlayerList";
@@ -128,20 +129,19 @@ export default function AdminSession() {
               {s.isOpen ? t(adminSession, "openSwitchOpen") : t(adminSession, "openSwitchClosed")}
             </span>
           </label>
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h1 className="card-title">{s.title}</h1>
-              <p className="text-sm text-base-content/70">
-                <span className="font-display text-base">
-                  {formatSessionWhen(s.date, s.endDate, t(adminSession, "noDate"), language)}
-                </span>{" "}
-                · {s.location || t(adminSession, "noLocation")}
-              </p>
-              <p className="text-xs text-base-content/70 break-all mt-1">{link}</p>
-            </div>
-            <div className="shrink-0">
-              <CopyLinkButton link={link} />
-            </div>
+          <div className="min-w-0">
+            <h1 className="card-title">{s.title}</h1>
+            <p className="text-sm text-base-content/70">
+              <span className="font-display text-base">
+                {formatSessionWhen(s.date, s.endDate, t(adminSession, "noDate"), language)}
+              </span>{" "}
+              · {s.location || t(adminSession, "noLocation")}
+            </p>
+            <p className="text-xs text-base-content/70 break-all mt-1">{link}</p>
+          </div>
+          <div className="flex flex-wrap items-start gap-2">
+            <CopyLinkButton link={link} />
+            <ShareButton session={s} link={link} fallback="none" />
           </div>
         </div>
       </section>
