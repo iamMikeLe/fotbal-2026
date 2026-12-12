@@ -1,15 +1,22 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import PublicSession from "./PublicSession";
 import { getSession } from "../lib/sessions";
+import { registerPlayer } from "../lib/players";
 import { I18nProvider } from "../lib/i18n";
 import type { Player, Session } from "../types";
 
 vi.mock("../lib/sessions", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/sessions")>()),
   getSession: vi.fn(),
+}));
+
+vi.mock("../lib/players", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/players")>()),
+  registerPlayer: vi.fn(),
 }));
 
 const hour = 3600_000;
@@ -75,5 +82,22 @@ describe("PublicSession states", () => {
     renderPage();
 
     expect(await screen.findByRole("button", { name: /register/i })).toBeInTheDocument();
+  });
+
+  it("tells a new player their position in the refreshed roster", async () => {
+    const user = userEvent.setup();
+    const created = player(9);
+    vi.mocked(registerPlayer).mockResolvedValue(created);
+    vi.mocked(getSession)
+      .mockResolvedValueOnce(makeSession({ capacity: 5, players: [player(1), player(2)] }))
+      .mockResolvedValue(makeSession({ capacity: 5, players: [player(1), created, player(2)] }));
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: "Register" }));
+    await user.type(screen.getByLabelText("Name"), "Alex");
+    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.click(screen.getAllByRole("button", { name: "Register" }).at(-1)!);
+
+    expect(await screen.findByText("You're in, number 2")).toBeInTheDocument();
   });
 });

@@ -10,7 +10,8 @@ type CommonKey =
   | "passwordLabel"
   | "signIn"
   | "signingIn"
-  | "loginFailed";
+  | "loginFailed"
+  | "close";
 
 export const common: Messages<CommonKey> = {
   en: {
@@ -23,6 +24,7 @@ export const common: Messages<CommonKey> = {
     signIn: "Sign in",
     signingIn: "Signing in…",
     loginFailed: "Login failed",
+    close: "Close",
   },
   cs: {
     brand: "Amatérský Fotbal",
@@ -34,5 +36,6 @@ export const common: Messages<CommonKey> = {
     signIn: "Přihlásit se",
     signingIn: "Přihlašování…",
     loginFailed: "Přihlášení se nezdařilo",
+    close: "Zavřít",
   },
 };

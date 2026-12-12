@@ -39,7 +39,23 @@ export type SessionKey =
   | "reregisterDescriptionBefore"
   | "reregisterDescriptionAfter"
   | "reregisterConfirm"
-  | "reregisterFailed";
+  | "reregisterFailed"
+  | "register"
+  | "registering"
+  | "registerFailed"
+  | "nameLabel"
+  | "phoneLabel"
+  | "phoneHint"
+  | "privacyShort"
+  | "whyWeAsk"
+  | "privacyLong"
+  | "nameRequired"
+  | "phoneRequired"
+  | "phoneInvalid"
+  | "nameTaken"
+  | "sessionFull"
+  | "youreIn"
+  | "done";
 
 export const sessionMessages: Messages<SessionKey> = {
   en: {
@@ -86,6 +102,23 @@ export const sessionMessages: Messages<SessionKey> = {
     reregisterDescriptionAfter: "to confirm your spot again.",
     reregisterConfirm: "Confirm re-registration",
     reregisterFailed: "Could not re-register",
+    register: "Register",
+    registering: "Registering…",
+    registerFailed: "Registration failed",
+    nameLabel: "Name",
+    phoneLabel: "Phone number",
+    phoneHint: "9 digits, e.g. 771594729",
+    privacyShort: "Your name is public. Your phone stays private.",
+    whyWeAsk: "Why we ask",
+    privacyLong:
+      "Your name appears in the public roster below. Your phone number is kept private and visible only to the organizer. It is used so we can contact you about changes or cancellations, and as a personal confirmation when you mark your payment.",
+    nameRequired: "Name is required",
+    phoneRequired: "Phone number is required",
+    phoneInvalid: "Phone must be exactly 9 digits (e.g. 771594729)",
+    nameTaken: "This name is already registered",
+    sessionFull: "Session is full",
+    youreIn: "You're in, number {number}",
+    done: "Done",
   },
   cs: {
     notFound: "Událost nebyla nalezena.",
@@ -131,5 +164,22 @@ export const sessionMessages: Messages<SessionKey> = {
     reregisterDescriptionAfter: "a potvrďte své místo znovu.",
     reregisterConfirm: "Potvrdit nové přihlášení",
     reregisterFailed: "Nové přihlášení se nezdařilo",
+    register: "Přihlásit se",
+    registering: "Přihlašování…",
+    registerFailed: "Přihlášení se nezdařilo",
+    nameLabel: "Jméno",
+    phoneLabel: "Telefonní číslo",
+    phoneHint: "9 číslic, např. 771594729",
+    privacyShort: "Vaše jméno je veřejné. Telefon zůstává soukromý.",
+    whyWeAsk: "Proč se ptáme",
+    privacyLong:
+      "Vaše jméno se zobrazí ve veřejném seznamu níže. Telefonní číslo zůstává soukromé a vidí ho jen organizátor. Slouží k tomu, abychom vás mohli kontaktovat při změnách nebo zrušení, a jako osobní potvrzení, když označíte platbu.",
+    nameRequired: "Zadejte jméno",
+    phoneRequired: "Zadejte telefonní číslo",
+    phoneInvalid: "Telefon musí mít přesně 9 číslic (např. 771594729)",
+    nameTaken: "Toto jméno už je přihlášené",
+    sessionFull: "Událost je plná",
+    youreIn: "Jste v tom, místo číslo {number}",
+    done: "Hotovo",
   },
 };
