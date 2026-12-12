@@ -45,7 +45,7 @@ export default function AfterGameForm({ session, isSaving, onSave, onDirtyChange
             {t(adminSession, "videoLabel")}
           </span>
           <input
-            className="input input-bordered w-full"
+            className="input input-bordered w-full placeholder:text-base-content/70"
             type="url"
             placeholder={t(adminSession, "videoPlaceholder")}
             value={values.fullVideoUrl}
@@ -59,7 +59,7 @@ export default function AfterGameForm({ session, isSaving, onSave, onDirtyChange
           </a>
         )}
         <div className="form-control gap-1">
-          <label htmlFor={recapId} className="label-text text-sm font-medium text-base-content">
+          <label htmlFor={recapId} className="block label-text text-sm font-medium text-base-content">
             {t(adminSession, "recapLabel")}
           </label>
           <span id={recapHintId} className="text-xs text-base-content/70">
@@ -68,7 +68,7 @@ export default function AfterGameForm({ session, isSaving, onSave, onDirtyChange
           <textarea
             id={recapId}
             aria-describedby={recapHintId}
-            className="textarea textarea-bordered w-full min-h-28 text-sm"
+            className="textarea textarea-bordered w-full min-h-28 text-sm placeholder:text-base-content/70"
             placeholder={t(adminSession, "recapPlaceholder")}
             value={values.description}
             onChange={(e) => setValues({ ...values, description: e.target.value })}

@@ -108,7 +108,7 @@ export default function AdminSession() {
             <input
               type="checkbox"
               role="switch"
-              className="toggle toggle-success"
+              className="toggle toggle-success text-base-content"
               checked={s.isOpen}
               disabled={toggleOpen.isPending}
               onChange={() => toggleOpen.mutate()}
