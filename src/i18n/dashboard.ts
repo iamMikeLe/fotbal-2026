@@ -12,6 +12,7 @@ type DashboardKey =
   | "statusFull"
   | "players"
   | "unpaid"
+  | "noDate"
   | "noLocation"
   | "delete"
   | "deleteSession"
@@ -53,6 +54,7 @@ export const dashboardMessages: Messages<DashboardKey> = {
     statusFull: "Full",
     players: "players",
     unpaid: "unpaid",
+    noDate: "No date",
     noLocation: "No location",
     delete: "Delete",
     deleteSession: "Delete session?",
@@ -93,6 +95,7 @@ export const dashboardMessages: Messages<DashboardKey> = {
     statusFull: "Plno",
     players: "hráčů",
     unpaid: "nezaplaceno",
+    noDate: "Bez data",
     noLocation: "Bez místa",
     delete: "Smazat",
     deleteSession: "Smazat zápas?",

@@ -31,7 +31,7 @@ export default function SessionRow({ session, link, onDelete }: Props) {
           <span className={`badge shrink-0 ${status.className}`}>{status.label}</span>
         </div>
         <p className="font-display text-lg leading-tight">
-          {formatSessionWhen(session.date, session.endDate, undefined, language)}
+          {formatSessionWhen(session.date, session.endDate, t(dashboardMessages, "noDate"), language)}
         </p>
         <p className="text-sm text-base-content/70 break-words">
           {session.location || t(dashboardMessages, "noLocation")}
