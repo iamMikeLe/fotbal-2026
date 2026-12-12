@@ -78,6 +78,13 @@ describe("AdminPlayers", () => {
     expect(await screen.findByText("No past games yet.")).toBeInTheDocument();
   });
 
+  it("shows an alert, not the empty message, when loading fails", async () => {
+    vi.mocked(listSessions).mockRejectedValue(new Error("down"));
+    renderPage();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not load the players");
+    expect(screen.queryByText("No past games yet.")).not.toBeInTheDocument();
+  });
+
   it("shows Czech headings", async () => {
     localStorage.setItem("language", "cs");
     renderPage();

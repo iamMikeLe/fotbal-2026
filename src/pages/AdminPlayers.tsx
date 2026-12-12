@@ -14,7 +14,7 @@ const columns: StatsColumn[] = ["name", "games", "cancellations", "unpaid", "las
 
 export default function AdminPlayers() {
   const { t, language } = useI18n();
-  const { data: sessions = [], isLoading } = useQuery({
+  const { data: sessions = [], isLoading, isError } = useQuery({
     queryKey: ["sessions"],
     queryFn: listSessions,
   });
@@ -29,7 +29,7 @@ export default function AdminPlayers() {
     );
   }
 
-  const rows = sortPlayerStats(collectPlayerStats(sessions), column, direction);
+  const rows = sortPlayerStats(collectPlayerStats(sessions), column, direction, language);
 
   // A second click on the sorted column flips it; a new column starts with the
   // most useful order (names A-Z, everything else biggest or latest first).
@@ -55,7 +55,9 @@ export default function AdminPlayers() {
     <section className="card bg-base-100 shadow">
       <div className="card-body p-3 sm:p-6 gap-4">
         <h1 className="card-title text-xl leading-tight">{t(players, "title")}</h1>
-        {rows.length === 0 ? (
+        {isError ? (
+          <div role="alert" className="alert alert-error py-2 text-sm">{t(players, "loadFailed")}</div>
+        ) : rows.length === 0 ? (
           <p className="opacity-80">{t(players, "noGames")}</p>
         ) : (
           <table className="table table-sm">

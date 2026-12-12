@@ -1,5 +1,7 @@
+import { playerGroupKey } from "./debts";
 import { isPastGame } from "./sessions";
-import type { Player, Session } from "../types";
+import type { Session } from "../types";
+import type { Language } from "./useI18n";
 
 export type PlayerStats = {
   key: string;
@@ -13,20 +15,15 @@ export type PlayerStats = {
 export type StatsColumn = "name" | "games" | "cancellations" | "unpaid" | "lastGame";
 export type SortDirection = "asc" | "desc";
 
-// Same grouping as the debts page: by phone when there is one, else by name.
-function playerKey(p: Player): string {
-  const phone = p.phone?.trim();
-  return phone ? `phone:${phone}` : `name:${p.name.trim().toLowerCase()}`;
-}
-
 // One row per person over the past sessions. A canceled spot counts as a cancellation, not a game.
 export function collectPlayerStats(sessions: Session[]): PlayerStats[] {
   const byKey = new Map<string, PlayerStats>();
 
   for (const session of sessions.filter(isPastGame)) {
-    const when = session.date ?? session.createdAt;
+    // A closed session with no date has no real game day, so it never sets the last game.
+    const when = session.date;
     for (const player of session.players ?? []) {
-      const key = playerKey(player);
+      const key = playerGroupKey(player);
       let stats = byKey.get(key);
       if (!stats) {
         stats = { key, name: player.name, games: 0, cancellations: 0, unpaid: 0, lastGame: null };
@@ -38,7 +35,7 @@ export function collectPlayerStats(sessions: Session[]): PlayerStats[] {
       }
       stats.games += 1;
       if (!player.paid) stats.unpaid += 1;
-      if (!stats.lastGame || when > stats.lastGame) stats.lastGame = when;
+      if (when && (!stats.lastGame || when > stats.lastGame)) stats.lastGame = when;
     }
   }
 
@@ -49,10 +46,11 @@ export function sortPlayerStats(
   stats: PlayerStats[],
   column: StatsColumn,
   direction: SortDirection,
+  language: Language,
 ): PlayerStats[] {
   const sign = direction === "asc" ? 1 : -1;
   const compare = (a: PlayerStats, b: PlayerStats): number => {
-    if (column === "name") return a.name.localeCompare(b.name) * sign;
+    if (column === "name") return a.name.localeCompare(b.name, language) * sign;
     if (column === "lastGame") {
       // Players without a game always go last.
       if (!a.lastGame || !b.lastGame) return (a.lastGame ? 0 : 1) - (b.lastGame ? 0 : 1);
@@ -60,5 +58,5 @@ export function sortPlayerStats(
     }
     return (a[column] - b[column]) * sign;
   };
-  return [...stats].sort((a, b) => compare(a, b) || a.name.localeCompare(b.name));
+  return [...stats].sort((a, b) => compare(a, b) || a.name.localeCompare(b.name, language));
 }

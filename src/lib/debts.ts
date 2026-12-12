@@ -13,7 +13,7 @@ export type Debtor = {
 // Group by phone when we have one — the same person may register under slightly
 // different names ("Petr", "Petr N."), and the phone is what they confirm with.
 // Fall back to the normalized name so phone-less legacy players still collapse.
-function debtorKey(p: Player): string {
+export function playerGroupKey(p: Player): string {
   const phone = p.phone?.trim();
   return phone ? `phone:${phone}` : `name:${p.name.trim().toLowerCase()}`;
 }
@@ -32,7 +32,7 @@ export function collectDebtors(sessions: Session[]): Debtor[] {
     for (const player of session.players ?? []) {
       // Canceled players gave up their spot, so they owe nothing.
       if (player.paid || player.canceled) continue;
-      const key = debtorKey(player);
+      const key = playerGroupKey(player);
       const existing = byKey.get(key);
       if (existing) {
         existing.debts.push({ session, player });

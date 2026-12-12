@@ -9,7 +9,8 @@ type PlayersKey =
   | "unpaid"
   | "lastGame"
   | "noGames"
-  | "noDate";
+  | "noDate"
+  | "loadFailed";
 
 export const players: Messages<PlayersKey> = {
   en: {
@@ -21,6 +22,7 @@ export const players: Messages<PlayersKey> = {
     lastGame: "Last game",
     noGames: "No past games yet.",
     noDate: "-",
+    loadFailed: "Could not load the players. Try again later.",
   },
   cs: {
     title: "Hráči",
@@ -31,5 +33,6 @@ export const players: Messages<PlayersKey> = {
     lastGame: "Poslední zápas",
     noGames: "Zatím žádné odehrané zápasy.",
     noDate: "-",
+    loadFailed: "Hráče se nepodařilo načíst. Zkuste to později.",
   },
 };

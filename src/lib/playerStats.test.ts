@@ -46,6 +46,14 @@ describe("collectPlayerStats", () => {
   });
 });
 
+describe("collectPlayerStats without a date", () => {
+  it("does not use createdAt of a dateless closed session as the last game", () => {
+    const closed: Session = { ...session(1, "", [player(1, "Jan")]), date: null, isOpen: false, createdAt: "2026-05-05T10:00:00.000Z" };
+    const [only] = collectPlayerStats([closed]);
+    expect(only).toMatchObject({ games: 1, lastGame: null });
+  });
+});
+
 describe("sortPlayerStats", () => {
   const stats = collectPlayerStats([
     session(1, "2020-01-01T18:00:00.000Z", [player(1, "Ana"), player(2, "Bob")]),
@@ -53,8 +61,8 @@ describe("sortPlayerStats", () => {
   ]);
 
   it("sorts by a column in either direction, ties by name", () => {
-    expect(sortPlayerStats(stats, "games", "desc").map((s) => s.name)).toEqual(["Bob", "Ana"]);
-    expect(sortPlayerStats(stats, "games", "asc").map((s) => s.name)).toEqual(["Ana", "Bob"]);
-    expect(sortPlayerStats(stats, "cancellations", "desc").map((s) => s.name)).toEqual(["Ana", "Bob"]);
+    expect(sortPlayerStats(stats, "games", "desc", "en").map((s) => s.name)).toEqual(["Bob", "Ana"]);
+    expect(sortPlayerStats(stats, "games", "asc", "en").map((s) => s.name)).toEqual(["Ana", "Bob"]);
+    expect(sortPlayerStats(stats, "cancellations", "desc", "en").map((s) => s.name)).toEqual(["Ana", "Bob"]);
   });
 });
