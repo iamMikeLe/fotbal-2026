@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPrice, formatSessionWhen, paidCounts, parsePrice, splitGames } from "./sessions";
+import { formatPrice, formatSessionWhen, paidCounts, parsePrice, splitGames, waitlistQueue } from "./sessions";
 import type { Player, Session } from "../types";
 
 const hour = 60 * 60 * 1000;
@@ -61,6 +61,29 @@ describe("paidCounts", () => {
       }),
     );
     expect(counts).toEqual({ paid: 1, total: 2 });
+  });
+
+  it("does not count players on the waitlist as taken", () => {
+    const counts = paidCounts(
+      session("x", { players: [player({ paid: true }), player({ paid: true, waitlisted: true }), player({ waitlisted: true })] }),
+    );
+    expect(counts).toEqual({ paid: 1, total: 1 });
+  });
+});
+
+describe("waitlistQueue", () => {
+  it("returns the waitlisted players oldest first and leaves out placed and cancelled ones", () => {
+    const queue = waitlistQueue([
+      player({ documentId: "late", waitlisted: true, createdAt: "2026-01-03T00:00:00.000Z" }),
+      player({ documentId: "placed" }),
+      player({ documentId: "gone", waitlisted: true, canceled: true }),
+      player({ documentId: "early", waitlisted: true, createdAt: "2026-01-02T00:00:00.000Z" }),
+    ]);
+    expect(queue.map((p) => p.documentId)).toEqual(["early", "late"]);
+  });
+
+  it("is empty when nobody is queued", () => {
+    expect(waitlistQueue([player({})])).toEqual([]);
   });
 });
 

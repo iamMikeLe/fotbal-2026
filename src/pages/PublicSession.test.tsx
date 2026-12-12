@@ -157,6 +157,20 @@ describe("PublicSession states", () => {
     expect(await screen.findByText("You're in, number 2")).toBeInTheDocument();
   });
 
+  it("always asks to queue, so a session that filled meanwhile waitlists instead of failing", async () => {
+    const user = userEvent.setup();
+    vi.mocked(registerPlayer).mockResolvedValue(player(9));
+    vi.mocked(getSession).mockResolvedValue(makeSession({ capacity: 5, players: [player(1)] }));
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: "Register" }));
+    await user.type(screen.getByLabelText("Name"), "Alex");
+    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.click(screen.getAllByRole("button", { name: "Register" }).at(-1)!);
+
+    expect(registerPlayer).toHaveBeenCalledWith("s1", { name: "Alex", phone: "771594729", waitlist: true });
+  });
+
   it("saves the player after registering and pre-fills the form on the next visit", async () => {
     const user = userEvent.setup();
     const created = player(9);

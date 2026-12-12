@@ -7,7 +7,7 @@ import { forgetPlayer, readRememberedPlayer, rememberPlayer } from "../lib/remem
 import ErrorState from "../components/ErrorState";
 import { isNotFound } from "../lib/api";
 import { common } from "../i18n/common";
-import { getSession, isSessionPast } from "../lib/sessions";
+import { getSession, isSessionPast, waitlistQueue } from "../lib/sessions";
 import { useI18n } from "../lib/useI18n";
 import type { Session } from "../types";
 import { sessionMessages, type SessionKey } from "../i18n/session";
@@ -38,9 +38,7 @@ export default function PublicSession() {
   const activePlayers = players.filter((p) => !p.canceled);
   // Waitlisted players hold no place: they are the queue, first come first served.
   const placedPlayers = activePlayers.filter((p) => !p.waitlisted);
-  const waitlistedPlayers = activePlayers
-    .filter((p) => p.waitlisted)
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const waitlistedPlayers = waitlistQueue(players);
   const canceledPlayers = players.filter((p) => p.canceled);
   const full = s ? placedPlayers.length >= s.capacity : false;
   const isDuplicate = (n: string) =>
@@ -54,7 +52,8 @@ export default function PublicSession() {
   const refresh = () => qc.invalidateQueries({ queryKey: ["session", id] });
 
   const register = useMutation({
-    mutationFn: (input: { name: string; phone: string; waitlist: boolean }) => registerPlayer(id, input),
+    // Always asks to queue: a session that filled since the page loaded puts the player on the waitlist, not an error.
+    mutationFn: (input: { name: string; phone: string }) => registerPlayer(id, { ...input, waitlist: true }),
     onSuccess: refresh, // returning the refetch lets callers wait for the fresh roster
   });
 
@@ -142,13 +141,11 @@ export default function PublicSession() {
           isPending={register.isPending}
           initialPlayer={remembered ?? undefined}
           onRegister={async (input) => {
-            const created = await register.mutateAsync({ ...input, waitlist: full });
+            const created = await register.mutateAsync(input);
             setRemembered(rememberPlayer({ name: input.name.trim(), phone: input.phone.trim() }, created.documentId));
             // The roster is refetched by now; the number is the one the list shows.
             const fresh = (qc.getQueryData<Session>(["session", id])?.players ?? []).filter((p) => !p.canceled);
-            const list = created.waitlisted
-              ? fresh.filter((p) => p.waitlisted).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-              : fresh.filter((p) => !p.waitlisted);
+            const list = created.waitlisted ? waitlistQueue(fresh) : fresh.filter((p) => !p.waitlisted);
             const position = list.findIndex((p) => p.documentId === created.documentId);
             return { place: position >= 0 ? position + 1 : list.length, waitlisted: !!created.waitlisted };
           }}

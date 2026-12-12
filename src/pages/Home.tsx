@@ -83,8 +83,8 @@ function placesLeftKey(count: number, language: Language) {
 // (keyboard, long-press, new tab) while the map link inside stays a separate link.
 function ActiveCard({ session: s }: { session: Session }) {
   const { t, language } = useI18n();
-  // Canceled players don't hold a spot - must match PublicSession's count.
-  const players = (s.players ?? []).filter((p) => !p.canceled);
+  // Canceled and queued players don't hold a place - must match PublicSession's count.
+  const players = (s.players ?? []).filter((p) => !p.canceled && !p.waitlisted);
   const full = players.length >= s.capacity;
   const closed = !s.isOpen;
   const left = s.capacity - players.length;

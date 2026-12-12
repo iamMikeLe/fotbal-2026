@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { adminSession } from "../../i18n/adminSession";
+import { waitlistQueue } from "../../lib/sessions";
 import { useI18n } from "../../lib/useI18n";
 import ConfirmDialog from "../ConfirmDialog";
 import type { Player } from "../../types";
@@ -78,9 +79,7 @@ export default function PlayerList({
   const { t } = useI18n();
   const [playerToRemove, setPlayerToRemove] = useState<Player | null>(null);
   const activePlayers = players.filter((p) => !p.canceled && !p.waitlisted);
-  const waitlistedPlayers = players
-    .filter((p) => !p.canceled && p.waitlisted)
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const waitlistedPlayers = waitlistQueue(players);
   const cancelledPlayers = players.filter((p) => p.canceled);
   const rowProps = { isTogglingPaid, onTogglePaid, onAskRemove: setPlayerToRemove };
 
