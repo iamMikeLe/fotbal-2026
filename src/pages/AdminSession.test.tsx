@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AdminSession from "./AdminSession";
+import { I18nProvider } from "../lib/i18n";
 import { getSession, updateSession } from "../lib/sessions";
 import type { Session } from "../types";
 
@@ -28,9 +29,11 @@ function renderPage() {
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={["/admin/s/s1"]}>
-        <Routes>
-          <Route path="/admin/s/:id" element={<AdminSession />} />
-        </Routes>
+        <I18nProvider>
+          <Routes>
+            <Route path="/admin/s/:id" element={<AdminSession />} />
+          </Routes>
+        </I18nProvider>
       </MemoryRouter>
     </QueryClientProvider>,
   );
