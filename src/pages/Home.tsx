@@ -163,7 +163,9 @@ function PastRow({ session: s }: { session: Session }) {
           <div className="min-w-0 flex-1">
             <div className="font-semibold truncate">{s.title}</div>
             <div className="text-xs opacity-60 truncate mt-0.5">
-              {formatSessionWhen(s.date, s.endDate, t(homeMessages, "dateTba"), language)}
+              <span className="font-display">
+                {formatSessionWhen(s.date, s.endDate, t(homeMessages, "dateTba"), language)}
+              </span>
               {s.location ? ` · ${s.location}` : ""}
             </div>
             {(s.fullVideoUrl || total > 0) && (
@@ -174,7 +176,7 @@ function PastRow({ session: s }: { session: Session }) {
                   </span>
                 )}
                 {total > 0 && (
-                  <span className="badge badge-xs badge-ghost">
+                  <span className="badge badge-xs badge-ghost font-display">
                     {t(homeMessages, "paid").replace("{paid}", String(paidCount)).replace("{total}", String(total))}
                   </span>
                 )}
