@@ -4,10 +4,23 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiErrorMessage } from "../lib/api";
 import { setPlayerPaid } from "../lib/players";
 import { formatSessionWhen, isPastGame, listSessions } from "../lib/sessions";
-import { collectDebtors, matchesDebtorQuery, type Debtor } from "../lib/debts";
+import { collectDebtors, matchesDebtorQuery, type Debt, type Debtor } from "../lib/debts";
+import { reminderText, smsLink, whatsappLink } from "../lib/reminder";
+import { useI18n } from "../lib/useI18n";
+import { debts, type DebtsKey } from "../i18n/debts";
+
+type CountedMessage = "pastSessions" | "players" | "entries";
 
 export default function AdminDebts() {
   const qc = useQueryClient();
+  const { t, language } = useI18n();
+  // Picks the singular, few (Czech 2-4) or other wording for a count.
+  const counted = (message: CountedMessage, count: number) => {
+    const category = new Intl.PluralRules(language).select(count);
+    const suffix = category === "one" ? "One" : category === "few" ? "Few" : "Other";
+    const key: DebtsKey = `${message}${suffix}`;
+    return t(debts, key).replace("{count}", String(count));
+  };
   const { data: sessions = [], isLoading } = useQuery({
     queryKey: ["sessions"],
     queryFn: listSessions,
@@ -27,7 +40,7 @@ export default function AdminDebts() {
     mutationFn: (playerDocumentId: string) => setPlayerPaid(playerDocumentId, true),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["sessions"] }),
     onMutate: () => setPaidError(null),
-    onError: (e: unknown) => setPaidError(apiErrorMessage(e) || "Could not mark as paid"),
+    onError: (e: unknown) => setPaidError(apiErrorMessage(e) || t(debts, "markPaidFailed")),
   });
 
   const totalDebts = debtors.reduce((sum, d) => sum + d.debts.length, 0);
@@ -47,28 +60,29 @@ export default function AdminDebts() {
         <div className="card-body p-4 sm:p-6 gap-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="card-title text-xl leading-tight">Unpaid</h1>
-              <p className="text-sm opacity-60 mt-1">
-                Across {pastCount} past {pastCount === 1 ? "session" : "sessions"}
+              <h1 className="card-title text-xl leading-tight">{t(debts, "title")}</h1>
+              <p className="font-display text-base opacity-80 mt-1">
+                {counted("pastSessions", pastCount)}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="badge badge-error badge-lg font-semibold">
-              {debtors.length} {debtors.length === 1 ? "player" : "players"}
+            <span className="badge badge-error badge-lg font-display text-lg font-semibold">
+              {counted("players", debtors.length)}
             </span>
-            <span className="badge badge-ghost badge-lg">
-              {totalDebts} unpaid {totalDebts === 1 ? "entry" : "entries"}
+            <span className="badge badge-ghost badge-lg font-display text-lg">
+              {counted("entries", totalDebts)}
             </span>
           </div>
 
           {debtors.length > 0 && (
             <input
-              className="input input-bordered w-full"
+              className="input input-bordered min-h-11 w-full"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search name or phone…"
+              placeholder={t(debts, "searchPlaceholder")}
+              aria-label={t(debts, "searchLabel")}
             />
           )}
         </div>
@@ -80,12 +94,12 @@ export default function AdminDebts() {
         <section className="card bg-base-100 shadow">
           <div className="card-body p-8 items-center text-center gap-1">
             <span className="text-3xl">🎉</span>
-            <p className="font-semibold">Everyone has paid</p>
-            <p className="text-sm opacity-60">No outstanding payments.</p>
+            <p className="font-semibold">{t(debts, "allPaid")}</p>
+            <p className="text-sm opacity-80">{t(debts, "noOutstanding")}</p>
           </div>
         </section>
       ) : filtered.length === 0 ? (
-        <p className="opacity-60 text-sm px-1">No one matches “{query}”.</p>
+        <p className="opacity-80 text-sm px-1">{t(debts, "noMatch").replace("{query}", query)}</p>
       ) : (
         <ul className="space-y-3">
           {filtered.map((d) => (
@@ -111,6 +125,15 @@ function DebtorCard({
   onMarkPaid: (playerDocumentId: string) => void;
   pendingId?: string;
 }) {
+  const { t, language } = useI18n();
+  const whenOf = (session: Debt["session"]) =>
+    formatSessionWhen(session.date, session.endDate, t(debts, "noDate"), language);
+  const message = reminderText(
+    t(debts, "reminderIntro").replace("{name}", d.name),
+    t(debts, "reminderOutro"),
+    d.debts.map(({ session }) => `${session.title}, ${whenOf(session)}`),
+  );
+
   return (
     <li className="card bg-base-100 shadow-sm">
       <div className="card-body p-4 gap-3">
@@ -120,16 +143,16 @@ function DebtorCard({
             {d.phone ? (
               <a
                 href={`tel:${d.phone}`}
-                className="text-xs opacity-60 link link-hover"
+                className="inline-flex min-h-11 items-center text-sm opacity-80 link link-hover"
               >
                 📞 {d.phone}
               </a>
             ) : (
-              <div className="text-xs opacity-40">no phone</div>
+              <div className="text-sm opacity-80">{t(debts, "noPhone")}</div>
             )}
           </div>
           <span
-            className={`badge shrink-0 font-semibold ${
+            className={`badge shrink-0 font-display text-lg font-semibold ${
               d.debts.length > 1 ? "badge-error" : "badge-ghost"
             }`}
           >
@@ -145,26 +168,43 @@ function DebtorCard({
             >
               <Link
                 to={`/admin/s/${session.documentId}`}
-                className="min-w-0 flex-1 link link-hover"
+                className="min-w-0 flex-1 link link-hover py-1"
               >
                 <div className="text-sm font-medium truncate">{session.title}</div>
-                <div className="text-xs opacity-60 truncate">
-                  {formatSessionWhen(session.date, session.endDate)}
-                </div>
+                <div className="font-display text-base opacity-80 truncate">{whenOf(session)}</div>
               </Link>
               <button
-                className="btn btn-xs btn-outline btn-primary shrink-0"
+                className="btn btn-sm btn-outline btn-primary min-h-11 shrink-0"
                 disabled={pendingId === player.documentId}
                 onClick={() => onMarkPaid(player.documentId)}
               >
                 {pendingId === player.documentId && (
                   <span className="loading loading-spinner loading-xs" />
                 )}
-                Mark paid
+                {t(debts, "markPaid")}
               </button>
             </li>
           ))}
         </ul>
+
+        {d.phone && (
+          <details>
+            <summary className="btn btn-outline min-h-11 list-none [&::-webkit-details-marker]:hidden">{t(debts, "remind")}</summary>
+            <div className="mt-2 flex gap-2">
+              <a className="btn btn-outline btn-primary min-h-11 flex-1" href={smsLink(d.phone, message)}>
+                {t(debts, "remindBySms")}
+              </a>
+              <a
+                className="btn btn-outline btn-primary min-h-11 flex-1"
+                href={whatsappLink(d.phone, message)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t(debts, "remindByWhatsapp")}
+              </a>
+            </div>
+          </details>
+        )}
       </div>
     </li>
   );
