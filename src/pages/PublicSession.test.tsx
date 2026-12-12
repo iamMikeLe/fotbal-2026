@@ -123,7 +123,7 @@ describe("PublicSession states", () => {
 
   it("highlights the remembered player's row and forgets them on \"Not you?\"", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("rememberedPlayer", JSON.stringify({ name: "Player 2", phone: "771594729" }));
+    localStorage.setItem("rememberedPlayer", JSON.stringify({ name: "Player 2", phone: "771594729", playerIds: ["p2"] }));
     vi.mocked(getSession).mockResolvedValue(makeSession({ capacity: 5, players: [player(1), player(2)] }));
     renderPage();
 
@@ -135,5 +135,14 @@ describe("PublicSession states", () => {
     expect(localStorage.getItem("rememberedPlayer")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Register" }));
     expect(screen.getByLabelText("Name")).toHaveValue("");
+  });
+
+  it("does not mark a row with the saved name that was registered elsewhere", async () => {
+    localStorage.setItem("rememberedPlayer", JSON.stringify({ name: "Player 2", phone: "771594729", playerIds: ["other"] }));
+    vi.mocked(getSession).mockResolvedValue(makeSession({ capacity: 5, players: [player(1), player(2)] }));
+    renderPage();
+
+    const list = await screen.findByRole("list", { name: "Players" });
+    expect(within(list).getByText("Player 2").closest("li")).not.toHaveTextContent("You");
   });
 });
