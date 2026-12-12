@@ -15,6 +15,7 @@ import { apiErrorMessage, isNotFound } from "../lib/api";
 import { common } from "../i18n/common";
 import ErrorState from "../components/ErrorState";
 import { useI18n } from "../lib/useI18n";
+import CopyLinkButton from "../components/CopyLinkButton";
 import ShareButton from "../components/ShareButton";
 import SessionDetailsForm, { type DetailsSave } from "../components/admin-session/SessionDetailsForm";
 import AfterGameForm, { type AfterGameSave } from "../components/admin-session/AfterGameForm";
@@ -140,7 +141,10 @@ export default function AdminSession() {
               <p className="text-xs text-base-content/70 break-all mt-1">{link}</p>
             </div>
             <div className="shrink-0">
-              <ShareButton session={s} link={link} />
+              <div className="flex flex-wrap items-start justify-end gap-2">
+                <CopyLinkButton link={link} />
+                <ShareButton session={s} link={link} fallback="none" />
+              </div>
             </div>
           </div>
         </div>

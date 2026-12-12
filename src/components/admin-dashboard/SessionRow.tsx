@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import CopyLinkButton from "../CopyLinkButton";
 import ShareButton from "../ShareButton";
 import { dashboardMessages } from "../../i18n/dashboard";
 import { formatSessionWhen, paidCounts } from "../../lib/sessions";
@@ -41,7 +42,8 @@ export default function SessionRow({ session, link, onDelete }: Props) {
           <span>{`${total - paid} ${t(dashboardMessages, "unpaid")}`}</span>
         </p>
         <div className="flex flex-wrap items-start gap-2">
-          <ShareButton session={session} link={link} />
+          <CopyLinkButton link={link} />
+          <ShareButton session={session} link={link} fallback="none" />
           <button
             type="button"
             onClick={() => onDelete(session)}
