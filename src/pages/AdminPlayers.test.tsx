@@ -64,11 +64,11 @@ describe("AdminPlayers", () => {
   it("sorts by a column and flips the direction on a second click", async () => {
     renderPage();
     await screen.findByRole("table");
-    await userEvent.click(screen.getByRole("button", { name: "Cancellations" }));
+    await userEvent.click(screen.getByRole("button", { name: "Canceled" }));
     expect(names()[0]).toBe("Cyril");
-    expect(screen.getByRole("columnheader", { name: /Cancellations/ })).toHaveAttribute("aria-sort", "descending");
-    await userEvent.click(screen.getByRole("button", { name: "Cancellations" }));
-    expect(screen.getByRole("columnheader", { name: /Cancellations/ })).toHaveAttribute("aria-sort", "ascending");
+    expect(screen.getByRole("columnheader", { name: /Canceled/ })).toHaveAttribute("aria-sort", "descending");
+    await userEvent.click(screen.getByRole("button", { name: "Canceled" }));
+    expect(screen.getByRole("columnheader", { name: /Canceled/ })).toHaveAttribute("aria-sort", "ascending");
     expect(names()[2]).toBe("Cyril");
   });
 

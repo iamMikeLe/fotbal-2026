@@ -5,6 +5,7 @@ type AdminKey =
   | "adminMenu"
   | "sessions"
   | "unpaid"
+  | "players"
   | "logOut"
   | "copyLink"
   | "copied"
@@ -15,6 +16,7 @@ export const admin: Messages<AdminKey> = {
     adminMenu: "Admin",
     sessions: "Sessions",
     unpaid: "Unpaid",
+    players: "Players",
     logOut: "Log out",
     copyLink: "Copy link",
     copied: "Copied",
@@ -24,6 +26,7 @@ export const admin: Messages<AdminKey> = {
     adminMenu: "Správa",
     sessions: "Zápasy",
     unpaid: "Neplatiči",
+    players: "Hráči",
     logOut: "Odhlásit se",
     copyLink: "Kopírovat odkaz",
     copied: "Zkopírováno",

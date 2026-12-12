@@ -7,6 +7,7 @@ import Home from "./pages/Home";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminDebts from "./pages/AdminDebts";
+import AdminPlayers from "./pages/AdminPlayers";
 import AdminSession from "./pages/AdminSession";
 import PublicSession from "./pages/PublicSession";
 import PastGame from "./pages/PastGame";
@@ -31,6 +32,7 @@ export default function App() {
           >
             <Route path="admin" element={<AdminDashboard />} />
             <Route path="admin/debts" element={<AdminDebts />} />
+            <Route path="admin/players" element={<AdminPlayers />} />
             <Route path="admin/s/:id" element={<AdminSession />} />
           </Route>
           <Route path="*" element={<Home />} />

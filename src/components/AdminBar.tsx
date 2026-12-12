@@ -8,9 +8,11 @@ export default function AdminBar() {
   const navigate = useNavigate();
 
   const onUnpaid = pathname.startsWith("/admin/debts");
+  const onPlayers = pathname.startsWith("/admin/players");
   const links = [
-    { to: "/admin", label: t(admin, "sessions"), current: !onUnpaid },
+    { to: "/admin", label: t(admin, "sessions"), current: !onUnpaid && !onPlayers },
     { to: "/admin/debts", label: t(admin, "unpaid"), current: onUnpaid },
+    { to: "/admin/players", label: t(admin, "players"), current: onPlayers },
   ];
 
   // /logout clears the session, then replaces itself with home, so Back
@@ -25,13 +27,13 @@ export default function AdminBar() {
             key={to}
             to={to}
             aria-current={current ? "page" : undefined}
-            className={`btn btn-sm join-item ${current ? "btn-primary" : "btn-outline"}`}
+            className={`btn btn-sm min-h-11 join-item ${current ? "btn-primary" : "btn-outline"}`}
           >
             {label}
           </Link>
         ))}
       </div>
-      <button type="button" onClick={handleLogout} className="btn btn-sm btn-ghost">
+      <button type="button" onClick={handleLogout} className="btn btn-sm min-h-11 btn-ghost">
         {t(admin, "logOut")}
       </button>
     </nav>
