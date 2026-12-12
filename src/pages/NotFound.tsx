@@ -4,5 +4,5 @@ import { useI18n } from "../lib/useI18n";
 
 export default function NotFound() {
   const { t } = useI18n();
-  return <ErrorState message={t(common, "pageNotFound")} />;
+  return <ErrorState heading message={t(common, "pageNotFound")} />;
 }

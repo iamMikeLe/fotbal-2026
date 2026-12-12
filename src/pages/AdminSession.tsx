@@ -97,7 +97,7 @@ export default function AdminSession() {
   });
 
   if (isLoading) return <span className="loading loading-spinner" />;
-  if (error || !s) {
+  if (!s) {
     return isNotFound(error)
       ? <ErrorState message={t(common, "gameNotFound")} />
       : <ErrorState message={t(common, "loadFailed")} onRetry={() => refetch()} />;

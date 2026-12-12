@@ -42,7 +42,7 @@ export default function PastGame() {
       </div>
     );
   }
-  if (error || !s) {
+  if (!s) {
     return isNotFound(error)
       ? <ErrorState message={t(common, "gameNotFound")} />
       : <ErrorState message={t(common, "loadFailed")} onRetry={() => refetch()} />;

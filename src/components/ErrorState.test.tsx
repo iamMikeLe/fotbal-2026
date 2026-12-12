@@ -28,6 +28,13 @@ describe("ErrorState", () => {
     expect(screen.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/");
   });
 
+  it("renders the message as a heading when asked", () => {
+    renderState({ message: "Gone", heading: true });
+
+    expect(screen.getByRole("heading", { level: 1, name: "Gone" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("leaves out Retry when there is nothing to retry", () => {
     renderState({ message: "Gone" });
 

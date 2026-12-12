@@ -26,12 +26,12 @@ function LocationLink({ location, className }: { location: string; className?: s
 
 export default function Home() {
   const { t } = useI18n();
-  const { data: sessions = [], isLoading, error, refetch } = useQuery({
+  const { data, isLoading, refetch } = useQuery({
     queryKey: ["sessions"],
     queryFn: listSessions,
   });
 
-  const { upcoming: active, past } = splitGames(sessions);
+  const { upcoming: active, past } = splitGames(data ?? []);
 
   if (isLoading) {
     return (
@@ -41,7 +41,7 @@ export default function Home() {
     );
   }
 
-  if (error) return <ErrorState message={t(common, "loadFailed")} onRetry={() => refetch()} />;
+  if (!data) return <ErrorState message={t(common, "loadFailed")} onRetry={() => refetch()} />;
 
   return (
     <div className="space-y-10">

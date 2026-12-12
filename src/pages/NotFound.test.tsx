@@ -14,7 +14,7 @@ describe("NotFound", () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByRole("alert")).toHaveTextContent("This page doesn't exist");
+    expect(screen.getByRole("heading", { level: 1, name: "This page doesn't exist" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/");
     expect(screen.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument();
   });
