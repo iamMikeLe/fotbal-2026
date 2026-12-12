@@ -1,0 +1,79 @@
+import { render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import PublicSession from "./PublicSession";
+import { getSession } from "../lib/sessions";
+import { I18nProvider } from "../lib/i18n";
+import type { Player, Session } from "../types";
+
+vi.mock("../lib/sessions", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/sessions")>()),
+  getSession: vi.fn(),
+}));
+
+const hour = 3600_000;
+const iso = (offset: number) => new Date(Date.now() + offset).toISOString();
+
+function player(n: number): Player {
+  return { id: n, documentId: `p${n}`, name: `Player ${n}`, paid: false, canceled: false } as Partial<Player> as Player; // partial fixture
+}
+
+function makeSession(patch: Partial<Session>): Session {
+  return {
+    id: 1,
+    documentId: "s1",
+    title: "Friday",
+    capacity: 2,
+    isOpen: true,
+    date: iso(24 * hour),
+    endDate: iso(25 * hour),
+    location: "Hall 1",
+    players: [],
+    ...patch,
+  } as Partial<Session> as Session; // partial fixture: only the fields this page reads
+}
+
+function renderPage() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <I18nProvider>
+        <MemoryRouter initialEntries={["/s/s1"]}>
+          <Routes>
+            <Route path="/s/:id" element={<PublicSession />} />
+          </Routes>
+        </MemoryRouter>
+      </I18nProvider>
+    </QueryClientProvider>,
+  );
+}
+
+describe("PublicSession states", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("says a full session is full and offers no registration", async () => {
+    vi.mocked(getSession).mockResolvedValue(makeSession({ players: [player(1), player(2)] }));
+    renderPage();
+
+    expect(await screen.findByText(/This session is full/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /register/i })).not.toBeInTheDocument();
+  });
+
+  it("offers no registration for an open session that is already over", async () => {
+    vi.mocked(getSession).mockResolvedValue(
+      makeSession({ date: iso(-5 * hour), endDate: iso(-4 * hour), isOpen: true }),
+    );
+    renderPage();
+
+    expect(await screen.findByText(/This game is over/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /register/i })).not.toBeInTheDocument();
+  });
+
+  it("offers registration for an open session with free places", async () => {
+    vi.mocked(getSession).mockResolvedValue(makeSession({ players: [player(1)] }));
+    renderPage();
+
+    expect(await screen.findByRole("button", { name: /register/i })).toBeInTheDocument();
+  });
+});
