@@ -9,7 +9,10 @@ type RosterKey =
   | "markPaid"
   | "cantCome"
   | "bailed"
-  | "reregister";
+  | "reregister"
+  | "you"
+  | "iPaid"
+  | "iCantCome";
 
 export const roster: Messages<RosterKey> = {
   en: {
@@ -21,6 +24,9 @@ export const roster: Messages<RosterKey> = {
     cantCome: "Can't come",
     bailed: "Wall of Shame — bailed",
     reregister: "Re-register",
+    you: "You",
+    iPaid: "I paid",
+    iCantCome: "I can't come",
   },
   cs: {
     players: "Hráči",
@@ -31,5 +37,8 @@ export const roster: Messages<RosterKey> = {
     cantCome: "Nemůžu přijít",
     bailed: "Lavička hanby — vycouvali",
     reregister: "Přihlásit znovu",
+    you: "Vy",
+    iPaid: "Zaplatil/a jsem",
+    iCantCome: "Nemůžu přijít",
   },
 };

@@ -10,6 +10,8 @@ type Props = {
   activePlayers: Player[];
   canceledPlayers: Player[];
   canReregister: boolean;
+  // documentIds of the registrations made from this device; those rows are marked and get "It's me" actions.
+  myPlayerIds?: string[];
   onMarkPaid: (player: PlayerRef) => void;
   onCancel: (player: PlayerRef) => void;
   onReregister: (player: PlayerRef) => void;
@@ -32,7 +34,7 @@ function Section({ title, open, children }: { title: string; open?: boolean; chi
 const rowClass = "relative flex items-center gap-2 border-t border-base-300 px-2 first:border-t-0";
 
 export default function PlayerLists({
-  activePlayers, canceledPlayers, canReregister, onMarkPaid, onCancel, onReregister,
+  activePlayers, canceledPlayers, canReregister, myPlayerIds = [], onMarkPaid, onCancel, onReregister,
 }: Props) {
   const { t } = useI18n();
   const [menuFor, setMenuFor] = useState<string | null>(null);
@@ -63,6 +65,13 @@ export default function PlayerLists({
     action({ documentId: p.documentId, name: p.name });
   };
 
+  const isMe = (p: Player) => myPlayerIds.includes(p.documentId);
+  const youBadge = (
+    <span className="shrink-0 rounded-full border border-base-content px-2 text-xs font-semibold">
+      {t(roster, "you")}
+    </span>
+  );
+
   const itemClass = "flex min-h-11 w-full items-center px-4 text-left hover:bg-base-200 focus-visible:bg-base-200";
 
   return (
@@ -73,9 +82,10 @@ export default function PlayerLists({
         ) : (
           <ol aria-label={t(roster, "players")}>
             {activePlayers.map((p, i) => (
-              <li key={p.documentId} className={`${rowClass} h-11`}>
+              <li key={p.documentId} className={`${rowClass} h-11 ${isMe(p) ? "bg-base-200" : ""}`}>
                 <span className="w-7 shrink-0 text-right font-display text-lg tabular-nums">{i + 1}</span>
                 <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
+                {isMe(p) && youBadge}
                 {p.paid && (
                   <span className="flex shrink-0 items-center gap-1 font-medium text-success">
                     <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 fill-none stroke-current stroke-2">
@@ -117,11 +127,11 @@ export default function PlayerLists({
                       className="absolute right-2 top-full z-10 w-56 overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-lg">
                       {!p.paid && (
                         <button type="button" className={itemClass} onClick={() => choose(onMarkPaid, p)}>
-                          {t(roster, "markPaid")}
+                          {t(roster, isMe(p) ? "iPaid" : "markPaid")}
                         </button>
                       )}
                       <button type="button" className={`${itemClass} text-error`} onClick={() => choose(onCancel, p)}>
-                        {t(roster, "cantCome")}
+                        {t(roster, isMe(p) ? "iCantCome" : "cantCome")}
                       </button>
                     </div>
                   )}
@@ -136,9 +146,10 @@ export default function PlayerLists({
         <Section title={`${t(roster, "bailed")} (${canceledPlayers.length})`}>
           <ol aria-label={t(roster, "bailed")}>
             {canceledPlayers.map((p, i) => (
-              <li key={p.documentId} className={`${rowClass} min-h-14 py-1`}>
+              <li key={p.documentId} className={`${rowClass} min-h-14 py-1 ${isMe(p) ? "bg-base-200" : ""}`}>
                 <span className="w-7 shrink-0 text-right font-display text-lg tabular-nums">{i + 1}</span>
                 <span className="min-w-0 flex-1 truncate font-medium line-through">{p.name}</span>
+                {isMe(p) && youBadge}
                 {canReregister && (
                   <button
                     type="button"

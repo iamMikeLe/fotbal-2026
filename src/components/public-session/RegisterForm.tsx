@@ -9,6 +9,8 @@ type Props = {
   isFull: boolean;
   isDuplicate: (name: string) => boolean;
   isPending: boolean;
+  // Pre-fills the form, e.g. with the player saved on this device.
+  initialPlayer?: { name: string; phone: string };
   onRegister: (input: { name: string; phone: string }) => Promise<{ place: number }>;
   // Left out when the session has no date to put in a calendar.
   onAddToCalendar?: () => void;
@@ -17,13 +19,13 @@ type Props = {
 
 // Registration in a bottom sheet: the form first, then a confirmation with the place number.
 export default function RegisterForm({
-  isFull, isDuplicate, isPending, onRegister, onAddToCalendar, onClose,
+  isFull, isDuplicate, isPending, initialPlayer, onRegister, onAddToCalendar, onClose,
 }: Props) {
   const { t } = useI18n();
   const text = (key: SessionKey) =>
     t(sessionMessages, key);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
+  const [name, setName] = useState(initialPlayer?.name ?? "");
+  const [phone, setPhone] = useState(initialPlayer?.phone ?? "");
   const [nameError, setNameError] = useState<string | null>(null);
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);

@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cancelPlayer, markPlayerPaid, registerPlayer, reregisterPlayer } from "../lib/players";
 import { downloadSessionIcs } from "../lib/calendar";
+import { forgetPlayer, readRememberedPlayer, rememberPlayer } from "../lib/rememberedPlayer";
 import { getSession, isSessionPast } from "../lib/sessions";
 import { useI18n } from "../lib/useI18n";
 import type { Session } from "../types";
@@ -24,6 +25,7 @@ export default function PublicSession() {
     enabled: !!id,
   });
 
+  const [remembered, setRemembered] = useState(readRememberedPlayer);
   const [registerOpen, setRegisterOpen] = useState(false);
   const [payFor, setPayFor] = useState<PlayerRef | null>(null);
   const [cancelFor, setCancelFor] = useState<PlayerRef | null>(null);
@@ -35,6 +37,11 @@ export default function PublicSession() {
   const full = s ? activePlayers.length >= s.capacity : false;
   const isDuplicate = (n: string) =>
     activePlayers.some((p) => p.name.trim().toLowerCase() === n.trim().toLowerCase());
+
+  const phoneFor = (player: PlayerRef) =>
+    remembered?.playerIds.includes(player.documentId)
+      ? remembered.phone
+      : undefined;
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["session", id] });
 
@@ -79,7 +86,18 @@ export default function PublicSession() {
 
       {over && paymentCard}
 
+      {remembered && (
+        <p className="flex flex-wrap items-center gap-x-2 text-sm">
+          <span>{text("savedOnDevice")} <span className="font-medium">{remembered.name}</span></span>
+          <button type="button" className="link min-h-11"
+            onClick={() => { forgetPlayer(); setRemembered(null); }}>
+            {text("notYou")}
+          </button>
+        </p>
+      )}
+
       <PlayerLists
+        myPlayerIds={remembered?.playerIds}
         activePlayers={activePlayers}
         canceledPlayers={canceledPlayers}
         canReregister={canRegister}
@@ -106,8 +124,10 @@ export default function PublicSession() {
           isFull={full}
           isDuplicate={isDuplicate}
           isPending={register.isPending}
+          initialPlayer={remembered ?? undefined}
           onRegister={async (input) => {
             const created = await register.mutateAsync(input);
+            setRemembered(rememberPlayer({ name: input.name.trim(), phone: input.phone.trim() }, created.documentId));
             // The roster is refetched by now; the number is the one the list shows.
             const fresh = qc.getQueryData<Session>(["session", id])?.players ?? [];
             const active = fresh.filter((p) => !p.canceled);
@@ -132,6 +152,7 @@ export default function PublicSession() {
           confirmClassName="btn-primary"
           failureMessage={text("payFailed")}
           isPending={pay.isPending}
+          initialPhone={phoneFor(payFor)}
           onConfirm={(ph) => pay.mutateAsync({ pid: payFor.documentId, ph })}
           onClose={() => setPayFor(null)}
         />
@@ -150,6 +171,7 @@ export default function PublicSession() {
           confirmClassName="btn-error"
           failureMessage={text("cancelFailed")}
           isPending={cancel.isPending}
+          initialPhone={phoneFor(cancelFor)}
           onConfirm={(ph) => cancel.mutateAsync({ pid: cancelFor.documentId, ph })}
           onClose={() => setCancelFor(null)}
         />
@@ -168,6 +190,7 @@ export default function PublicSession() {
           confirmClassName="btn-success"
           failureMessage={text("reregisterFailed")}
           isPending={reregister.isPending}
+          initialPhone={phoneFor(reregisterFor)}
           onConfirm={(ph) => reregister.mutateAsync({ pid: reregisterFor.documentId, ph })}
           onClose={() => setReregisterFor(null)}
         />

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -99,5 +99,50 @@ describe("PublicSession states", () => {
     await user.click(screen.getAllByRole("button", { name: "Register" }).at(-1)!);
 
     expect(await screen.findByText("You're in, number 2")).toBeInTheDocument();
+  });
+
+  it("saves the player after registering and pre-fills the form on the next visit", async () => {
+    const user = userEvent.setup();
+    const created = player(9);
+    vi.mocked(registerPlayer).mockResolvedValue(created);
+    vi.mocked(getSession).mockResolvedValue(makeSession({ capacity: 5, players: [created] }));
+    const first = renderPage();
+
+    await user.click(await screen.findByRole("button", { name: "Register" }));
+    await user.type(screen.getByLabelText("Name"), "Alex");
+    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.click(screen.getAllByRole("button", { name: "Register" }).at(-1)!);
+    await screen.findByText(/You're in/);
+    first.unmount();
+
+    renderPage();
+    await user.click(await screen.findByRole("button", { name: "Register" }));
+    expect(screen.getByLabelText("Name")).toHaveValue("Alex");
+    expect(screen.getByLabelText("Phone number")).toHaveValue("771594729");
+  });
+
+  it("highlights the remembered player's row and forgets them on \"Not you?\"", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem("rememberedPlayer", JSON.stringify({ name: "Player 2", phone: "771594729", playerIds: ["p2"] }));
+    vi.mocked(getSession).mockResolvedValue(makeSession({ capacity: 5, players: [player(1), player(2)] }));
+    renderPage();
+
+    const row = async () => within(await screen.findByRole("list", { name: "Players" })).getByText("Player 2").closest("li");
+    expect(await row()).toHaveTextContent("You");
+    await user.click(screen.getByRole("button", { name: "Not you?" }));
+
+    expect(await row()).not.toHaveTextContent("You");
+    expect(localStorage.getItem("rememberedPlayer")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Register" }));
+    expect(screen.getByLabelText("Name")).toHaveValue("");
+  });
+
+  it("does not mark a row with the saved name that was registered elsewhere", async () => {
+    localStorage.setItem("rememberedPlayer", JSON.stringify({ name: "Player 2", phone: "771594729", playerIds: ["other"] }));
+    vi.mocked(getSession).mockResolvedValue(makeSession({ capacity: 5, players: [player(1), player(2)] }));
+    renderPage();
+
+    const list = await screen.findByRole("list", { name: "Players" });
+    expect(within(list).getByText("Player 2").closest("li")).not.toHaveTextContent("You");
   });
 });

@@ -76,4 +76,14 @@ describe("RegisterForm", () => {
     await user.click(screen.getByRole("button", { name: "Why we ask" }));
     expect(screen.getByText(/used so we can contact you/)).toBeInTheDocument();
   });
+
+  it("pre-fills the form with the remembered player", async () => {
+    const user = userEvent.setup();
+    const props = renderForm({ initialPlayer: { name: "Alex", phone: "771594729" } });
+
+    expect(screen.getByLabelText("Name")).toHaveValue("Alex");
+    expect(screen.getByLabelText("Phone number")).toHaveValue("771594729");
+    await user.click(screen.getByRole("button", { name: "Register" }));
+    expect(props.onRegister).toHaveBeenCalledWith({ name: "Alex", phone: "771594729" });
+  });
 });
