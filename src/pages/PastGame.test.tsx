@@ -99,7 +99,7 @@ describe("PastGame", () => {
     localStorage.setItem("language", "cs");
     renderPage();
 
-    expect(await screen.findByText("Zpět")).toBeInTheDocument();
+    expect(await screen.findByText(/Zpět/)).toBeInTheDocument();
     expect(screen.getByText(/Lavička hanby/)).toBeInTheDocument();
   });
 });
