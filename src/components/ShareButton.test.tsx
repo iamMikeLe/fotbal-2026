@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -31,12 +32,24 @@ afterEach(() => {
   localStorage.clear();
 });
 
-const renderButton = () =>
+const renderButton = (props: Partial<ComponentProps<typeof ShareButton>> = {}, game: Session = session) =>
   render(
     <I18nProvider>
-      <ShareButton session={session} link={link} />
+      <ShareButton session={game} link={link} {...props} />
     </I18nProvider>,
   );
+
+const withPlayers = (count: number): Session => ({
+  ...session,
+  players: Array.from({ length: count }, (_, id) => ({
+    id,
+    documentId: `p-${id}`,
+    name: `P${id}`,
+    paid: false,
+    canceled: false,
+    createdAt: "2026-01-01T10:00:00.000Z",
+  })),
+});
 
 describe("ShareButton", () => {
   it("opens the share sheet with title, text and link", async () => {
@@ -94,5 +107,53 @@ describe("ShareButton", () => {
     await userEvent.click(screen.getByRole("button", { name: "Share" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not share the game");
+  });
+
+  it("ignores a second tap while the share sheet is open", async () => {
+    let finish: () => void = () => {};
+    const share = vi.fn().mockReturnValue(new Promise<void>((resolve) => (finish = resolve)));
+    setNavigator({ share });
+    renderButton();
+
+    await userEvent.dblClick(screen.getByRole("button", { name: "Share" }));
+    finish();
+
+    expect(share).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("shows no error for InvalidStateError", async () => {
+    setNavigator({ share: vi.fn().mockRejectedValue(new DOMException("open", "InvalidStateError")) });
+    renderButton();
+
+    await userEvent.click(screen.getByRole("button", { name: "Share" }));
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  // The session has capacity 10; "taken" is how many players hold a spot.
+  it.each([
+    ["en", 9, "1 spot left"],
+    ["en", 8, "2 spots left"],
+    ["cs", 9, "zbývá 1 místo"],
+    ["cs", 8, "zbývají 2 místa"],
+    ["cs", 5, "zbývá 5 míst"],
+    ["en", 10, "full"],
+    ["cs", 10, "obsazeno"],
+  ])("writes the spots left in %s with %i players taking part", async (language, taken, expected) => {
+    localStorage.setItem("language", language);
+    const share = vi.fn().mockResolvedValue(undefined);
+    setNavigator({ share });
+    renderButton({}, withPlayers(taken));
+
+    await userEvent.click(screen.getByRole("button", { name: language === "en" ? "Share" : "Sdílet" }));
+
+    expect(share.mock.calls[0][0].text).toContain(expected);
+  });
+
+  it("renders nothing when sharing is unavailable and the fallback is none", () => {
+    const { container } = renderButton({ fallback: "none" });
+
+    expect(container).toBeEmptyDOMElement();
   });
 });

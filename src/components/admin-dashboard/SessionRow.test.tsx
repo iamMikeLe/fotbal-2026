@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import SessionRow from "./SessionRow";
 import { I18nProvider } from "../../lib/i18n";
 import type { Player, Session } from "../../types";
@@ -39,6 +39,10 @@ function renderRow(session: Session) {
   );
 }
 
+afterEach(() => {
+  Reflect.deleteProperty(navigator, "share");
+});
+
 describe("SessionRow", () => {
   it("shows a full session as Full with its players and unpaid count", () => {
     renderRow(
@@ -64,14 +68,15 @@ describe("SessionRow", () => {
     expect(screen.getByText("0 unpaid")).toBeInTheDocument();
   });
 
-  it("shares the session when the browser can, and copies the link when it cannot", () => {
+  it("keeps Copy link and adds Share when the browser can share", () => {
     const { unmount } = renderRow(makeSession({}));
     expect(screen.getByRole("button", { name: "Copy link" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Share" })).not.toBeInTheDocument();
     unmount();
 
     Object.defineProperty(navigator, "share", { value: vi.fn(), configurable: true });
     renderRow(makeSession({}));
+    expect(screen.getByRole("button", { name: "Copy link" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument();
-    Reflect.deleteProperty(navigator, "share");
   });
 });
