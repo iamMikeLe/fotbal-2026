@@ -27,9 +27,9 @@ export default function PaymentInfoCard({
   if (!qrSrc && !s.paymentInfo && s.price == null) return null;
   const amount = s.price == null ? null : formatPrice(s.price, language);
   const priceLine = amount && (
-    <p className="text-sm">
+    <span className="block text-sm font-normal">
       {t(sessionMessages, "priceLabel")}: <span className="font-display text-base font-semibold">{amount}</span>
-    </p>
+    </span>
   );
 
   const copyPaymentInfo = async () => {
@@ -78,7 +78,7 @@ export default function PaymentInfoCard({
   if (collapsed) {
     return (
       <details className="collapse collapse-arrow bg-base-100 shadow">
-        <summary className="collapse-title min-h-11 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">{heading}{amount && <span className="block font-display">{amount}</span>}</summary>
+        <summary className="collapse-title min-h-11 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">{heading}{priceLine}</summary>
         <div className="collapse-content flex flex-col gap-3">{body}</div>
       </details>
     );
