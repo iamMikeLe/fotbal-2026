@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   formatSessionWhen,
@@ -109,8 +109,6 @@ export default function AdminSession() {
 
   return (
     <div className="space-y-6">
-      <Link to="/admin" className="link link-hover text-sm opacity-60">← Back</Link>
-
       <section className="card bg-base-100 shadow">
         <div className="card-body">
           <div className="flex items-start justify-between gap-3">

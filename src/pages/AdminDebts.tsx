@@ -52,9 +52,6 @@ export default function AdminDebts() {
                 Across {pastCount} past {pastCount === 1 ? "session" : "sessions"}
               </p>
             </div>
-            <Link to="/admin" className="btn btn-ghost btn-sm shrink-0">
-              ← Back
-            </Link>
           </div>
 
           <div className="flex items-center gap-2">
