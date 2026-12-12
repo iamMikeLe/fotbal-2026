@@ -1,6 +1,10 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { formatSessionWhen, isUrlLike, listSessions, paidCounts, splitGames } from "../lib/sessions";
+import SpotStrip from "../components/SpotStrip";
+import { homeMessages } from "../i18n/home";
+import { useI18n } from "../lib/useI18n";
+import type { Language } from "../lib/useI18n";
 import type { Session } from "../types";
 
 function LocationLink({ location, className }: { location: string; className?: string }) {
@@ -11,8 +15,7 @@ function LocationLink({ location, className }: { location: string; className?: s
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={(e) => e.stopPropagation()}
-      className={`underline underline-offset-2 hover:opacity-80 ${className ?? ""}`}
+      className={`relative z-10 inline-flex min-h-11 items-center underline underline-offset-2 hover:opacity-80 ${className ?? ""}`}
     >
       {location}
     </a>
@@ -20,6 +23,7 @@ function LocationLink({ location, className }: { location: string; className?: s
 }
 
 export default function Home() {
+  const { t } = useI18n();
   const { data: sessions = [], isLoading } = useQuery({
     queryKey: ["sessions"],
     queryFn: listSessions,
@@ -40,7 +44,7 @@ export default function Home() {
       {active.length > 0 && (
         <section className="space-y-4">
           <h2 className="text-xs font-bold uppercase tracking-widest opacity-50 px-1">
-            Next game
+            {t(homeMessages, "nextGame")}
           </h2>
           {active.map((s) => (
             <ActiveCard key={s.documentId} session={s} />
@@ -50,10 +54,10 @@ export default function Home() {
 
       <section className="space-y-3">
         <h2 className="text-xs font-bold uppercase tracking-widest opacity-50 px-1">
-          Past games
+          {t(homeMessages, "pastGames")}
         </h2>
         {past.length === 0 ? (
-          <p className="opacity-60 text-sm px-1">No past sessions yet.</p>
+          <p className="opacity-60 text-sm px-1">{t(homeMessages, "noPastGames")}</p>
         ) : (
           <ul className="space-y-2">
             {past.map((s) => (
@@ -66,22 +70,33 @@ export default function Home() {
   );
 }
 
+function placesLeftKey(count: number, language: Language) {
+  const category = new Intl.PluralRules(language).select(count);
+  return category === "one" ? "placesLeftOne" : category === "few" ? "placesLeftFew" : "placesLeftMany";
+}
+
+// The title link is stretched over the whole card, so the card opens like any link
+// (keyboard, long-press, new tab) while the map link inside stays a separate link.
 function ActiveCard({ session: s }: { session: Session }) {
-  const navigate = useNavigate();
-  // Canceled players don't hold a spot — must match PublicSession's count.
+  const { t, language } = useI18n();
+  // Canceled players don't hold a spot - must match PublicSession's count.
   const players = (s.players ?? []).filter((p) => !p.canceled);
   const full = players.length >= s.capacity;
   const closed = !s.isOpen;
-  const pct = Math.min((players.length / s.capacity) * 100, 100);
+  const left = s.capacity - players.length;
 
   return (
-    <div
-      onClick={() => navigate(`/s/${s.documentId}`)}
-      className="card bg-primary text-primary-content shadow-xl hover:brightness-110 active:scale-[0.99] transition-all cursor-pointer"
-    >
+    <article className="card relative bg-primary text-primary-content shadow-xl hover:brightness-110 active:scale-[0.99] transition-all">
       <div className="card-body p-5 gap-4">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-xl font-bold leading-tight">{s.title}</h2>
+          <h2 className="text-xl font-bold leading-tight">
+            <Link
+              to={`/s/${s.documentId}`}
+              className="outline-none after:absolute after:inset-0 after:rounded-box focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-base-content"
+            >
+              {s.title}
+            </Link>
+          </h2>
           <span
             className={`badge badge-lg shrink-0 font-semibold border-0 ${
               closed || full
@@ -89,55 +104,53 @@ function ActiveCard({ session: s }: { session: Session }) {
                 : "bg-white/25 text-primary-content"
             }`}
           >
-            {closed ? "Registration closed" : full ? "Full" : "Open"}
+            {t(homeMessages, closed ? "badgeClosed" : full ? "badgeFull" : "badgeOpen")}
           </span>
         </div>
 
-        <div className="space-y-1.5 text-sm opacity-90">
+        <div className="space-y-1.5 text-sm">
           {s.date && (
             <div className="flex items-center gap-2">
-              <span>📅</span>
-              <span>{formatSessionWhen(s.date, s.endDate)}</span>
+              <span aria-hidden="true">📅</span>
+              <span className="font-display text-lg font-semibold">
+                {formatSessionWhen(s.date, s.endDate, t(homeMessages, "dateTba"), language)}
+              </span>
             </div>
           )}
           {s.location && (
             <div className="flex items-center gap-2">
-              <span>📍</span>
+              <span aria-hidden="true">📍</span>
               <LocationLink location={s.location} />
             </div>
           )}
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-2 rounded-box bg-base-100 p-3 text-base-content">
+          <SpotStrip taken={players.length} capacity={s.capacity} />
           <div className="flex items-center justify-between text-sm font-medium">
-            <span>
-              {players.length} / {s.capacity} registered
+            <span className="font-display text-lg">
+              {players.length} / {s.capacity} {t(homeMessages, "registered")}
             </span>
             {!full && !closed && (
-              <span className="opacity-70">
-                {s.capacity - players.length} spots left
+              <span className="font-display text-lg">
+                {t(homeMessages, placesLeftKey(left, language)).replace("{count}", String(left))}
               </span>
             )}
-          </div>
-          <div className="w-full bg-white/20 rounded-full h-1.5">
-            <div
-              className="bg-white/80 h-1.5 rounded-full transition-all"
-              style={{ width: `${pct}%` }}
-            />
           </div>
         </div>
 
         <div className="flex justify-end">
-          <span className="btn btn-sm bg-white/20 hover:bg-white/30 border-0 text-primary-content font-semibold">
-            {full || closed ? "View session" : "Register now"} →
+          <span className="btn bg-white/20 border-0 text-primary-content font-semibold min-h-11">
+            {t(homeMessages, full || closed ? "viewSession" : "registerNow")} →
           </span>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
 function PastRow({ session: s }: { session: Session }) {
+  const { t, language } = useI18n();
   const { paid: paidCount, total } = paidCounts(s);
 
   return (
@@ -150,19 +163,21 @@ function PastRow({ session: s }: { session: Session }) {
           <div className="min-w-0 flex-1">
             <div className="font-semibold truncate">{s.title}</div>
             <div className="text-xs opacity-60 truncate mt-0.5">
-              {formatSessionWhen(s.date, s.endDate)}
+              <span className="font-display">
+                {formatSessionWhen(s.date, s.endDate, t(homeMessages, "dateTba"), language)}
+              </span>
               {s.location ? ` · ${s.location}` : ""}
             </div>
             {(s.fullVideoUrl || total > 0) && (
               <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                 {s.fullVideoUrl && (
                   <span className="badge badge-xs badge-ghost gap-1">
-                    ▶ video
+                    ▶ {t(homeMessages, "video")}
                   </span>
                 )}
                 {total > 0 && (
-                  <span className="badge badge-xs badge-ghost">
-                    {paidCount}/{total} paid
+                  <span className="badge badge-xs badge-ghost font-display">
+                    {t(homeMessages, "paid").replace("{paid}", String(paidCount)).replace("{total}", String(total))}
                   </span>
                 )}
               </div>
