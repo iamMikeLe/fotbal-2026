@@ -26,6 +26,8 @@ type DashboardKey =
   | "location"
   | "capacity"
   | "capacityInvalid"
+  | "price"
+  | "priceInvalid"
   | "paymentInfo"
   | "paymentNew"
   | "paymentQrOnly"
@@ -65,6 +67,8 @@ export const dashboardMessages: Messages<DashboardKey> = {
     location: "Location",
     capacity: "Capacity",
     capacityInvalid: "Capacity must be a number from 1 to 50",
+    price: "Price per player (Kč)",
+    priceInvalid: "Price must be a whole number of crowns, 0 or more",
     paymentInfo: "Payment info",
     paymentNew: "New (type manually)",
     paymentQrOnly: "QR code only",
@@ -103,6 +107,8 @@ export const dashboardMessages: Messages<DashboardKey> = {
     location: "Místo",
     capacity: "Kapacita",
     capacityInvalid: "Kapacita musí být číslo od 1 do 50",
+    price: "Cena na hráče (Kč)",
+    priceInvalid: "Cena musí být celé číslo korun, 0 nebo více",
     paymentInfo: "Platební údaje",
     paymentNew: "Nové (zadat ručně)",
     paymentQrOnly: "Pouze QR kód",

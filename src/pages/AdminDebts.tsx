@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiErrorMessage } from "../lib/api";
 import { setPlayerPaid } from "../lib/players";
-import { formatSessionWhen, isPastGame, listSessions } from "../lib/sessions";
-import { collectDebtors, matchesDebtorQuery, type Debt, type Debtor } from "../lib/debts";
+import { formatPrice, formatSessionWhen, isPastGame, listSessions } from "../lib/sessions";
+import { collectDebtors, debtTotal, matchesDebtorQuery, totalOwed, type Debt, type Debtor } from "../lib/debts";
 import { reminderText, smsLink, whatsappLink } from "../lib/reminder";
 import { useI18n } from "../lib/useI18n";
 import { debts, type DebtsKey } from "../i18n/debts";
@@ -44,6 +44,7 @@ export default function AdminDebts() {
   });
 
   const totalDebts = debtors.reduce((sum, d) => sum + d.debts.length, 0);
+  const owedAmount = totalOwed(debtors);
   const pastCount = sessions.filter(isPastGame).length;
 
   if (isLoading) {
@@ -75,6 +76,12 @@ export default function AdminDebts() {
               {counted("entries", totalDebts)}
             </span>
           </div>
+
+          {owedAmount > 0 && (
+            <p className="font-display text-lg font-semibold">
+              {t(debts, "totalOutstanding").replace("{amount}", formatPrice(owedAmount, language))}
+            </p>
+          )}
 
           {debtors.length > 0 && (
             <input
@@ -128,6 +135,7 @@ function DebtorCard({
   const { t, language } = useI18n();
   const whenOf = (session: Debt["session"]) =>
     formatSessionWhen(session.date, session.endDate, t(debts, "noDate"), language);
+  const total = debtTotal(d);
   const message = reminderText(
     t(debts, "reminderIntro").replace("{name}", d.name),
     t(debts, "reminderOutro"),
@@ -151,6 +159,12 @@ function DebtorCard({
               <div className="text-sm opacity-80">{t(debts, "noPhone")}</div>
             )}
           </div>
+          <div className="flex shrink-0 flex-col items-end gap-1">
+          {total > 0 && (
+            <span className="font-display text-base font-semibold">
+              {t(debts, "owes").replace("{amount}", formatPrice(total, language))}
+            </span>
+          )}
           <span
             className={`badge shrink-0 font-display text-lg font-semibold ${
               d.debts.length > 1 ? "badge-error" : "badge-ghost"
@@ -158,6 +172,7 @@ function DebtorCard({
           >
             {d.debts.length}×
           </span>
+          </div>
         </div>
 
         <ul className="space-y-1.5">
@@ -170,7 +185,12 @@ function DebtorCard({
                 to={`/admin/s/${session.documentId}`}
                 className="min-w-0 flex-1 link link-hover py-1"
               >
-                <div className="text-sm font-medium truncate">{session.title}</div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <div className="text-sm font-medium truncate">{session.title}</div>
+                  {session.price != null && (
+                    <span className="font-display text-base shrink-0">{formatPrice(session.price, language)}</span>
+                  )}
+                </div>
                 <div className="font-display text-base opacity-80 truncate">{whenOf(session)}</div>
               </Link>
               <button

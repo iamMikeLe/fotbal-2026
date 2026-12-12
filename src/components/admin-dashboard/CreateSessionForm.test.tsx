@@ -69,3 +69,39 @@ describe("CreateSessionForm", () => {
     expect(onDone).not.toHaveBeenCalled();
   });
 });
+
+describe("CreateSessionForm price", () => {
+  it("sends a whole-crown price", async () => {
+    vi.mocked(createSession).mockResolvedValue({} as Session); // partial mock: the form ignores the result
+    renderForm();
+
+    await userEvent.type(screen.getByLabelText("Title"), "Friday");
+    await userEvent.type(screen.getByLabelText("Price per player (Kč)"), "150");
+    await userEvent.click(screen.getByRole("button", { name: "Create session" }));
+
+    await vi.waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(createSession).toHaveBeenCalledWith(expect.objectContaining({ price: 150 }));
+  });
+
+  it("leaves the price out when the field is empty", async () => {
+    vi.mocked(createSession).mockResolvedValue({} as Session); // partial mock: the form ignores the result
+    renderForm();
+
+    await userEvent.type(screen.getByLabelText("Title"), "Friday");
+    await userEvent.click(screen.getByRole("button", { name: "Create session" }));
+
+    await vi.waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(vi.mocked(createSession).mock.calls[0][0].price).toBeUndefined();
+  });
+
+  it("rejects a negative price without calling the API", async () => {
+    renderForm();
+
+    await userEvent.type(screen.getByLabelText("Title"), "Friday");
+    await userEvent.type(screen.getByLabelText("Price per player (Kč)"), "-5");
+    await userEvent.click(screen.getByRole("button", { name: "Create session" }));
+
+    expect(createSession).not.toHaveBeenCalled();
+    expect(screen.getByText("Price must be a whole number of crowns, 0 or more")).toBeInTheDocument();
+  });
+});

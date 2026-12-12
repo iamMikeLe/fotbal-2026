@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { dashboardMessages } from "../../i18n/dashboard";
 import { apiErrorMessage, mediaUrl } from "../../lib/api";
-import { createSession, uploadFile } from "../../lib/sessions";
+import { createSession, parsePrice, uploadFile } from "../../lib/sessions";
 import { useI18n } from "../../lib/useI18n";
 import type { Session, StrapiMedia } from "../../types";
 
@@ -49,6 +49,7 @@ export default function CreateSessionForm({ sessions, onDone }: Props) {
   const [endDate, setEndDate] = useState("");
   const [location, setLocation] = useState("");
   const [capacity, setCapacity] = useState("15");
+  const [price, setPrice] = useState("");
   const [paymentOptionKey, setPaymentOptionKey] = useState(NEW_PAYMENT_OPTION);
   const [paymentInfo, setPaymentInfo] = useState("");
   const [selectedQr, setSelectedQr] = useState<StrapiMedia | null>(null);
@@ -82,6 +83,7 @@ export default function CreateSessionForm({ sessions, onDone }: Props) {
         location: location || undefined,
         capacity: capacityNumber,
         paymentInfo: paymentInfo || undefined,
+        price: parsePrice(price).value ?? undefined,
         paymentQrId,
       });
     },
@@ -95,6 +97,7 @@ export default function CreateSessionForm({ sessions, onDone }: Props) {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!capacityValid) return setError(t(dashboardMessages, "capacityInvalid"));
+    if (!parsePrice(price).valid) return setError(t(dashboardMessages, "priceInvalid"));
     setError(null);
     create.mutate();
   };
@@ -127,6 +130,11 @@ export default function CreateSessionForm({ sessions, onDone }: Props) {
           <span className={fieldLabel}>{t(dashboardMessages, "capacity")}</span>
           <input className="input input-bordered w-full" type="number" inputMode="numeric" required
             min={1} max={MAX_CAPACITY} value={capacity} onChange={(e) => setCapacity(e.target.value)} />
+        </label>
+        <label className="form-control sm:col-span-2">
+          <span className={fieldLabel}>{t(dashboardMessages, "price")}</span>
+          <input className="input input-bordered w-full font-display" type="number" inputMode="numeric"
+            min={0} step={1} value={price} onChange={(e) => setPrice(e.target.value)} />
         </label>
         {paymentOptions.length > 0 && (
           <label className="form-control sm:col-span-2">

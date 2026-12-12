@@ -27,7 +27,25 @@ export type CreateSessionInput = {
   capacity?: number;
   paymentInfo?: string;
   paymentQrId?: number; // uploaded media id
+  price?: number; // whole crowns; left out when the session has none
 };
+
+// Price field text -> whole crowns. Empty means no price (value null).
+export function parsePrice(text: string): { valid: boolean; value: number | null } {
+  const trimmed = text.trim();
+  if (trimmed === "") return { valid: true, value: null };
+  return /^\d+$/.test(trimmed)
+    ? { valid: true, value: Number(trimmed) }
+    : { valid: false, value: null };
+}
+
+// "150 Kč" (grouped by the language: "1,500 Kč" / "1 500 Kč").
+export function formatPrice(amount: number, language: Language): string {
+  const number = new Intl.NumberFormat(language === "cs" ? "cs-CZ" : "en-GB", {
+    maximumFractionDigits: 0,
+  }).format(amount);
+  return number + "\u00a0Kč";
+}
 
 // datetime-local strings have no timezone — treat as local and emit proper UTC ISO
 export function localToISO(v?: string): string | null {
@@ -54,6 +72,8 @@ export async function createSession(input: CreateSessionInput): Promise<Session>
       location: input.location || null,
       capacity: input.capacity ?? 15,
       paymentInfo: input.paymentInfo || null,
+      // Only sent when set, so a server without the field never sees it.
+      ...(input.price !== undefined && { price: input.price }),
       isOpen: true,
       paymentQr: input.paymentQrId ?? null,
     },
@@ -157,6 +177,7 @@ export async function updateSession(
       | "fullVideoUrl"
       | "description"
       | "capacity"
+      | "price"
     >
   > & { paymentQr?: number | null }
 ): Promise<Session> {

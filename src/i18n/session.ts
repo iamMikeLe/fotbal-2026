@@ -16,6 +16,7 @@ export type SessionKey =
   | "stateOver"
   | "paymentTitle"
   | "paymentTitleBeforeGame"
+  | "priceLabel"
   | "paymentHint"
   | "copy"
   | "copied"
@@ -77,6 +78,7 @@ export const sessionMessages: Messages<SessionKey> = {
     stateOver: "This game is over, so you can no longer register.",
     paymentTitle: "Payment info",
     paymentTitleBeforeGame: "Payment info (pay after the game)",
+    priceLabel: "Price per player",
     paymentHint:
       "After paying, open the ⋮ menu by your name and choose “Mark paid”. You will be asked for the phone number you registered with.",
     copy: "Copy",
@@ -140,6 +142,7 @@ export const sessionMessages: Messages<SessionKey> = {
     stateOver: "Tato hra už skončila, takže se nelze přihlásit.",
     paymentTitle: "Platební údaje",
     paymentTitleBeforeGame: "Platební údaje (platí se po hře)",
+    priceLabel: "Cena na hráče",
     paymentHint:
       "Po zaplacení otevřete u svého jména nabídku ⋮ a zvolte „Označit jako zaplaceno“. Budete požádáni o telefonní číslo, se kterým jste se přihlásili.",
     copy: "Kopírovat",

@@ -60,6 +60,29 @@ describe("AdminSession", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not save the details");
   });
 
+  it("sends no price when saving a session that has none", async () => {
+    vi.mocked(updateSession).mockResolvedValue(session);
+    renderPage();
+
+    await userEvent.type(await screen.findByLabelText("Title"), " cup");
+    await userEvent.click(screen.getByRole("button", { name: "Save details" }));
+
+    await vi.waitFor(() => expect(updateSession).toHaveBeenCalled());
+    expect(vi.mocked(updateSession).mock.calls[0][1]).not.toHaveProperty("price");
+  });
+
+  it("sends price null when the price is cleared", async () => {
+    vi.mocked(getSession).mockResolvedValue({ ...session, price: 150 });
+    vi.mocked(updateSession).mockResolvedValue(session);
+    renderPage();
+
+    await userEvent.clear(await screen.findByLabelText("Price per player (Kč)"));
+    await userEvent.click(screen.getByRole("button", { name: "Save details" }));
+
+    await vi.waitFor(() => expect(updateSession).toHaveBeenCalled());
+    expect(vi.mocked(updateSession).mock.calls[0][1]).toHaveProperty("price", null);
+  });
+
   it("disables the close button while the request is pending", async () => {
     vi.mocked(updateSession).mockReturnValue(new Promise(() => {}));
     renderPage();

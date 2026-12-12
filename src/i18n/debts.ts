@@ -12,6 +12,8 @@ export type DebtsKey =
   | "entriesOne"
   | "entriesFew"
   | "entriesOther"
+  | "totalOutstanding"
+  | "owes"
   | "searchPlaceholder"
   | "searchLabel"
   | "markPaid"
@@ -39,6 +41,8 @@ export const debts: Messages<DebtsKey> = {
     entriesOne: "{count} unpaid entry",
     entriesFew: "{count} unpaid entries",
     entriesOther: "{count} unpaid entries",
+    totalOutstanding: "Total outstanding: {amount}",
+    owes: "Owes {amount}",
     searchPlaceholder: "Search name or phone…",
     searchLabel: "Search unpaid players",
     markPaid: "Mark paid",
@@ -65,6 +69,8 @@ export const debts: Messages<DebtsKey> = {
     entriesOne: "{count} nezaplacená platba",
     entriesFew: "{count} nezaplacené platby",
     entriesOther: "{count} nezaplacených plateb",
+    totalOutstanding: "Celkem k zaplacení: {amount}",
+    owes: "Dluží {amount}",
     searchPlaceholder: "Hledat jméno nebo telefon…",
     searchLabel: "Hledat mezi neplatiči",
     markPaid: "Zaplaceno",
