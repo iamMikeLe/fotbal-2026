@@ -63,10 +63,10 @@ export default function PhoneConfirmDialog({
         </div>
         {error && <div role="alert" className="alert alert-error py-2 text-sm">{error}</div>}
         <div className="modal-action mt-1">
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
+          <button type="button" className="btn btn-ghost min-h-11" onClick={onClose}>
             {backLabel}
           </button>
-          <button type="submit" disabled={isPending} className={`btn ${confirmClassName}`}>
+          <button type="submit" disabled={isPending} className={`btn min-h-11 ${confirmClassName}`}>
             {isPending && <span className="loading loading-spinner loading-sm" />}
             {isPending ? pendingLabel : confirmLabel}
           </button>
