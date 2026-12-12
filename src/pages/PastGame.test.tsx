@@ -72,6 +72,18 @@ describe("PastGame", () => {
     expect(markPlayerPaid).toHaveBeenCalledWith("p1", "771594729");
   });
 
+  it("lists a player who stayed on the waitlist nowhere and offers no Mark paid for them", async () => {
+    vi.mocked(getSession).mockResolvedValue({
+      ...makeSession(),
+      players: [player(1, { paid: true }), player(4, { waitlisted: true })],
+    });
+    renderPage();
+
+    expect(await screen.findByText("1. Player 1")).toBeInTheDocument();
+    expect(screen.queryByText(/Player 4/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /mark paid/i })).not.toBeInTheDocument();
+  });
+
   it("keeps the dialog open and shows the failure when marking paid fails", async () => {
     vi.mocked(markPlayerPaid).mockRejectedValue(new Error("network"));
     const user = userEvent.setup();

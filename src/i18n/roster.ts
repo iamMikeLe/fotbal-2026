@@ -12,7 +12,9 @@ type RosterKey =
   | "reregister"
   | "you"
   | "iPaid"
-  | "iCantCome";
+  | "iCantCome"
+  | "waitlist"
+  | "leaveWaitlist";
 
 export const roster: Messages<RosterKey> = {
   en: {
@@ -27,6 +29,8 @@ export const roster: Messages<RosterKey> = {
     you: "You",
     iPaid: "I paid",
     iCantCome: "I can't come",
+    waitlist: "Waitlist",
+    leaveWaitlist: "Leave the waitlist",
   },
   cs: {
     players: "Hráči",
@@ -40,5 +44,7 @@ export const roster: Messages<RosterKey> = {
     you: "Vy",
     iPaid: "Zaplatil/a jsem",
     iCantCome: "Nemůžu přijít",
+    waitlist: "Čekací listina",
+    leaveWaitlist: "Opustit čekací listinu",
   },
 };

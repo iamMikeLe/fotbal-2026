@@ -66,3 +66,15 @@ describe("sortPlayerStats", () => {
     expect(sortPlayerStats(stats, "cancellations", "desc", "en").map((s) => s.name)).toEqual(["Ana", "Bob"]);
   });
 });
+
+describe("collectPlayerStats waitlist", () => {
+  it("does not count a player who stayed on the waitlist as a game, an unpaid game or a last game", () => {
+    const stats = collectPlayerStats([
+      session(1, "2020-01-01T18:00:00.000Z", [player(1, "Petr", { phone: "777" })]),
+      session(2, "2020-02-01T18:00:00.000Z", [player(2, "Petr", { phone: "777", paid: false, waitlisted: true })]),
+      session(3, "2020-03-01T18:00:00.000Z", [player(3, "Jana", { phone: "888", paid: false, waitlisted: true })]),
+    ]);
+    expect(stats).toHaveLength(1);
+    expect(stats[0]).toMatchObject({ name: "Petr", games: 1, unpaid: 0, lastGame: "2020-01-01T18:00:00.000Z" });
+  });
+});

@@ -9,6 +9,8 @@ export type PlayerRef = { documentId: string; name: string };
 type Props = {
   activePlayers: Player[];
   canceledPlayers: Player[];
+  // The queue for a full session, first in line first.
+  waitlistedPlayers?: Player[];
   canReregister: boolean;
   // documentIds of the registrations made from this device; those rows are marked and get "It's me" actions.
   myPlayerIds?: string[];
@@ -34,7 +36,7 @@ function Section({ title, open, children }: { title: string; open?: boolean; chi
 const rowClass = "relative flex items-center gap-2 border-t border-base-300 px-2 first:border-t-0";
 
 export default function PlayerLists({
-  activePlayers, canceledPlayers, canReregister, myPlayerIds = [], onMarkPaid, onCancel, onReregister,
+  activePlayers, canceledPlayers, waitlistedPlayers = [], canReregister, myPlayerIds = [], onMarkPaid, onCancel, onReregister,
 }: Props) {
   const { t } = useI18n();
   const [menuFor, setMenuFor] = useState<string | null>(null);
@@ -74,6 +76,64 @@ export default function PlayerLists({
 
   const itemClass = "flex min-h-11 w-full items-center px-4 text-left hover:bg-base-200 focus-visible:bg-base-200";
 
+  const rosterRow = (p: Player, i: number, queued: boolean) => (
+    <li key={p.documentId} className={`${rowClass} h-11 ${isMe(p) ? "bg-base-200" : ""}`}>
+      <span className="w-7 shrink-0 text-right font-display text-lg tabular-nums">{i + 1}</span>
+      <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
+      {isMe(p) && youBadge}
+      {p.paid && !queued && (
+        <span className="flex shrink-0 items-center gap-1 font-medium text-success">
+          <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 fill-none stroke-current stroke-2">
+            <path d="M4 10.5l4 4 8-9" />
+          </svg>
+          {t(roster, "paid")}
+        </span>
+      )}
+      <div
+        data-roster-menu
+        className="shrink-0"
+        onBlur={(event) => {
+          // A null relatedTarget is a mouse press on a button in Safari or a click outside the page; the other handlers cover it.
+          const next = event.relatedTarget;
+          if (next instanceof Node && !event.currentTarget.contains(next)) setMenuFor(null);
+        }}
+      >
+        <button
+          type="button"
+          ref={(node) => {
+            if (node) triggers.current.set(p.documentId, node);
+            else triggers.current.delete(p.documentId);
+          }}
+          className="btn btn-ghost size-11 min-h-11 p-0"
+          aria-label={`${t(roster, "actionsFor")} ${p.name}`}
+          aria-controls={menuFor === p.documentId ? `roster-menu-${p.documentId}` : undefined}
+          aria-expanded={menuFor === p.documentId}
+          onClick={() => setMenuFor(menuFor === p.documentId ? null : p.documentId)}
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 fill-current">
+            <circle cx="10" cy="4" r="1.7" /><circle cx="10" cy="10" r="1.7" /><circle cx="10" cy="16" r="1.7" />
+          </svg>
+        </button>
+        {menuFor === p.documentId && (
+          <div
+            role="group"
+            id={`roster-menu-${p.documentId}`}
+            aria-label={`${t(roster, "actionsFor")} ${p.name}`}
+            className="absolute right-2 top-full z-10 w-56 overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-lg">
+            {!p.paid && !queued && (
+              <button type="button" className={itemClass} onClick={() => choose(onMarkPaid, p)}>
+                {t(roster, isMe(p) ? "iPaid" : "markPaid")}
+              </button>
+            )}
+            <button type="button" className={`${itemClass} text-error`} onClick={() => choose(onCancel, p)}>
+              {queued ? t(roster, "leaveWaitlist") : t(roster, isMe(p) ? "iCantCome" : "cantCome")}
+            </button>
+          </div>
+        )}
+      </div>
+    </li>
+  );
+
   return (
     <>
       <Section title={`${t(roster, "players")} (${activePlayers.length})`} open>
@@ -81,66 +141,18 @@ export default function PlayerLists({
           <p className="px-2 pb-2">{t(roster, "firstToRegister")}</p>
         ) : (
           <ol aria-label={t(roster, "players")}>
-            {activePlayers.map((p, i) => (
-              <li key={p.documentId} className={`${rowClass} h-11 ${isMe(p) ? "bg-base-200" : ""}`}>
-                <span className="w-7 shrink-0 text-right font-display text-lg tabular-nums">{i + 1}</span>
-                <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
-                {isMe(p) && youBadge}
-                {p.paid && (
-                  <span className="flex shrink-0 items-center gap-1 font-medium text-success">
-                    <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 fill-none stroke-current stroke-2">
-                      <path d="M4 10.5l4 4 8-9" />
-                    </svg>
-                    {t(roster, "paid")}
-                  </span>
-                )}
-                <div
-                  data-roster-menu
-                  className="shrink-0"
-                  onBlur={(event) => {
-                    // A null relatedTarget is a mouse press on a button in Safari or a click outside the page; the other handlers cover it.
-                    const next = event.relatedTarget;
-                    if (next instanceof Node && !event.currentTarget.contains(next)) setMenuFor(null);
-                  }}
-                >
-                  <button
-                    type="button"
-                    ref={(node) => {
-                      if (node) triggers.current.set(p.documentId, node);
-                      else triggers.current.delete(p.documentId);
-                    }}
-                    className="btn btn-ghost size-11 min-h-11 p-0"
-                    aria-label={`${t(roster, "actionsFor")} ${p.name}`}
-                    aria-controls={menuFor === p.documentId ? `roster-menu-${p.documentId}` : undefined}
-                    aria-expanded={menuFor === p.documentId}
-                    onClick={() => setMenuFor(menuFor === p.documentId ? null : p.documentId)}
-                  >
-                    <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 fill-current">
-                      <circle cx="10" cy="4" r="1.7" /><circle cx="10" cy="10" r="1.7" /><circle cx="10" cy="16" r="1.7" />
-                    </svg>
-                  </button>
-                  {menuFor === p.documentId && (
-                    <div
-                      role="group"
-                      id={`roster-menu-${p.documentId}`}
-                      aria-label={`${t(roster, "actionsFor")} ${p.name}`}
-                      className="absolute right-2 top-full z-10 w-56 overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-lg">
-                      {!p.paid && (
-                        <button type="button" className={itemClass} onClick={() => choose(onMarkPaid, p)}>
-                          {t(roster, isMe(p) ? "iPaid" : "markPaid")}
-                        </button>
-                      )}
-                      <button type="button" className={`${itemClass} text-error`} onClick={() => choose(onCancel, p)}>
-                        {t(roster, isMe(p) ? "iCantCome" : "cantCome")}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </li>
-            ))}
+            {activePlayers.map((p, i) => rosterRow(p, i, false))}
           </ol>
         )}
       </Section>
+
+      {waitlistedPlayers.length > 0 && (
+        <Section title={`${t(roster, "waitlist")} (${waitlistedPlayers.length})`} open>
+          <ol aria-label={t(roster, "waitlist")}>
+            {waitlistedPlayers.map((p, i) => rosterRow(p, i, true))}
+          </ol>
+        </Section>
+      )}
 
       {canceledPlayers.length > 0 && (
         <Section title={`${t(roster, "bailed")} (${canceledPlayers.length})`}>

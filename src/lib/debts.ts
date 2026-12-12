@@ -30,8 +30,8 @@ export function collectDebtors(sessions: Session[]): Debtor[] {
 
   for (const session of sessions.filter(isPastGame)) {
     for (const player of session.players ?? []) {
-      // Canceled players gave up their spot, so they owe nothing.
-      if (player.paid || player.canceled) continue;
+      // Canceled players gave up their spot, and queued ones never got one, so they owe nothing.
+      if (player.paid || player.canceled || player.waitlisted) continue;
       const key = playerGroupKey(player);
       const existing = byKey.get(key);
       if (existing) {

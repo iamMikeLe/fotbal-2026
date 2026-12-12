@@ -1,5 +1,5 @@
 import { api, uploadApi } from "./api";
-import type { Session } from "../types";
+import type { Player, Session } from "../types";
 import type { Language } from "./useI18n";
 
 // Strapi v5 response shape: { data: T, meta: ... }
@@ -124,9 +124,16 @@ export function splitGames(sessions: Session[]): { upcoming: Session[]; past: Se
   return { upcoming, past };
 }
 
-// Players who still hold a spot (didn't cancel), and how many of them paid.
+// The people waiting for a place in a full session, first in line first (the order the server promotes in).
+export function waitlistQueue(players: Player[]): Player[] {
+  return players
+    .filter((p) => !p.canceled && p.waitlisted)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+// Players who hold a place (didn't cancel, not queued), and how many of them paid.
 export function paidCounts(session: Session): { paid: number; total: number } {
-  const players = (session.players ?? []).filter((p) => !p.canceled);
+  const players = (session.players ?? []).filter((p) => !p.canceled && !p.waitlisted);
   return { paid: players.filter((p) => p.paid).length, total: players.length };
 }
 

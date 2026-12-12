@@ -12,11 +12,11 @@ function player(overrides: Partial<Player>): Player {
   };
 }
 
-function setup(active: Player[], canceled: Player[] = [], canReregister = true, myPlayerIds?: string[]) {
+function setup(active: Player[], canceled: Player[] = [], canReregister = true, myPlayerIds?: string[], waitlisted: Player[] = []) {
   const handlers = { onMarkPaid: vi.fn(), onCancel: vi.fn(), onReregister: vi.fn() };
   render(
     <I18nProvider>
-      <PlayerLists activePlayers={active} canceledPlayers={canceled} canReregister={canReregister} myPlayerIds={myPlayerIds} {...handlers} />
+      <PlayerLists activePlayers={active} canceledPlayers={canceled} waitlistedPlayers={waitlisted} canReregister={canReregister} myPlayerIds={myPlayerIds} {...handlers} />
     </I18nProvider>,
   );
   return handlers;
@@ -141,5 +141,33 @@ describe("PlayerLists", () => {
     const rows = screen.getAllByText("Petr").map((node) => node.closest("li"));
     expect(rows[0]).not.toHaveTextContent("You");
     expect(rows[1]).toHaveTextContent("You");
+  });
+
+  it("shows the waitlist after the roster with positions and a leave action", async () => {
+    const handlers = setup(
+      [player({})],
+      [],
+      true,
+      ["d3"],
+      [player({ id: 2, documentId: "d2", name: "Petr", waitlisted: true }), player({ id: 3, documentId: "d3", name: "Jana", waitlisted: true })],
+    );
+
+    expect(screen.getByText("Waitlist (2)")).toBeInTheDocument();
+    const queue = screen.getByRole("list", { name: "Waitlist" });
+    const rows = within(queue).getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent("1Petr");
+    expect(rows[1]).toHaveTextContent("2Jana");
+    expect(rows[1]).toHaveTextContent("You");
+
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Jana" }));
+    expect(screen.queryByRole("button", { name: /paid/i })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Leave the waitlist" }));
+    expect(handlers.onCancel).toHaveBeenCalledWith({ documentId: "d3", name: "Jana" });
+  });
+
+  it("has no waitlist section when nobody is queued", () => {
+    setup([player({})]);
+
+    expect(screen.queryByText(/Waitlist/)).not.toBeInTheDocument();
   });
 });

@@ -50,7 +50,8 @@ export default function PastGame() {
 
   const players = s.players ?? [];
   // Players who bailed don't owe anything; they only show up on the Wall of Shame.
-  const activePlayers = players.filter((p) => !p.canceled);
+  // Players still queued when the game ended never played, so they are not listed at all.
+  const activePlayers = players.filter((p) => !p.canceled && !p.waitlisted);
   const canceledPlayers = players.filter((p) => p.canceled);
   const paidPlayers = activePlayers.filter((p) => p.paid);
   const unpaidPlayers = activePlayers.filter((p) => !p.paid);

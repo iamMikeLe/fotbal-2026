@@ -6,10 +6,10 @@ import { I18nProvider } from "../../lib/i18n";
 
 function renderForm(patch: Partial<React.ComponentProps<typeof RegisterForm>> = {}) {
   const props = {
-    isFull: false,
+    waitlist: false,
     isDuplicate: () => false,
     isPending: false,
-    onRegister: vi.fn().mockResolvedValue({ place: 10 }),
+    onRegister: vi.fn().mockResolvedValue({ place: 10, waitlisted: false }),
     onAddToCalendar: vi.fn(),
     onClose: vi.fn(),
     ...patch,
@@ -85,5 +85,32 @@ describe("RegisterForm", () => {
     expect(screen.getByLabelText("Phone number")).toHaveValue("771594729");
     await user.click(screen.getByRole("button", { name: "Register" }));
     expect(props.onRegister).toHaveBeenCalledWith({ name: "Alex", phone: "771594729" });
+  });
+
+  it("joins the waitlist of a full session and shows the queue position", async () => {
+    const user = userEvent.setup();
+    const props = renderForm({
+      waitlist: true,
+      onRegister: vi.fn().mockResolvedValue({ place: 3, waitlisted: true }),
+    });
+
+    expect(screen.getByText(/The session is full/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Name"), "Alex");
+    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.click(screen.getByRole("button", { name: "Join the waitlist" }));
+
+    expect(props.onRegister).toHaveBeenCalledWith({ name: "Alex", phone: "771594729" });
+    expect(await screen.findByText("You're on the waitlist, number 3")).toBeInTheDocument();
+  });
+
+  it("confirms a real place when a place freed up meanwhile", async () => {
+    const user = userEvent.setup();
+    renderForm({ waitlist: true, onRegister: vi.fn().mockResolvedValue({ place: 4, waitlisted: false }) });
+
+    await user.type(screen.getByLabelText("Name"), "Alex");
+    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.click(screen.getByRole("button", { name: "Join the waitlist" }));
+
+    expect(await screen.findByText("You're in, number 4")).toBeInTheDocument();
   });
 });

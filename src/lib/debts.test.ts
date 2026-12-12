@@ -50,4 +50,12 @@ describe("debt totals", () => {
     expect(debtTotal(debtors[0])).toBe(150);
     expect(totalOwed(debtors)).toBe(150);
   });
+
+  it("does not charge players who were still queued when the game ended", () => {
+    const debtors = collectDebtors([
+      pastSession(1, [player(1), player(2, { waitlisted: true })], 150),
+    ]);
+    expect(debtors.map((d) => d.name)).toEqual(["Player 1"]);
+    expect(totalOwed(debtors)).toBe(150);
+  });
 });

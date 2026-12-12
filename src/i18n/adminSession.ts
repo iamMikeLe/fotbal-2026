@@ -34,6 +34,7 @@ type AdminSessionKey =
   | "saveAfterGameFailed"
   | "players"
   | "nobodyRegistered"
+  | "waitlistSection"
   | "cancelledSection"
   | "cancelledBadge"
   | "noPhone"
@@ -85,6 +86,7 @@ export const adminSession: Messages<AdminSessionKey> = {
     saveAfterGameFailed: "Could not save the video link and recap",
     players: "Players",
     nobodyRegistered: "Nobody registered yet.",
+    waitlistSection: "Waitlist",
     cancelledSection: "Cancelled",
     cancelledBadge: "cancelled",
     noPhone: "no phone",
@@ -135,6 +137,7 @@ export const adminSession: Messages<AdminSessionKey> = {
     saveAfterGameFailed: "Odkaz na video a shrnutí se nepodařilo uložit",
     players: "Hráči",
     nobodyRegistered: "Zatím se nikdo nepřihlásil.",
+    waitlistSection: "Čekací listina",
     cancelledSection: "Odhlášení",
     cancelledBadge: "odhlášen",
     noPhone: "bez telefonu",

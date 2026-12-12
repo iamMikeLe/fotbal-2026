@@ -7,7 +7,7 @@ import { forgetPlayer, readRememberedPlayer, rememberPlayer } from "../lib/remem
 import ErrorState from "../components/ErrorState";
 import { isNotFound } from "../lib/api";
 import { common } from "../i18n/common";
-import { getSession, isSessionPast } from "../lib/sessions";
+import { getSession, isSessionPast, waitlistQueue } from "../lib/sessions";
 import { useI18n } from "../lib/useI18n";
 import type { Session } from "../types";
 import { sessionMessages, type SessionKey } from "../i18n/session";
@@ -36,8 +36,11 @@ export default function PublicSession() {
 
   const players = s?.players ?? [];
   const activePlayers = players.filter((p) => !p.canceled);
+  // Waitlisted players hold no place: they are the queue, first come first served.
+  const placedPlayers = activePlayers.filter((p) => !p.waitlisted);
+  const waitlistedPlayers = waitlistQueue(players);
   const canceledPlayers = players.filter((p) => p.canceled);
-  const full = s ? activePlayers.length >= s.capacity : false;
+  const full = s ? placedPlayers.length >= s.capacity : false;
   const isDuplicate = (n: string) =>
     activePlayers.some((p) => p.name.trim().toLowerCase() === n.trim().toLowerCase());
 
@@ -49,7 +52,8 @@ export default function PublicSession() {
   const refresh = () => qc.invalidateQueries({ queryKey: ["session", id] });
 
   const register = useMutation({
-    mutationFn: (input: { name: string; phone: string }) => registerPlayer(id, input),
+    // Always asks to queue: a session that filled since the page loaded puts the player on the waitlist, not an error.
+    mutationFn: (input: { name: string; phone: string }) => registerPlayer(id, { ...input, waitlist: true }),
     onSuccess: refresh, // returning the refetch lets callers wait for the fresh roster
   });
 
@@ -78,6 +82,9 @@ export default function PublicSession() {
   const over = isSessionPast(s);
   const state: SessionState = over ? "over" : !s.isOpen ? "closed" : full ? "full" : "open";
   const canRegister = state === "open";
+  // Cancelling from the queue is leaving it.
+  const leavesWaitlist = !!cancelFor && waitlistedPlayers.some((p) => p.documentId === cancelFor.documentId);
+  const canSignUp = canRegister || state === "full";
   const paymentCard = (
     <PaymentInfoCard
       session={s}
@@ -88,8 +95,8 @@ export default function PublicSession() {
   );
 
   return (
-    <div className={`space-y-6 ${canRegister ? "pb-24" : ""}`}>
-      <SessionHeader session={s} taken={activePlayers.length} state={state} />
+    <div className={`space-y-6 ${canSignUp ? "pb-24" : ""}`}>
+      <SessionHeader session={s} taken={placedPlayers.length} state={state} />
 
       {over && paymentCard}
 
@@ -105,7 +112,8 @@ export default function PublicSession() {
 
       <PlayerLists
         myPlayerIds={remembered?.playerIds}
-        activePlayers={activePlayers}
+        activePlayers={placedPlayers}
+        waitlistedPlayers={waitlistedPlayers}
         canceledPlayers={canceledPlayers}
         canReregister={canRegister}
         onMarkPaid={setPayFor}
@@ -115,12 +123,12 @@ export default function PublicSession() {
 
       {!over && paymentCard}
 
-      {canRegister && (
+      {canSignUp && (
         <div className="fixed inset-x-0 bottom-0 z-10 border-t border-base-300 bg-base-100 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="mx-auto max-w-3xl">
             <button type="button" className="btn btn-primary w-full"
               onClick={() => setRegisterOpen(true)}>
-              {text("register")}
+              {text(canRegister ? "register" : "joinWaitlist")}
             </button>
           </div>
         </div>
@@ -128,7 +136,7 @@ export default function PublicSession() {
 
       {registerOpen && (
         <RegisterForm
-          isFull={full}
+          waitlist={full}
           isDuplicate={isDuplicate}
           isPending={register.isPending}
           initialPlayer={remembered ?? undefined}
@@ -136,10 +144,10 @@ export default function PublicSession() {
             const created = await register.mutateAsync(input);
             setRemembered(rememberPlayer({ name: input.name.trim(), phone: input.phone.trim() }, created.documentId));
             // The roster is refetched by now; the number is the one the list shows.
-            const fresh = qc.getQueryData<Session>(["session", id])?.players ?? [];
-            const active = fresh.filter((p) => !p.canceled);
-            const position = active.findIndex((p) => p.documentId === created.documentId);
-            return { place: position >= 0 ? position + 1 : active.length };
+            const fresh = (qc.getQueryData<Session>(["session", id])?.players ?? []).filter((p) => !p.canceled);
+            const list = created.waitlisted ? waitlistQueue(fresh) : fresh.filter((p) => !p.waitlisted);
+            const position = list.findIndex((p) => p.documentId === created.documentId);
+            return { place: position >= 0 ? position + 1 : list.length, waitlisted: !!created.waitlisted };
           }}
           onAddToCalendar={s.date ? () => downloadSessionIcs(s, `${window.location.origin}/s/${s.documentId}`) : undefined}
           onClose={() => setRegisterOpen(false)}
@@ -167,16 +175,17 @@ export default function PublicSession() {
 
       {cancelFor && (
         <PhoneConfirmDialog
-          title={text("cancelTitle")}
+          title={text(leavesWaitlist ? "leaveWaitlistTitle" : "cancelTitle")}
           description={<>
             {text("cancelDescriptionBefore")}
-            <span className="font-medium"> {cancelFor.name}</span> {text("cancelDescriptionAfter")}
+            <span className="font-medium"> {cancelFor.name}</span>{" "}
+            {text(leavesWaitlist ? "leaveWaitlistDescriptionAfter" : "cancelDescriptionAfter")}
           </>}
           backLabel={text("back")}
-          confirmLabel={text("cancelConfirm")}
+          confirmLabel={text(leavesWaitlist ? "leaveWaitlistConfirm" : "cancelConfirm")}
           pendingLabel={text("canceling")}
           confirmClassName="btn-error"
-          failureMessage={text("cancelFailed")}
+          failureMessage={text(leavesWaitlist ? "leaveWaitlistFailed" : "cancelFailed")}
           isPending={cancel.isPending}
           initialPhone={phoneFor(cancelFor)}
           onConfirm={(ph) => cancel.mutateAsync({ pid: cancelFor.documentId, ph })}

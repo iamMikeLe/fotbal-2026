@@ -6,7 +6,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import PublicSession from "./PublicSession";
 import { getSession } from "../lib/sessions";
-import { registerPlayer } from "../lib/players";
+import { cancelPlayer, registerPlayer } from "../lib/players";
 import { I18nProvider } from "../lib/i18n";
 import type { Player, Session } from "../types";
 
@@ -18,13 +18,14 @@ vi.mock("../lib/sessions", async (importOriginal) => ({
 vi.mock("../lib/players", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/players")>()),
   registerPlayer: vi.fn(),
+  cancelPlayer: vi.fn(),
 }));
 
 const hour = 3600_000;
 const iso = (offset: number) => new Date(Date.now() + offset).toISOString();
 
 function player(n: number): Player {
-  return { id: n, documentId: `p${n}`, name: `Player ${n}`, paid: false, canceled: false } as Partial<Player> as Player; // partial fixture
+  return { id: n, documentId: `p${n}`, name: `Player ${n}`, paid: false, canceled: false, waitlisted: false, createdAt: `2026-05-01T10:0${n}:00Z` } as Partial<Player> as Player; // partial fixture
 }
 
 function makeSession(patch: Partial<Session>): Session {
@@ -60,12 +61,66 @@ function renderPage() {
 describe("PublicSession states", () => {
   beforeEach(() => localStorage.clear());
 
-  it("says a full session is full and offers no registration", async () => {
+  it("says a full session is full and offers the waitlist instead of registration", async () => {
     vi.mocked(getSession).mockResolvedValue(makeSession({ players: [player(1), player(2)] }));
     renderPage();
 
     expect(await screen.findByText(/This session is full/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /register/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Register" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Join the waitlist" })).toBeInTheDocument();
+  });
+
+  it("lists waitlisted players in a queue with positions and does not count them as taken", async () => {
+    vi.mocked(getSession).mockResolvedValue(makeSession({
+      players: [player(1), player(2), { ...player(4), waitlisted: true }, { ...player(3), waitlisted: true }],
+    }));
+    renderPage();
+
+    const queue = await screen.findByRole("list", { name: "Waitlist" });
+    const rows = within(queue).getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent("1Player 3");
+    expect(rows[1]).toHaveTextContent("2Player 4");
+    expect(within(screen.getByRole("list", { name: "Players" })).getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getByText("Players (2)")).toBeInTheDocument();
+    expect(screen.getByText("/ 2 registered")).toBeInTheDocument();
+  });
+
+  it("joins the waitlist of a full session and tells the player their queue position", async () => {
+    const user = userEvent.setup();
+    const created = { ...player(9), waitlisted: true };
+    vi.mocked(registerPlayer).mockResolvedValue(created);
+    vi.mocked(getSession)
+      .mockResolvedValueOnce(makeSession({ players: [player(1), player(2)] }))
+      .mockResolvedValue(makeSession({ players: [player(1), player(2), created] }));
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: "Join the waitlist" }));
+    await user.type(screen.getByLabelText("Name"), "Alex");
+    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.click(screen.getAllByRole("button", { name: "Join the waitlist" }).at(-1)!);
+
+    expect(await screen.findByText("You're on the waitlist, number 1")).toBeInTheDocument();
+    expect(registerPlayer).toHaveBeenCalledWith("s1", { name: "Alex", phone: "771594729", waitlist: true });
+  });
+
+  it("lets a remembered waitlisted player leave the queue with the saved phone", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem("rememberedPlayer", JSON.stringify({ name: "Player 3", phone: "771594729", playerIds: ["p3"] }));
+    vi.mocked(cancelPlayer).mockResolvedValue({ ...player(3), canceled: true });
+    vi.mocked(getSession).mockResolvedValue(makeSession({
+      players: [player(1), player(2), { ...player(3), waitlisted: true }],
+    }));
+    renderPage();
+
+    const queue = await screen.findByRole("list", { name: "Waitlist" });
+    expect(within(queue).getByText("Player 3").closest("li")).toHaveTextContent("You");
+    await user.click(within(queue).getByRole("button", { name: "Actions for Player 3" }));
+    await user.click(screen.getByRole("button", { name: "Leave the waitlist" }));
+    const dialog = screen.getByRole("dialog", { name: "Leave the waitlist?" });
+    expect(within(dialog).getByLabelText(/phone/i)).toHaveValue("771594729");
+    await user.click(within(dialog).getByRole("button", { name: "Leave the waitlist" }));
+
+    expect(cancelPlayer).toHaveBeenCalledWith("p3", "771594729");
   });
 
   it("offers no registration for an open session that is already over", async () => {
@@ -100,6 +155,20 @@ describe("PublicSession states", () => {
     await user.click(screen.getAllByRole("button", { name: "Register" }).at(-1)!);
 
     expect(await screen.findByText("You're in, number 2")).toBeInTheDocument();
+  });
+
+  it("always asks to queue, so a session that filled meanwhile waitlists instead of failing", async () => {
+    const user = userEvent.setup();
+    vi.mocked(registerPlayer).mockResolvedValue(player(9));
+    vi.mocked(getSession).mockResolvedValue(makeSession({ capacity: 5, players: [player(1)] }));
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: "Register" }));
+    await user.type(screen.getByLabelText("Name"), "Alex");
+    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.click(screen.getAllByRole("button", { name: "Register" }).at(-1)!);
+
+    expect(registerPlayer).toHaveBeenCalledWith("s1", { name: "Alex", phone: "771594729", waitlist: true });
   });
 
   it("saves the player after registering and pre-fills the form on the next visit", async () => {

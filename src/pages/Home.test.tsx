@@ -63,6 +63,16 @@ describe("Home next-game card", () => {
     expect(screen.getByRole("img", { name: /1 \/ 4/ })).toBeInTheDocument();
   });
 
+  it("does not count queued players as taken places", async () => {
+    vi.mocked(listSessions).mockResolvedValue([
+      makeSession({ players: [player(1), { ...player(2), waitlisted: true }] }),
+    ]);
+    renderHome();
+
+    expect(await screen.findByText("3 places left")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /1 \/ 4/ })).toBeInTheDocument();
+  });
+
   it("says registration is closed and shows no places left", async () => {
     vi.mocked(listSessions).mockResolvedValue([makeSession({ isOpen: false })]);
     renderHome();
