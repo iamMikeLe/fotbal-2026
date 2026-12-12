@@ -63,4 +63,15 @@ describe("SessionRow", () => {
     expect(screen.getByText("Closed")).toBeInTheDocument();
     expect(screen.getByText("0 unpaid")).toBeInTheDocument();
   });
+
+  it("shares the session when the browser can, and copies the link when it cannot", () => {
+    const { unmount } = renderRow(makeSession({}));
+    expect(screen.getByRole("button", { name: "Copy link" })).toBeInTheDocument();
+    unmount();
+
+    Object.defineProperty(navigator, "share", { value: vi.fn(), configurable: true });
+    renderRow(makeSession({}));
+    expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument();
+    Reflect.deleteProperty(navigator, "share");
+  });
 });
