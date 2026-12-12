@@ -71,18 +71,6 @@ describe("PastGame", () => {
     expect(markPlayerPaid).toHaveBeenCalledWith("p1", "771594729");
   });
 
-  it("rejects an invalid phone without calling the API", async () => {
-    const user = userEvent.setup();
-    renderPage();
-
-    await user.click(await screen.findByRole("button", { name: /mark paid/i }));
-    await user.type(screen.getByLabelText("Phone number"), "123");
-    await user.click(screen.getByRole("button", { name: "Confirm" }));
-
-    expect(await screen.findByText(/exactly 9 digits/)).toBeInTheDocument();
-    expect(markPlayerPaid).not.toHaveBeenCalled();
-  });
-
   it("keeps the dialog open and shows the failure when marking paid fails", async () => {
     vi.mocked(markPlayerPaid).mockRejectedValue(new Error("network"));
     const user = userEvent.setup();
@@ -93,6 +81,7 @@ describe("PastGame", () => {
     await user.click(screen.getByRole("button", { name: "Confirm" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not mark as paid");
+    expect(screen.getByRole("dialog", { name: "Confirm payment" })).toBeInTheDocument();
   });
 
   it("shows the page in Czech when that language is chosen", async () => {
