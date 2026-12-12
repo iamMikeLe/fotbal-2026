@@ -1,0 +1,77 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import RegisterForm from "./RegisterForm";
+import { I18nProvider } from "../../lib/i18n";
+
+function renderForm(patch: Partial<React.ComponentProps<typeof RegisterForm>> = {}) {
+  const props = {
+    isFull: false,
+    isDuplicate: () => false,
+    isPending: false,
+    onRegister: vi.fn().mockResolvedValue({ place: 10 }),
+    onAddToCalendar: vi.fn(),
+    onDone: vi.fn(),
+    ...patch,
+  };
+  render(
+    <I18nProvider>
+      <RegisterForm {...props} />
+    </I18nProvider>,
+  );
+  return props;
+}
+
+describe("RegisterForm", () => {
+  it("registers with a valid name and phone and shows the place number", async () => {
+    const user = userEvent.setup();
+    const props = renderForm();
+
+    await user.type(screen.getByLabelText("Name"), "Alex");
+    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.click(screen.getByRole("button", { name: "Register" }));
+
+    expect(props.onRegister).toHaveBeenCalledWith({ name: "Alex", phone: "771594729" });
+    expect(await screen.findByText("You're in, number 10")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /add to calendar/i }));
+    expect(props.onAddToCalendar).toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    expect(props.onDone).toHaveBeenCalled();
+  });
+
+  it("keeps the form open and shows the API error", async () => {
+    const user = userEvent.setup();
+    const onRegister = vi.fn().mockRejectedValue(new Error("boom"));
+    renderForm({ onRegister });
+
+    await user.type(screen.getByLabelText("Name"), "Alex");
+    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.click(screen.getByRole("button", { name: "Register" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Registration failed");
+    expect(screen.getByLabelText("Name")).toHaveValue("Alex");
+  });
+
+  it("shows field errors next to their field", async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await user.type(screen.getByLabelText("Name"), "Alex");
+    await user.type(screen.getByLabelText("Phone number"), "12");
+    await user.click(screen.getByRole("button", { name: "Register" }));
+
+    expect(screen.getByLabelText("Phone number")).toHaveAccessibleDescription(
+      "Phone must be exactly 9 digits (e.g. 771594729)",
+    );
+  });
+
+  it("reveals the long privacy text on request", async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    expect(screen.queryByText(/used so we can contact you/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Why we ask" }));
+    expect(screen.getByText(/used so we can contact you/)).toBeInTheDocument();
+  });
+});
