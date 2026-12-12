@@ -12,11 +12,11 @@ function player(overrides: Partial<Player>): Player {
   };
 }
 
-function setup(active: Player[], canceled: Player[] = [], canReregister = true) {
+function setup(active: Player[], canceled: Player[] = [], canReregister = true, rememberedName?: string) {
   const handlers = { onMarkPaid: vi.fn(), onCancel: vi.fn(), onReregister: vi.fn() };
   render(
     <I18nProvider>
-      <PlayerLists activePlayers={active} canceledPlayers={canceled} canReregister={canReregister} {...handlers} />
+      <PlayerLists activePlayers={active} canceledPlayers={canceled} canReregister={canReregister} rememberedName={rememberedName} {...handlers} />
     </I18nProvider>,
   );
   return handlers;
@@ -117,5 +117,21 @@ describe("PlayerLists", () => {
     const list = screen.getByRole("list", { name: "Hráči" });
     expect(within(list).getByText("Zaplaceno")).toBeInTheDocument();
     expect(screen.getByText("Lavička hanby — vycouvali (1)")).toBeInTheDocument();
+  });
+
+  it("marks the remembered player's row and gives it \"It's me\" actions", async () => {
+    const handlers = setup([player({}), player({ id: 2, documentId: "d2", name: "Petr" })], [], true, " petr ");
+
+    expect(screen.getByText("Petr").closest("li")).toHaveTextContent("You");
+    expect(screen.getByText("Karel").closest("li")).not.toHaveTextContent("You");
+
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Petr" }));
+    expect(screen.queryByRole("button", { name: "Mark paid" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "I paid" }));
+    expect(handlers.onMarkPaid).toHaveBeenCalledWith({ documentId: "d2", name: "Petr" });
+
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Petr" }));
+    await userEvent.click(screen.getByRole("button", { name: "I can't come" }));
+    expect(handlers.onCancel).toHaveBeenCalledWith({ documentId: "d2", name: "Petr" });
   });
 });

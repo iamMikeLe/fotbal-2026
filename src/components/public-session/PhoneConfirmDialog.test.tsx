@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import PhoneConfirmDialog from "./PhoneConfirmDialog";
 import { I18nProvider } from "../../lib/i18n";
 
-function renderDialog(onConfirm = vi.fn().mockResolvedValue(undefined)) {
+function renderDialog(onConfirm = vi.fn().mockResolvedValue(undefined), initialPhone?: string) {
   const onClose = vi.fn();
   render(
     <I18nProvider>
@@ -18,6 +18,7 @@ function renderDialog(onConfirm = vi.fn().mockResolvedValue(undefined)) {
         failureMessage="Could not mark as paid"
         isPending={false}
         onConfirm={onConfirm}
+        initialPhone={initialPhone}
         onClose={onClose}
       />
     </I18nProvider>,
@@ -56,5 +57,14 @@ describe("PhoneConfirmDialog", () => {
     await user.click(screen.getByRole("button", { name: "Confirm" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not mark as paid");
+  });
+
+  it("pre-fills the phone when one is given and still sends it", async () => {
+    const user = userEvent.setup();
+    const { onConfirm } = renderDialog(undefined, "771594729");
+
+    expect(screen.getByLabelText("Phone number")).toHaveValue("771594729");
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(onConfirm).toHaveBeenCalledWith("771594729");
   });
 });
