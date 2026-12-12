@@ -1,3 +1,4 @@
+import { AxiosError } from "axios";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -110,5 +111,44 @@ describe("AdminSession", () => {
     await userEvent.click(screen.getByRole("link", { name: "Elsewhere" }));
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Leave" }));
     expect(await screen.findByText("Elsewhere page")).toBeInTheDocument();
+  });
+});
+
+describe("AdminSession load failures", () => {
+  beforeEach(() => {
+    vi.mocked(getSession).mockReset();
+  });
+
+  it("says the game doesn't exist for a 404", async () => {
+    const response = { status: 404 } as AxiosError["response"]; // partial response
+    vi.mocked(getSession).mockRejectedValue(new AxiosError("nope", undefined, undefined, undefined, response));
+    renderPage();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("This game doesn't exist");
+  });
+
+  it("keeps the page and unsaved edits when a refetch fails after data loaded", async () => {
+    vi.mocked(getSession).mockResolvedValueOnce(session);
+    vi.mocked(getSession).mockRejectedValue(new Error("Network Error"));
+    vi.mocked(updateSession).mockResolvedValue(session);
+    renderPage();
+
+    await userEvent.type(await screen.findByLabelText("Title"), " cup");
+    await userEvent.click(screen.getByRole("switch", { name: /Open for sign-ups/ }));
+    await vi.waitFor(() => expect(getSession).toHaveBeenCalledTimes(2));
+
+    expect(screen.getByLabelText("Title")).toHaveValue("Friday cup");
+    expect(screen.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument();
+  });
+
+  it("offers Retry for a network error and Retry refetches", async () => {
+    vi.mocked(getSession).mockRejectedValueOnce(new Error("Network Error"));
+    vi.mocked(getSession).mockResolvedValue(session);
+    renderPage();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("couldn't load");
+    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByLabelText("Title")).toBeInTheDocument();
   });
 });

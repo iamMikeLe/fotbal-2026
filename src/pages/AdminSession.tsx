@@ -11,7 +11,9 @@ import {
   uploadFile,
 } from "../lib/sessions";
 import { deletePlayer, setPlayerPaid } from "../lib/players";
-import { apiErrorMessage } from "../lib/api";
+import { apiErrorMessage, isNotFound } from "../lib/api";
+import { common } from "../i18n/common";
+import ErrorState from "../components/ErrorState";
 import { useI18n } from "../lib/useI18n";
 import CopyLinkButton from "../components/CopyLinkButton";
 import SessionDetailsForm, { type DetailsSave } from "../components/admin-session/SessionDetailsForm";
@@ -28,7 +30,7 @@ export default function AdminSession() {
   const { id = "" } = useParams();
   const qc = useQueryClient();
   const { t, language } = useI18n();
-  const { data: s, isLoading } = useQuery({
+  const { data: s, isLoading, error, refetch } = useQuery({
     queryKey: ["session", id],
     queryFn: () => getSession(id),
     enabled: !!id,
@@ -95,7 +97,11 @@ export default function AdminSession() {
   });
 
   if (isLoading) return <span className="loading loading-spinner" />;
-  if (!s) return <p>{t(adminSession, "notFound")}</p>;
+  if (!s) {
+    return isNotFound(error)
+      ? <ErrorState message={t(common, "gameNotFound")} />
+      : <ErrorState message={t(common, "loadFailed")} onRetry={() => refetch()} />;
+  }
 
   const players = s.players ?? [];
   const link = `${window.location.origin}/s/${s.documentId}`;

@@ -38,3 +38,9 @@ export function apiErrorMessage(err: unknown): string | null {
   }
   return null;
 }
+
+// Whether Strapi answered 404, i.e. the thing asked for doesn't exist
+// (as opposed to a network error or a server failure).
+export function isNotFound(err: unknown): boolean {
+  return axios.isAxiosError(err) && err.response?.status === 404;
+}

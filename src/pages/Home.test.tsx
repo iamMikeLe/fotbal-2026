@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -80,5 +81,24 @@ describe("Home next-game card", () => {
     expect(screen.getByText("Otevřeno")).toBeInTheDocument();
     // Czech dates are numeric ("13. 12."), not English month names
     expect(screen.queryByText(/[A-Z][a-z]{2} \d+ [A-Z][a-z]{2}/)).not.toBeInTheDocument();
+  });
+});
+
+describe("Home load failure", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("shows the error state, not the empty list text, and Retry refetches", async () => {
+    vi.mocked(listSessions).mockReset();
+    vi.mocked(listSessions).mockRejectedValueOnce(new Error("Network Error"));
+    vi.mocked(listSessions).mockResolvedValue([makeSession({})]);
+    renderHome();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("couldn't load");
+    expect(screen.queryByText("No past sessions yet.")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByRole("link", { name: /Friday/ })).toBeInTheDocument();
+    expect(listSessions).toHaveBeenCalledTimes(2);
   });
 });

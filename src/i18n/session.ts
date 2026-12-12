@@ -2,7 +2,6 @@ import type { Messages } from "../lib/useI18n";
 
 // Public session page: header, states, payment card and confirmation dialogs.
 export type SessionKey =
-  | "notFound"
   | "dateTba"
   | "locationTba"
   | "map"
@@ -61,7 +60,6 @@ export type SessionKey =
 
 export const sessionMessages: Messages<SessionKey> = {
   en: {
-    notFound: "Session not found.",
     dateTba: "Date TBA",
     locationTba: "Location TBA",
     map: "Map",
@@ -125,7 +123,6 @@ export const sessionMessages: Messages<SessionKey> = {
     notYou: "Not you?",
   },
   cs: {
-    notFound: "Událost nebyla nalezena.",
     dateTba: "Datum bude upřesněno",
     locationTba: "Místo bude upřesněno",
     map: "Mapa",

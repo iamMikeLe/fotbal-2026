@@ -1,6 +1,6 @@
 import type { Messages } from "../lib/useI18n";
 
-// Header, admin login and auth guard.
+// Header, admin login, auth guard and the shared error states.
 type CommonKey =
   | "brand"
   | "language"
@@ -11,7 +11,12 @@ type CommonKey =
   | "signIn"
   | "signingIn"
   | "loginFailed"
-  | "close";
+  | "close"
+  | "retry"
+  | "backHome"
+  | "loadFailed"
+  | "gameNotFound"
+  | "pageNotFound";
 
 export const common: Messages<CommonKey> = {
   en: {
@@ -25,6 +30,11 @@ export const common: Messages<CommonKey> = {
     signingIn: "Signing in…",
     loginFailed: "Login failed",
     close: "Close",
+    retry: "Retry",
+    backHome: "Back to home",
+    loadFailed: "The app couldn't load this. Check your connection and try again.",
+    gameNotFound: "This game doesn't exist",
+    pageNotFound: "This page doesn't exist",
   },
   cs: {
     brand: "Amatérský Fotbal",
@@ -37,5 +47,10 @@ export const common: Messages<CommonKey> = {
     signingIn: "Přihlašování…",
     loginFailed: "Přihlášení se nezdařilo",
     close: "Zavřít",
+    retry: "Zkusit znovu",
+    backHome: "Zpět na úvod",
+    loadFailed: "Aplikaci se to nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.",
+    gameNotFound: "Tento zápas neexistuje",
+    pageNotFound: "Tato stránka neexistuje",
   },
 };

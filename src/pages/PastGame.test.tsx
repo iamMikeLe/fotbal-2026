@@ -1,3 +1,4 @@
+import { AxiosError } from "axios";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -90,5 +91,31 @@ describe("PastGame", () => {
 
     expect(await screen.findByText(/Zpět/)).toBeInTheDocument();
     expect(screen.getByText(/Lavička hanby/)).toBeInTheDocument();
+  });
+});
+
+describe("PastGame load failures", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.mocked(getSession).mockReset();
+  });
+
+  it("says the game doesn't exist for a 404", async () => {
+    const response = { status: 404 } as AxiosError["response"]; // partial response
+    vi.mocked(getSession).mockRejectedValue(new AxiosError("nope", undefined, undefined, undefined, response));
+    renderPage();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("This game doesn't exist");
+  });
+
+  it("offers Retry for a network error and Retry refetches", async () => {
+    vi.mocked(getSession).mockRejectedValueOnce(new Error("Network Error"));
+    vi.mocked(getSession).mockResolvedValue(makeSession());
+    renderPage();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("couldn't load");
+    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByRole("heading", { name: "Friday" })).toBeInTheDocument();
   });
 });
