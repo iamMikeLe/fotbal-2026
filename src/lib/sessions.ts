@@ -1,5 +1,6 @@
 import { api, uploadApi } from "./api";
-import type { Session, Player } from "../types";
+import type { Player, Session } from "../types";
+import type { Language } from "./useI18n";
 
 // Strapi v5 response shape: { data: T, meta: ... }
 type Wrap<T> = { data: T };
@@ -26,7 +27,25 @@ export type CreateSessionInput = {
   capacity?: number;
   paymentInfo?: string;
   paymentQrId?: number; // uploaded media id
+  price?: number; // whole crowns; left out when the session has none
 };
+
+// Price field text -> whole crowns. Empty means no price (value null).
+export function parsePrice(text: string): { valid: boolean; value: number | null } {
+  const trimmed = text.trim();
+  if (trimmed === "") return { valid: true, value: null };
+  return /^\d+$/.test(trimmed)
+    ? { valid: true, value: Number(trimmed) }
+    : { valid: false, value: null };
+}
+
+// "150 Kč" (grouped by the language: "1,500 Kč" / "1 500 Kč").
+export function formatPrice(amount: number, language: Language): string {
+  const number = new Intl.NumberFormat(language === "cs" ? "cs-CZ" : "en-GB", {
+    maximumFractionDigits: 0,
+  }).format(amount);
+  return number + "\u00a0Kč";
+}
 
 // datetime-local strings have no timezone — treat as local and emit proper UTC ISO
 export function localToISO(v?: string): string | null {
@@ -53,6 +72,8 @@ export async function createSession(input: CreateSessionInput): Promise<Session>
       location: input.location || null,
       capacity: input.capacity ?? 15,
       paymentInfo: input.paymentInfo || null,
+      // Only sent when set, so a server without the field never sees it.
+      ...(input.price !== undefined && { price: input.price }),
       isOpen: true,
       paymentQr: input.paymentQrId ?? null,
     },
@@ -61,12 +82,6 @@ export async function createSession(input: CreateSessionInput): Promise<Session>
     params: { populate: "*" },
   });
   return data.data;
-}
-
-// Czech weekday name (pondělí, úterý, …) — capitalized.
-function czechWeekday(d: Date): string {
-  const name = new Intl.DateTimeFormat("cs-CZ", { weekday: "long" }).format(d);
-  return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
 // Whether a location string looks like a clickable URL (bare domains like
@@ -86,106 +101,69 @@ export function isSessionPast(session: Pick<Session, "date" | "endDate">): boole
 }
 
 // Whether a session belongs in the "past games" list. Time is the primary rule;
-// the second clause keeps dateless legacy sessions that were closed after a game
-// was actually played from vanishing.
+// the second clause keeps closed dateless sessions from vanishing.
 export function isPastGame(session: Session): boolean {
-  return (
-    isSessionPast(session) ||
-    Boolean(!session.isOpen && session.mode && (session.teams?.length ?? 0) > 0)
-  );
+  return isSessionPast(session) || (!session.isOpen && !session.date);
 }
 
-// Format a session's date/time for display. Same-day range shows date once.
-// Prepends the Czech weekday name everywhere.
+// Upcoming games (soonest first, dateless last) and past games (newest first).
+// A closed session that hasn't happened yet stays upcoming.
+export function splitGames(sessions: Session[]): { upcoming: Session[]; past: Session[] } {
+  const time = (s: Session) => (s.date ? new Date(s.date).getTime() : null);
+  const upcoming = sessions
+    .filter((s) => !isPastGame(s))
+    .sort((a, b) => {
+      const at = time(a);
+      const bt = time(b);
+      if (at === null || bt === null) return (at === null ? 1 : 0) - (bt === null ? 1 : 0);
+      return at - bt;
+    });
+  const past = sessions
+    .filter(isPastGame)
+    .sort((a, b) => (b.date ?? b.createdAt).localeCompare(a.date ?? a.createdAt));
+  return { upcoming, past };
+}
+
+// The people waiting for a place in a full session, first in line first (the order the server promotes in).
+export function waitlistQueue(players: Player[]): Player[] {
+  return players
+    .filter((p) => !p.canceled && p.waitlisted)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+// Players who hold a place (didn't cancel, not queued), and how many of them paid.
+export function paidCounts(session: Session): { paid: number; total: number } {
+  const players = (session.players ?? []).filter((p) => !p.canceled && !p.waitlisted);
+  return { paid: players.filter((p) => p.paid).length, total: players.length };
+}
+
+// Format a session's date/time for display, e.g. "Fri 11 Dec · 18:00–19:30" (English) or
+// "Pá 11. 12. · 18:00–19:30" (Czech). A same-day range shows the date once; no seconds.
 export function formatSessionWhen(
   date?: string | null,
   endDate?: string | null,
   fallback = "no date",
+  language: Language = "en",
 ): string {
   if (!date) return fallback;
+  const locale = language === "cs" ? "cs-CZ" : "en-GB";
+  const part = (d: Date, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { hourCycle: "h23", ...options }).format(d);
+  const dayMonth: Intl.DateTimeFormatOptions =
+    language === "cs" ? { day: "numeric", month: "numeric" } : { day: "numeric", month: "short" };
+  const day = (d: Date) => {
+    const weekday = part(d, { weekday: "short" });
+    return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${part(d, dayMonth)}`;
+  };
+  const time = (d: Date) => part(d, { hour: "2-digit", minute: "2-digit" });
+
   const start = new Date(date);
-  if (!endDate) return `${czechWeekday(start)} · ${start.toLocaleString()}`;
+  if (!endDate) return `${day(start)} · ${time(start)}`;
   const end = new Date(endDate);
-  const timeOpts: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
   if (start.toDateString() === end.toDateString()) {
-    return `${czechWeekday(start)} · ${start.toLocaleDateString()} · ${start.toLocaleTimeString([], timeOpts)} – ${end.toLocaleTimeString([], timeOpts)}`;
+    return `${day(start)} · ${time(start)}–${time(end)}`;
   }
-  return `${czechWeekday(start)} · ${start.toLocaleString()} – ${czechWeekday(end)} · ${end.toLocaleString()}`;
-}
-
-// ── Calendar (.ics) export ────────────────────────────────────────────────
-const pad2 = (n: number) => n.toString().padStart(2, "0");
-
-// ISO → "20260115T100000Z" (UTC basic format per RFC 5545)
-function toIcsUtc(iso: string): string {
-  const d = new Date(iso);
-  return (
-    `${d.getUTCFullYear()}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}` +
-    `T${pad2(d.getUTCHours())}${pad2(d.getUTCMinutes())}${pad2(d.getUTCSeconds())}Z`
-  );
-}
-
-// RFC 5545 §3.3.11 text escaping
-function icsEscape(s: string): string {
-  return s.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
-}
-
-export function buildSessionIcs(session: Session, url: string): string {
-  if (!session.date) return "";
-  const start = session.date;
-  // Default to 90 min if no explicit end time.
-  const end =
-    session.endDate ??
-    new Date(new Date(start).getTime() + 90 * 60 * 1000).toISOString();
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//fotbal-2026//EN",
-    "CALSCALE:GREGORIAN",
-    "BEGIN:VEVENT",
-    `UID:session-${session.documentId}@fotbal-2026`,
-    `DTSTAMP:${toIcsUtc(new Date().toISOString())}`,
-    `DTSTART:${toIcsUtc(start)}`,
-    `DTEND:${toIcsUtc(end)}`,
-    `SUMMARY:${icsEscape(session.title)}`,
-    session.location ? `LOCATION:${icsEscape(session.location)}` : "",
-    `URL:${url}`,
-    `DESCRIPTION:${icsEscape(`Details: ${url}`)}`,
-    "END:VEVENT",
-    "END:VCALENDAR",
-  ].filter(Boolean);
-  return lines.join("\r\n");
-}
-
-// Facebook/Messenger/Instagram etc. open links in an embedded in-app browser
-// that blocks blob: downloads and the `download` attribute entirely — there's
-// no way to make the native "Add to Calendar" flow work inside them.
-export function isInAppBrowser(): boolean {
-  const ua = navigator.userAgent || "";
-  return /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|MicroMessenger|TikTok/i.test(ua);
-}
-
-export function downloadSessionIcs(session: Session, url: string): void {
-  const ics = buildSessionIcs(session, url);
-  if (!ics) return;
-
-  if (isInAppBrowser()) {
-    // Blob/download-attribute downloads don't work in these webviews; a plain
-    // data: URI navigation is the only thing with a chance of being handled
-    // (and still may not work — the button shows a hint to open in a real browser).
-    window.open(`data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`, "_blank");
-    return;
-  }
-
-  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-  const href = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = href;
-  a.download = `${session.title.replace(/[^a-z0-9-]+/gi, "-") || "session"}.ics`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(href);
+  return `${day(start)} · ${time(start)} – ${day(end)} · ${time(end)}`;
 }
 
 export async function deleteSession(documentId: string): Promise<void> {
@@ -206,6 +184,7 @@ export async function updateSession(
       | "fullVideoUrl"
       | "description"
       | "capacity"
+      | "price"
     >
   > & { paymentQr?: number | null }
 ): Promise<Session> {
@@ -223,68 +202,4 @@ export async function uploadFile(file: File): Promise<number> {
   form.append("files", file);
   const { data } = await uploadApi.post<{ id: number }[]>("/upload", form);
   return data[0].id;
-}
-
-// Players
-export async function registerPlayer(
-  sessionDocumentId: string,
-  input: { name: string; phone: string }
-): Promise<Player> {
-  const { data } = await api.post<Wrap<Player>>("/players", {
-    data: {
-      name: input.name.trim(),
-      phone: input.phone.trim(),
-      session: sessionDocumentId,
-    },
-  });
-  return data.data;
-}
-
-// Public mark-as-paid: requires the player's own phone number as confirmation.
-export async function markPlayerPaid(
-  documentId: string,
-  phone: string
-): Promise<Player> {
-  const { data } = await api.put<Wrap<Player>>(`/players/${documentId}`, {
-    data: { paid: true, phone: phone.trim() },
-  });
-  return data.data;
-}
-
-// Public self-removal: requires the player's own phone number as confirmation.
-export async function cancelPlayer(
-  documentId: string,
-  phone: string
-): Promise<Player> {
-  const { data } = await api.put<Wrap<Player>>(`/players/${documentId}`, {
-    data: { canceled: true, phone: phone.trim() },
-  });
-  return data.data;
-}
-
-// Public re-registration after canceling: requires the same phone number used
-// to register originally, and is subject to the same capacity/open checks.
-export async function reregisterPlayer(
-  documentId: string,
-  phone: string
-): Promise<Player> {
-  const { data } = await api.put<Wrap<Player>>(`/players/${documentId}`, {
-    data: { canceled: false, phone: phone.trim() },
-  });
-  return data.data;
-}
-
-// Admin-only: unconditional toggle (uses JWT).
-export async function setPlayerPaid(
-  documentId: string,
-  paid: boolean
-): Promise<Player> {
-  const { data } = await api.put<Wrap<Player>>(`/players/${documentId}`, {
-    data: { paid },
-  });
-  return data.data;
-}
-
-export async function deletePlayer(documentId: string): Promise<void> {
-  await api.delete(`/players/${documentId}`);
 }

@@ -30,3 +30,17 @@ export function mediaUrl(url?: string | null): string | null {
   if (url.startsWith("http")) return url;
   return `${baseURL}${url}`;
 }
+
+// Message Strapi sent with a failed request, if any
+export function apiErrorMessage(err: unknown): string | null {
+  if (axios.isAxiosError<{ error?: { message?: string } }>(err)) {
+    return err.response?.data?.error?.message ?? null;
+  }
+  return null;
+}
+
+// Whether Strapi answered 404, i.e. the thing asked for doesn't exist
+// (as opposed to a network error or a server failure).
+export function isNotFound(err: unknown): boolean {
+  return axios.isAxiosError(err) && err.response?.status === 404;
+}

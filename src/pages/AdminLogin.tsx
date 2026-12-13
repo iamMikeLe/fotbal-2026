@@ -1,14 +1,18 @@
 import { useState } from "react";
 import { useLocation, useNavigate, Navigate } from "react-router-dom";
-import { useAuth } from "../lib/auth";
+import { common } from "../i18n/common";
+import { useAuth } from "../lib/useAuth";
+import { useI18n } from "../lib/useI18n";
 import axios from "axios";
 
 export default function AdminLogin() {
   const { user, login } = useAuth();
+  const { t } = useI18n();
   const nav = useNavigate();
   const loc = useLocation() as { state?: { from?: { pathname: string } } };
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  // After a failed login: the server's message, or "" to show the translated default.
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -25,7 +29,7 @@ export default function AdminLogin() {
       const msg =
         axios.isAxiosError(err) &&
         (err.response?.data as { error?: { message?: string } } | undefined)?.error?.message;
-      setError(msg || "Login failed");
+      setError(msg || "");
     } finally {
       setBusy(false);
     }
@@ -34,28 +38,36 @@ export default function AdminLogin() {
   return (
     <div className="card max-w-sm mx-auto mt-12 bg-base-100 shadow">
       <div className="card-body">
-        <h1 className="card-title">Admin login</h1>
+        <h1 className="card-title">{t(common, "loginTitle")}</h1>
         <form onSubmit={onSubmit} className="space-y-3">
-          <input
-            type="text"
-            placeholder="email or username"
-            value={identifier}
-            onChange={(e) => setIdentifier(e.target.value)}
-            required
-            className="input input-bordered w-full"
-          />
-          <input
-            type="password"
-            placeholder="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            className="input input-bordered w-full"
-          />
-          {error && <div className="alert alert-error py-2 text-sm">{error}</div>}
+          <label className="block">
+            <span className="text-sm font-medium">{t(common, "identifierLabel")}</span>
+            <input
+              type="text"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              required
+              className="input input-bordered w-full mt-1"
+            />
+          </label>
+          <label className="block">
+            <span className="text-sm font-medium">{t(common, "passwordLabel")}</span>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="input input-bordered w-full mt-1"
+            />
+          </label>
+          {error !== null && (
+            <div role="alert" className="alert alert-error py-2 text-sm">
+              {error || t(common, "loginFailed")}
+            </div>
+          )}
           <button type="submit" disabled={busy} className="btn btn-primary w-full">
             {busy && <span className="loading loading-spinner loading-sm" />}
-            {busy ? "Signing in…" : "Sign in"}
+            {busy ? t(common, "signingIn") : t(common, "signIn")}
           </button>
         </form>
       </div>

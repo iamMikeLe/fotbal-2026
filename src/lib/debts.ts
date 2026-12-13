@@ -13,7 +13,7 @@ export type Debtor = {
 // Group by phone when we have one — the same person may register under slightly
 // different names ("Petr", "Petr N."), and the phone is what they confirm with.
 // Fall back to the normalized name so phone-less legacy players still collapse.
-function debtorKey(p: Player): string {
+export function playerGroupKey(p: Player): string {
   const phone = p.phone?.trim();
   return phone ? `phone:${phone}` : `name:${p.name.trim().toLowerCase()}`;
 }
@@ -30,9 +30,9 @@ export function collectDebtors(sessions: Session[]): Debtor[] {
 
   for (const session of sessions.filter(isPastGame)) {
     for (const player of session.players ?? []) {
-      // Canceled players gave up their spot, so they owe nothing.
-      if (player.paid || player.canceled) continue;
-      const key = debtorKey(player);
+      // Canceled players gave up their spot, and queued ones never got one, so they owe nothing.
+      if (player.paid || player.canceled || player.waitlisted) continue;
+      const key = playerGroupKey(player);
       const existing = byKey.get(key);
       if (existing) {
         existing.debts.push({ session, player });
@@ -50,6 +50,15 @@ export function collectDebtors(sessions: Session[]): Debtor[] {
   return Array.from(byKey.values())
     .map((d) => ({ ...d, debts: d.debts.sort(sortDebtsDesc) }))
     .sort((a, b) => b.debts.length - a.debts.length || a.name.localeCompare(b.name));
+}
+
+// What one person owes: the prices of their unpaid sessions (sessions without a price count 0).
+export function debtTotal(debtor: Debtor): number {
+  return debtor.debts.reduce((sum, { session }) => sum + (session.price ?? 0), 0);
+}
+
+export function totalOwed(debtors: Debtor[]): number {
+  return debtors.reduce((sum, debtor) => sum + debtTotal(debtor), 0);
 }
 
 export function matchesDebtorQuery(d: Debtor, query: string): boolean {
