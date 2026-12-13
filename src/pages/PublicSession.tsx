@@ -29,7 +29,7 @@ export default function PublicSession() {
     queryFn: () => getSession(id),
     enabled: !!id,
   });
-  useDocumentTitle(s?.title ?? (isNotFound(error) ? t(common, "gameNotFound") : t(titles, "game")));
+  useDocumentTitle(s?.title?.trim() || (isNotFound(error) ? t(common, "gameNotFound") : t(titles, "game")));
 
   const [remembered, setRemembered] = useState(readRememberedPlayer);
   const [registerOpen, setRegisterOpen] = useState(false);

@@ -61,6 +61,13 @@ function renderPage() {
 describe("PublicSession states", () => {
   beforeEach(() => localStorage.clear());
 
+  it("falls back to Game in the title when the session title is blank", async () => {
+    vi.mocked(getSession).mockResolvedValue(makeSession({ title: "  " }));
+    renderPage();
+    await screen.findByText("Hall 1");
+    expect(document.title).toBe("Game · Fotbal 2026");
+  });
+
   it("sets the document title to the session title", async () => {
     vi.mocked(getSession).mockResolvedValue(makeSession({ title: "Friday night" }));
     renderPage();

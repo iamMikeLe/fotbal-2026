@@ -26,7 +26,7 @@ export default function PastGame() {
     queryFn: () => getSession(id),
     enabled: !!id,
   });
-  useDocumentTitle(s?.title ?? (isNotFound(error) ? t(common, "gameNotFound") : t(titles, "game")));
+  useDocumentTitle(s?.title?.trim() || (isNotFound(error) ? t(common, "gameNotFound") : t(titles, "game")));
 
   const [payFor, setPayFor] = useState<{ documentId: string; name: string } | null>(null);
 

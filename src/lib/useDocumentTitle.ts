@@ -6,6 +6,7 @@ const BRAND = "Fotbal 2026";
 // Every screen calls it, so the next screen's call replaces this one; nothing is restored on unmount.
 export function useDocumentTitle(name?: string) {
   useEffect(() => {
-    document.title = name ? `${name} · ${BRAND}` : BRAND;
+    const trimmed = name?.trim();
+    document.title = trimmed ? `${trimmed} · ${BRAND}` : BRAND;
   }, [name]);
 }

@@ -28,6 +28,11 @@ describe("useDocumentTitle", () => {
     expect(document.title).toBe("Fotbal 2026");
   });
 
+  it("shows just the brand for a blank name", () => {
+    render(<Screen name="   " />);
+    expect(document.title).toBe("Fotbal 2026");
+  });
+
   it("follows the name as it changes and never shows undefined", () => {
     const { rerender } = render(<Screen />);
     rerender(<Screen name="Friday" />);

@@ -43,7 +43,7 @@ export default function AdminSession() {
     queryFn: () => getSession(id),
     enabled: !!id,
   });
-  useDocumentTitle(s?.title ?? (isNotFound(error) ? t(common, "gameNotFound") : t(titles, "game")));
+  useDocumentTitle(s?.title?.trim() || (isNotFound(error) ? t(common, "gameNotFound") : t(titles, "game")));
 
   const [detailsDirty, setDetailsDirty] = useState(false);
   const [afterGameDirty, setAfterGameDirty] = useState(false);
