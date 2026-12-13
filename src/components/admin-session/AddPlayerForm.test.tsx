@@ -33,7 +33,7 @@ async function fill(name: string, phone: string) {
 }
 
 describe("AddPlayerForm", () => {
-  beforeEach(() => vi.mocked(registerPlayer).mockReset());
+  beforeEach(() => vi.resetAllMocks());
 
   it("registers the player in the session without asking for the waitlist, then clears the form", async () => {
     vi.mocked(registerPlayer).mockResolvedValue(player({}));

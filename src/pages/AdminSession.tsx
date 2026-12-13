@@ -22,6 +22,7 @@ import CopyLinkButton from "../components/CopyLinkButton";
 import ShareButton from "../components/ShareButton";
 import SessionDetailsForm, { type DetailsSave } from "../components/admin-session/SessionDetailsForm";
 import AfterGameForm, { type AfterGameSave } from "../components/admin-session/AfterGameForm";
+import AddPlayerForm from "../components/admin-session/AddPlayerForm";
 import PlayerList from "../components/admin-session/PlayerList";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { useUnsavedChangesGuard } from "../components/admin-session/useUnsavedChangesGuard";
@@ -185,6 +186,8 @@ export default function AdminSession() {
       )}
 
       {playerError && <div role="alert" className="alert alert-error py-2 text-sm">{playerError}</div>}
+
+      <AddPlayerForm session={s} />
 
       <PlayerList
         players={players}
