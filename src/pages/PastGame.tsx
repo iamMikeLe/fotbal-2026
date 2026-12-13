@@ -3,6 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { markPlayerPaid } from "../lib/players";
 import { formatSessionWhen, getSession } from "../lib/sessions";
+import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { titles } from "../i18n/titles";
 import { useI18n } from "../lib/useI18n";
 import { common } from "../i18n/common";
 import { pastGame, type PastGameKey } from "../i18n/pastGame";
@@ -24,6 +26,7 @@ export default function PastGame() {
     queryFn: () => getSession(id),
     enabled: !!id,
   });
+  useDocumentTitle(s?.title ?? (isNotFound(error) ? t(common, "gameNotFound") : t(titles, "game")));
 
   const [payFor, setPayFor] = useState<{ documentId: string; name: string } | null>(null);
 

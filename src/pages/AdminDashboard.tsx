@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { deleteSession, listSessions, splitGames } from "../lib/sessions";
 import { apiErrorMessage } from "../lib/api";
+import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { titles } from "../i18n/titles";
 import { useI18n } from "../lib/useI18n";
 import { dashboardMessages } from "../i18n/dashboard";
 import ConfirmDialog from "../components/ConfirmDialog";
@@ -11,6 +13,7 @@ import type { Session } from "../types";
 
 export default function AdminDashboard() {
   const { t } = useI18n();
+  useDocumentTitle(t(titles, "sessions"));
   const queryClient = useQueryClient();
   const { data: sessions = [], isLoading } = useQuery({
     queryKey: ["sessions"],

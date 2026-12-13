@@ -17,6 +17,8 @@ import { apiErrorMessage, isNotFound } from "../lib/api";
 import type { Session } from "../types";
 import { common } from "../i18n/common";
 import ErrorState from "../components/ErrorState";
+import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { titles } from "../i18n/titles";
 import { useI18n } from "../lib/useI18n";
 import CopyLinkButton from "../components/CopyLinkButton";
 import ShareButton from "../components/ShareButton";
@@ -41,6 +43,7 @@ export default function AdminSession() {
     queryFn: () => getSession(id),
     enabled: !!id,
   });
+  useDocumentTitle(s?.title ?? (isNotFound(error) ? t(common, "gameNotFound") : t(titles, "game")));
 
   const [detailsDirty, setDetailsDirty] = useState(false);
   const [afterGameDirty, setAfterGameDirty] = useState(false);
