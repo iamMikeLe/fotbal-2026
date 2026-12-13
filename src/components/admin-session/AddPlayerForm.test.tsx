@@ -60,6 +60,7 @@ describe("AddPlayerForm", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("A player with this name is already registered");
     expect(screen.getByLabelText("Name")).toHaveValue("Alex");
+    expect(screen.getByLabelText("Phone (9 digits)")).toHaveValue("771594729");
   });
 
   it("asks for a name and a 9-digit phone before calling the server", async () => {

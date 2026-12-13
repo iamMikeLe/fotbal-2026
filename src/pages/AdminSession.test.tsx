@@ -1,5 +1,5 @@
 import { AxiosError } from "axios";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
@@ -154,6 +154,17 @@ describe("AdminSession next week's game", () => {
 
     await vi.waitFor(() => expect(getSession).toHaveBeenCalledWith("s2"));
     expect(vi.mocked(createSession).mock.calls[0][0]).toMatchObject({ title: "Friday", capacity: 10 });
+  });
+
+  it("creates one session when the button is clicked twice in the same tick", async () => {
+    vi.mocked(createSession).mockResolvedValue(created);
+    renderPage();
+
+    const button = await screen.findByRole("button", { name: "Create next week's" });
+    act(() => { button.click(); button.click(); });
+
+    await vi.waitFor(() => expect(getSession).toHaveBeenCalledWith("s2"));
+    expect(createSession).toHaveBeenCalledTimes(1);
   });
 
   it("asks first when there are unsaved changes, and creates nothing on Stay", async () => {

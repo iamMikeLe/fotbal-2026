@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { adminSession } from "../i18n/adminSession";
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -61,12 +61,15 @@ export default function AdminSession() {
     ...reportFailure(t(adminSession, "updateFailed")),
   });
 
+  // Set at once on click: isPending only updates after a render, so a double click in one tick would pass it.
+  const creatingNext = useRef(false);
   const createNext = useMutation({
     mutationFn: (source: Session) => createSession(nextWeekInput(source)),
     onSuccess: (created) => {
       qc.invalidateQueries({ queryKey: ["sessions"] });
       navigate(`/admin/s/${created.documentId}`);
     },
+    onSettled: () => { creatingNext.current = false; },
     ...reportFailure(t(adminSession, "createNextFailed")),
   });
 
@@ -158,7 +161,11 @@ export default function AdminSession() {
             <ShareButton session={s} link={link} fallback="none" />
             <button type="button" className="btn btn-outline btn-sm min-h-11"
               disabled={createNext.isPending}
-              onClick={() => guard.runOrAsk(() => createNext.mutate(s))}>
+              onClick={() => guard.runOrAsk(() => {
+                if (creatingNext.current) return;
+                creatingNext.current = true;
+                createNext.mutate(s);
+              })}>
               {t(adminSession, createNext.isPending ? "creatingNext" : "createNext")}
             </button>
           </div>
@@ -168,7 +175,7 @@ export default function AdminSession() {
       {actionError && <div role="alert" className="alert alert-error py-2 text-sm">{actionError}</div>}
 
       <SessionDetailsForm
-        key={s.documentId}
+        key={`details-${s.documentId}`}
         session={s}
         isSaving={saveDetails.isPending}
         onSave={(values, onSaved) => saveDetails.mutate(values, { onSuccess: onSaved })}
@@ -177,7 +184,7 @@ export default function AdminSession() {
 
       {showAfterGame && (
         <AfterGameForm
-          key={s.documentId}
+          key={`after-game-${s.documentId}`}
           session={s}
           isSaving={saveAfterGame.isPending}
           onSave={(values) => saveAfterGame.mutate(values)}
@@ -187,7 +194,7 @@ export default function AdminSession() {
 
       {playerError && <div role="alert" className="alert alert-error py-2 text-sm">{playerError}</div>}
 
-      <AddPlayerForm session={s} />
+      <AddPlayerForm key={`add-player-${s.documentId}`} session={s} />
 
       <PlayerList
         players={players}
