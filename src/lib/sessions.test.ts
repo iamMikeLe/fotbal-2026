@@ -1,5 +1,13 @@
-import { describe, expect, it } from "vitest";
-import { formatPrice, formatSessionWhen, paidCounts, parsePrice, splitGames, waitlistQueue } from "./sessions";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  formatPrice,
+  formatSessionWhen,
+  nextWeekInput,
+  paidCounts,
+  parsePrice,
+  splitGames,
+  waitlistQueue,
+} from "./sessions";
 import type { Player, Session } from "../types";
 
 const hour = 60 * 60 * 1000;
@@ -133,5 +141,66 @@ describe("formatPrice", () => {
     expect(formatPrice(150, "en")).toBe("150 Kč");
     expect(formatPrice(150, "cs")).toBe("150 Kč");
     expect(formatPrice(1500, "cs")).toBe("1 500 Kč");
+  });
+});
+
+describe("nextWeekInput", () => {
+  // The weekly game keeps its local wall-clock time, so the dates are checked in Prague time.
+  beforeAll(() => { vi.stubEnv("TZ", "Europe/Prague"); });
+  afterAll(() => { vi.unstubAllEnvs(); });
+
+  it("copies the game details and moves the start and end by 7 days", () => {
+    const input = nextWeekInput(
+      session("old", {
+        title: "Friday football",
+        location: "Hall 2",
+        capacity: 12,
+        paymentInfo: "IBAN 123",
+        price: 150,
+        paymentQr: { id: 9, documentId: "q", url: "/q.png", name: "q" },
+        date: "2026-06-05T16:00:00.000Z", // 18:00 in Prague
+        endDate: "2026-06-05T17:30:00.000Z",
+        players: [player({})],
+      }),
+    );
+
+    expect(input).toEqual({
+      title: "Friday football",
+      location: "Hall 2",
+      capacity: 12,
+      paymentInfo: "IBAN 123",
+      price: 150,
+      paymentQrId: 9,
+      date: "2026-06-12T18:00",
+      endDate: "2026-06-12T19:30",
+    });
+  });
+
+  it("keeps the local time when the clocks go back (24 Oct to 31 Oct)", () => {
+    const input = nextWeekInput(
+      session("old", { date: "2026-10-24T16:00:00.000Z", endDate: "2026-10-24T17:30:00.000Z" }),
+    );
+
+    expect(input.date).toBe("2026-10-31T18:00");
+    expect(input.endDate).toBe("2026-10-31T19:30");
+  });
+
+  it("keeps the local time when the clocks go forward (23 Mar to 30 Mar)", () => {
+    const input = nextWeekInput(
+      session("old", { date: "2026-03-23T17:00:00.000Z", endDate: "2026-03-23T18:30:00.000Z" }),
+    );
+
+    expect(input.date).toBe("2026-03-30T18:00");
+    expect(input.endDate).toBe("2026-03-30T19:30");
+  });
+
+  it("keeps a missing end and a missing date missing, and leaves out an empty price", () => {
+    const noEnd = nextWeekInput(session("old", { date: "2026-06-05T16:00:00.000Z", price: null }));
+    expect(noEnd.endDate).toBeUndefined();
+    expect(noEnd.price).toBeUndefined();
+
+    const noDate = nextWeekInput(session("old"));
+    expect(noDate.date).toBeUndefined();
+    expect(noDate.endDate).toBeUndefined();
   });
 });

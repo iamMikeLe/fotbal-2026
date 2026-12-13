@@ -8,6 +8,9 @@ type AdminSessionKey =
   | "openSwitchOpen"
   | "openSwitchClosed"
   | "updateFailed"
+  | "createNext"
+  | "creatingNext"
+  | "createNextFailed"
   | "detailsHeading"
   | "title"
   | "start"
@@ -32,6 +35,17 @@ type AdminSessionKey =
   | "recapPlaceholder"
   | "save"
   | "saveAfterGameFailed"
+  | "addPlayerHeading"
+  | "addPlayerName"
+  | "addPlayerPhone"
+  | "addPlayerSubmit"
+  | "addingPlayer"
+  | "addNameRequired"
+  | "addPhoneInvalid"
+  | "addPlayerFailed"
+  | "playerAdded"
+  | "cannotAddClosed"
+  | "cannotAddFull"
   | "players"
   | "nobodyRegistered"
   | "waitlistSection"
@@ -60,6 +74,9 @@ export const adminSession: Messages<AdminSessionKey> = {
     openSwitchOpen: "Open",
     openSwitchClosed: "Closed",
     updateFailed: "Could not update the session",
+    createNext: "Create next week's",
+    creatingNext: "Creating…",
+    createNextFailed: "Could not create next week's game",
     detailsHeading: "Session details",
     title: "Title",
     start: "Start",
@@ -84,6 +101,17 @@ export const adminSession: Messages<AdminSessionKey> = {
     recapPlaceholder: "Write a short summary of what happened in this session…",
     save: "Save",
     saveAfterGameFailed: "Could not save the video link and recap",
+    addPlayerHeading: "Add player",
+    addPlayerName: "Name",
+    addPlayerPhone: "Phone (9 digits)",
+    addPlayerSubmit: "Add player",
+    addingPlayer: "Adding…",
+    addNameRequired: "Enter a name",
+    addPhoneInvalid: "Phone must be exactly 9 digits",
+    addPlayerFailed: "Could not add the player",
+    playerAdded: "{name} added",
+    cannotAddClosed: "This session is closed. Reopen the session to add players.",
+    cannotAddFull: "{taken} of {capacity} places are taken. Raise the capacity to add players.",
     players: "Players",
     nobodyRegistered: "Nobody registered yet.",
     waitlistSection: "Waitlist",
@@ -111,6 +139,9 @@ export const adminSession: Messages<AdminSessionKey> = {
     openSwitchOpen: "Otevřeno",
     openSwitchClosed: "Zavřeno",
     updateFailed: "Zápas se nepodařilo upravit",
+    createNext: "Vytvořit na příští týden",
+    creatingNext: "Vytvářím…",
+    createNextFailed: "Zápas na příští týden se nepodařilo vytvořit",
     detailsHeading: "Údaje o zápase",
     title: "Název",
     start: "Začátek",
@@ -135,6 +166,17 @@ export const adminSession: Messages<AdminSessionKey> = {
     recapPlaceholder: "Napiš krátké shrnutí, jak zápas dopadl…",
     save: "Uložit",
     saveAfterGameFailed: "Odkaz na video a shrnutí se nepodařilo uložit",
+    addPlayerHeading: "Přidat hráče",
+    addPlayerName: "Jméno",
+    addPlayerPhone: "Telefon (9 číslic)",
+    addPlayerSubmit: "Přidat hráče",
+    addingPlayer: "Přidávám…",
+    addNameRequired: "Zadej jméno",
+    addPhoneInvalid: "Telefon musí mít přesně 9 číslic",
+    addPlayerFailed: "Hráče se nepodařilo přidat",
+    playerAdded: "Hráč {name} přidán",
+    cannotAddClosed: "Zápas je zavřený. Pro přidání hráčů ho znovu otevři.",
+    cannotAddFull: "Obsazeno {taken} z {capacity} míst. Pro přidání hráčů zvyš kapacitu.",
     players: "Hráči",
     nobodyRegistered: "Zatím se nikdo nepřihlásil.",
     waitlistSection: "Čekací listina",

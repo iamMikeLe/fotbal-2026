@@ -63,6 +63,31 @@ export function isoToLocal(iso?: string | null): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+// A start or end moved 7 days on the calendar, keeping the local wall-clock time
+// (18:00 stays 18:00 across a daylight-saving change). Returns a datetime-local string.
+function weekLater(iso?: string | null): string | undefined {
+  if (!iso) return undefined;
+  const moved = new Date(iso);
+  if (isNaN(moved.getTime())) return undefined;
+  moved.setDate(moved.getDate() + 7);
+  return isoToLocal(moved.toISOString());
+}
+
+// The input for next week's game: same details, payment info (QR and price included),
+// start and end a week later. A missing date or end stays missing. Players are not copied.
+export function nextWeekInput(session: Session): CreateSessionInput {
+  return {
+    title: session.title,
+    date: weekLater(session.date),
+    endDate: weekLater(session.endDate),
+    location: session.location ?? undefined,
+    capacity: session.capacity,
+    paymentInfo: session.paymentInfo ?? undefined,
+    paymentQrId: session.paymentQr?.id,
+    price: session.price ?? undefined,
+  };
+}
+
 export async function createSession(input: CreateSessionInput): Promise<Session> {
   const payload = {
     data: {

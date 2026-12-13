@@ -1,17 +1,20 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { adminSession } from "../i18n/adminSession";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  createSession,
   formatSessionWhen,
   getSession,
   isPastGame,
   localToISO,
+  nextWeekInput,
   updateSession,
   uploadFile,
 } from "../lib/sessions";
 import { deletePlayer, setPlayerPaid } from "../lib/players";
 import { apiErrorMessage, isNotFound } from "../lib/api";
+import type { Session } from "../types";
 import { common } from "../i18n/common";
 import ErrorState from "../components/ErrorState";
 import { useI18n } from "../lib/useI18n";
@@ -19,6 +22,7 @@ import CopyLinkButton from "../components/CopyLinkButton";
 import ShareButton from "../components/ShareButton";
 import SessionDetailsForm, { type DetailsSave } from "../components/admin-session/SessionDetailsForm";
 import AfterGameForm, { type AfterGameSave } from "../components/admin-session/AfterGameForm";
+import AddPlayerForm from "../components/admin-session/AddPlayerForm";
 import PlayerList from "../components/admin-session/PlayerList";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { useUnsavedChangesGuard } from "../components/admin-session/useUnsavedChangesGuard";
@@ -30,6 +34,7 @@ function hasSessionStarted(date?: string | null) {
 export default function AdminSession() {
   const { id = "" } = useParams();
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const { t, language } = useI18n();
   const { data: s, isLoading, error, refetch } = useQuery({
     queryKey: ["session", id],
@@ -54,6 +59,18 @@ export default function AdminSession() {
     mutationFn: () => updateSession(id, { isOpen: !s?.isOpen }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["session", id] }),
     ...reportFailure(t(adminSession, "updateFailed")),
+  });
+
+  // Set at once on click: isPending only updates after a render, so a double click in one tick would pass it.
+  const creatingNext = useRef(false);
+  const createNext = useMutation({
+    mutationFn: (source: Session) => createSession(nextWeekInput(source)),
+    onSuccess: (created) => {
+      qc.invalidateQueries({ queryKey: ["sessions"] });
+      navigate(`/admin/s/${created.documentId}`);
+    },
+    onSettled: () => { creatingNext.current = false; },
+    ...reportFailure(t(adminSession, "createNextFailed")),
   });
 
   const saveDetails = useMutation({
@@ -142,6 +159,15 @@ export default function AdminSession() {
           <div className="flex flex-wrap items-start gap-2">
             <CopyLinkButton link={link} />
             <ShareButton session={s} link={link} fallback="none" />
+            <button type="button" className="btn btn-outline btn-sm min-h-11"
+              disabled={createNext.isPending}
+              onClick={() => guard.runOrAsk(() => {
+                if (creatingNext.current) return;
+                creatingNext.current = true;
+                createNext.mutate(s);
+              })}>
+              {t(adminSession, createNext.isPending ? "creatingNext" : "createNext")}
+            </button>
           </div>
         </div>
       </section>
@@ -149,6 +175,7 @@ export default function AdminSession() {
       {actionError && <div role="alert" className="alert alert-error py-2 text-sm">{actionError}</div>}
 
       <SessionDetailsForm
+        key={`details-${s.documentId}`}
         session={s}
         isSaving={saveDetails.isPending}
         onSave={(values, onSaved) => saveDetails.mutate(values, { onSuccess: onSaved })}
@@ -157,6 +184,7 @@ export default function AdminSession() {
 
       {showAfterGame && (
         <AfterGameForm
+          key={`after-game-${s.documentId}`}
           session={s}
           isSaving={saveAfterGame.isPending}
           onSave={(values) => saveAfterGame.mutate(values)}
@@ -165,6 +193,8 @@ export default function AdminSession() {
       )}
 
       {playerError && <div role="alert" className="alert alert-error py-2 text-sm">{playerError}</div>}
+
+      <AddPlayerForm key={`add-player-${s.documentId}`} session={s} />
 
       <PlayerList
         players={players}
@@ -175,7 +205,7 @@ export default function AdminSession() {
       />
 
       <ConfirmDialog
-        open={guard.pendingPath !== null}
+        open={guard.isAsking}
         title={t(adminSession, "leaveTitle")}
         message={t(adminSession, "leaveMessage")}
         confirmLabel={t(adminSession, "leave")}
