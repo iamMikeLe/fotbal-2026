@@ -39,7 +39,8 @@ export default function PublicSession() {
   // Waitlisted players hold no place: they are the queue, first come first served.
   const placedPlayers = activePlayers.filter((p) => !p.waitlisted);
   const waitlistedPlayers = waitlistQueue(players);
-  const canceledPlayers = players.filter((p) => p.canceled);
+  // Leaving the queue is not bailing: a waitlisted player never held a place.
+  const canceledPlayers = players.filter((p) => p.canceled && !p.waitlisted);
   const full = s ? placedPlayers.length >= s.capacity : false;
   const isDuplicate = (n: string) =>
     activePlayers.some((p) => p.name.trim().toLowerCase() === n.trim().toLowerCase());
