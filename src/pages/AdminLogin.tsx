@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { useLocation, useNavigate, Navigate } from "react-router-dom";
 import { common } from "../i18n/common";
+import { titles } from "../i18n/titles";
 import { useAuth } from "../lib/useAuth";
+import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { useI18n } from "../lib/useI18n";
 import axios from "axios";
 
 export default function AdminLogin() {
   const { user, login } = useAuth();
   const { t } = useI18n();
+  useDocumentTitle(t(titles, "login"));
   const nav = useNavigate();
   const loc = useLocation() as { state?: { from?: { pathname: string } } };
   const [identifier, setIdentifier] = useState("");

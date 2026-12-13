@@ -6,6 +6,8 @@ import { setPlayerPaid } from "../lib/players";
 import { formatPrice, formatSessionWhen, isPastGame, listSessions } from "../lib/sessions";
 import { collectDebtors, debtTotal, matchesDebtorQuery, totalOwed, type Debt, type Debtor } from "../lib/debts";
 import { reminderText, smsLink, whatsappLink } from "../lib/reminder";
+import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { titles } from "../i18n/titles";
 import { useI18n } from "../lib/useI18n";
 import { debts, type DebtsKey } from "../i18n/debts";
 
@@ -14,6 +16,7 @@ type CountedMessage = "pastSessions" | "players" | "entries";
 export default function AdminDebts() {
   const qc = useQueryClient();
   const { t, language } = useI18n();
+  useDocumentTitle(t(titles, "unpaid"));
   // Picks the singular, few (Czech 2-4) or other wording for a count.
   const counted = (message: CountedMessage, count: number) => {
     const category = new Intl.PluralRules(language).select(count);
