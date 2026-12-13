@@ -84,6 +84,18 @@ describe("PastGame", () => {
     expect(screen.queryByRole("button", { name: /mark paid/i })).not.toBeInTheDocument();
   });
 
+  it("lists a placed player who canceled as bailed but not one who left the queue", async () => {
+    vi.mocked(getSession).mockResolvedValue({
+      ...makeSession(),
+      players: [player(1, { paid: true }), player(3, { canceled: true }), player(4, { canceled: true, waitlisted: true })],
+    });
+    renderPage();
+
+    expect(await screen.findByText(/Wall of Shame/)).toBeInTheDocument();
+    expect(screen.getByText(/Player 3/)).toBeInTheDocument();
+    expect(screen.queryByText(/Player 4/)).not.toBeInTheDocument();
+  });
+
   it("keeps the dialog open and shows the failure when marking paid fails", async () => {
     vi.mocked(markPlayerPaid).mockRejectedValue(new Error("network"));
     const user = userEvent.setup();

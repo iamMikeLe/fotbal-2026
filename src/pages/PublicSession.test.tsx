@@ -123,6 +123,17 @@ describe("PublicSession states", () => {
     expect(cancelPlayer).toHaveBeenCalledWith("p3", "771594729");
   });
 
+  it("lists a placed player who canceled as bailed but not one who left the queue", async () => {
+    vi.mocked(getSession).mockResolvedValue(makeSession({
+      players: [player(1), { ...player(3), canceled: true }, { ...player(4), canceled: true, waitlisted: true }],
+    }));
+    renderPage();
+
+    expect(await screen.findByText(/Wall of Shame/)).toBeInTheDocument();
+    expect(screen.getByText(/Player 3/)).toBeInTheDocument();
+    expect(screen.queryByText(/Player 4/)).not.toBeInTheDocument();
+  });
+
   it("offers no registration for an open session that is already over", async () => {
     vi.mocked(getSession).mockResolvedValue(
       makeSession({ date: iso(-5 * hour), endDate: iso(-4 * hour), isOpen: true }),
