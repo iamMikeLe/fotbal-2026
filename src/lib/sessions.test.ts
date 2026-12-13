@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   formatPrice,
   formatSessionWhen,
@@ -146,12 +146,8 @@ describe("formatPrice", () => {
 
 describe("nextWeekInput", () => {
   // The weekly game keeps its local wall-clock time, so the dates are checked in Prague time.
-  const originalZone = process.env.TZ;
-  beforeAll(() => { process.env.TZ = "Europe/Prague"; });
-  afterAll(() => {
-    if (originalZone === undefined) delete process.env.TZ;
-    else process.env.TZ = originalZone;
-  });
+  beforeAll(() => { vi.stubEnv("TZ", "Europe/Prague"); });
+  afterAll(() => { vi.unstubAllEnvs(); });
 
   it("copies the game details and moves the start and end by 7 days", () => {
     const input = nextWeekInput(

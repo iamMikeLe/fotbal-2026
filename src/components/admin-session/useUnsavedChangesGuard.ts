@@ -3,10 +3,12 @@ import { useNavigate } from "react-router-dom";
 
 // Asks before the admin leaves with unsaved changes. The app uses BrowserRouter, which has no
 // navigation blocker, so in-app links are caught on click and a reload or tab close falls back
-// to the browser's own prompt. Returns the link waiting for an answer, if any.
+// to the browser's own prompt. `runOrAsk` guards an action that leaves the page (like creating
+// and opening another session). Returns the link or action waiting for an answer, if any.
 export function useUnsavedChangesGuard(hasUnsavedChanges: boolean) {
   const navigate = useNavigate();
   const [pendingPath, setPendingPath] = useState<string | null>(null);
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
 
   useEffect(() => {
     if (!hasUnsavedChanges) return;
@@ -37,10 +39,20 @@ export function useUnsavedChangesGuard(hasUnsavedChanges: boolean) {
 
   return {
     pendingPath,
-    stay: () => setPendingPath(null),
+    isAsking: pendingPath !== null || pendingAction !== null,
+    runOrAsk: (action: () => void) => {
+      if (hasUnsavedChanges) setPendingAction(() => action);
+      else action();
+    },
+    stay: () => {
+      setPendingPath(null);
+      setPendingAction(null);
+    },
     leave: () => {
       if (pendingPath) navigate(pendingPath);
+      pendingAction?.();
       setPendingPath(null);
+      setPendingAction(null);
     },
   };
 }

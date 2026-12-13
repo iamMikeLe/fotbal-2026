@@ -8,6 +8,9 @@ type AdminSessionKey =
   | "openSwitchOpen"
   | "openSwitchClosed"
   | "updateFailed"
+  | "createNext"
+  | "creatingNext"
+  | "createNextFailed"
   | "detailsHeading"
   | "title"
   | "start"
@@ -60,6 +63,9 @@ export const adminSession: Messages<AdminSessionKey> = {
     openSwitchOpen: "Open",
     openSwitchClosed: "Closed",
     updateFailed: "Could not update the session",
+    createNext: "Create next week's",
+    creatingNext: "Creating…",
+    createNextFailed: "Could not create next week's game",
     detailsHeading: "Session details",
     title: "Title",
     start: "Start",
@@ -111,6 +117,9 @@ export const adminSession: Messages<AdminSessionKey> = {
     openSwitchOpen: "Otevřeno",
     openSwitchClosed: "Zavřeno",
     updateFailed: "Zápas se nepodařilo upravit",
+    createNext: "Vytvořit na příští týden",
+    creatingNext: "Vytvářím…",
+    createNextFailed: "Zápas na příští týden se nepodařilo vytvořit",
     detailsHeading: "Údaje o zápase",
     title: "Název",
     start: "Začátek",
