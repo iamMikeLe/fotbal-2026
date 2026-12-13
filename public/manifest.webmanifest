@@ -1,6 +1,6 @@
 {
-  "name": "Fotbal 2026",
-  "short_name": "Fotbal 2026",
+  "name": "Fotbal planner",
+  "short_name": "Fotbal planner",
   "description": "Sign up for the next game, see who's playing and what you owe",
   "id": "/",
   "start_url": "/",

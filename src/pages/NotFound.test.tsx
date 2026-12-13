@@ -28,6 +28,6 @@ describe("NotFound", () => {
       </I18nProvider>,
     );
 
-    expect(document.title).toBe("Page not found · Fotbal 2026");
+    expect(document.title).toBe("Page not found · Fotbal planner");
   });
 });

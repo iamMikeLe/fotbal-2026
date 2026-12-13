@@ -20,32 +20,32 @@ function TranslatedScreen() {
 describe("useDocumentTitle", () => {
   it("shows the screen name before the brand", () => {
     render(<Screen name="Friday" />);
-    expect(document.title).toBe("Friday · Fotbal 2026");
+    expect(document.title).toBe("Friday · Fotbal planner");
   });
 
   it("shows just the brand without a name", () => {
     render(<Screen />);
-    expect(document.title).toBe("Fotbal 2026");
+    expect(document.title).toBe("Fotbal planner");
   });
 
   it("shows just the brand for a blank name", () => {
     render(<Screen name="   " />);
-    expect(document.title).toBe("Fotbal 2026");
+    expect(document.title).toBe("Fotbal planner");
   });
 
   it("follows the name as it changes and never shows undefined", () => {
     const { rerender } = render(<Screen />);
     rerender(<Screen name="Friday" />);
-    expect(document.title).toBe("Friday · Fotbal 2026");
+    expect(document.title).toBe("Friday · Fotbal planner");
     rerender(<Screen />);
-    expect(document.title).toBe("Fotbal 2026");
+    expect(document.title).toBe("Fotbal planner");
   });
 
   it("is replaced by the next screen's title when navigating", () => {
     const first = render(<Screen name="Friday" />);
     first.unmount();
     render(<Screen name="Players" />);
-    expect(document.title).toBe("Players · Fotbal 2026");
+    expect(document.title).toBe("Players · Fotbal planner");
   });
 
   it("updates when the language changes", async () => {
@@ -55,9 +55,9 @@ describe("useDocumentTitle", () => {
         <TranslatedScreen />
       </I18nProvider>,
     );
-    expect(document.title).toBe("Players · Fotbal 2026");
+    expect(document.title).toBe("Players · Fotbal planner");
     await userEvent.setup().click(screen.getByRole("button"));
-    expect(document.title).toBe("Hráči · Fotbal 2026");
+    expect(document.title).toBe("Hráči · Fotbal planner");
     localStorage.clear();
   });
 });
