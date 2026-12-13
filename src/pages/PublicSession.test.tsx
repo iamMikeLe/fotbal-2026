@@ -61,6 +61,13 @@ function renderPage() {
 describe("PublicSession states", () => {
   beforeEach(() => localStorage.clear());
 
+  it("sets the document title to the session title", async () => {
+    vi.mocked(getSession).mockResolvedValue(makeSession({ title: "Friday night" }));
+    renderPage();
+    await screen.findByText("Hall 1");
+    expect(document.title).toBe("Friday night · Fotbal 2026");
+  });
+
   it("says a full session is full and offers the waitlist instead of registration", async () => {
     vi.mocked(getSession).mockResolvedValue(makeSession({ players: [player(1), player(2)] }));
     renderPage();
@@ -232,6 +239,14 @@ describe("PublicSession load failures", () => {
   beforeEach(() => {
     localStorage.clear();
     vi.mocked(getSession).mockReset();
+  });
+
+  it("titles a missing game after the error, not undefined", async () => {
+    const response = { status: 404 } as AxiosError["response"]; // partial response
+    vi.mocked(getSession).mockRejectedValue(new AxiosError("nope", undefined, undefined, undefined, response));
+    renderPage();
+    await screen.findByText("This game doesn't exist");
+    expect(document.title).toBe("This game doesn't exist · Fotbal 2026");
   });
 
   it("says the game doesn't exist for a 404, without Retry", async () => {
