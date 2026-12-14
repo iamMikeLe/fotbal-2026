@@ -1,16 +1,17 @@
 import { AxiosError } from "axios";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AdminSession from "./AdminSession";
 import { I18nProvider } from "../lib/i18n";
-import { getSession, updateSession } from "../lib/sessions";
+import { createSession, getSession, updateSession } from "../lib/sessions";
 import type { Session } from "../types";
 
 vi.mock("../lib/sessions", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/sessions")>()),
+  createSession: vi.fn(),
   getSession: vi.fn(),
   updateSession: vi.fn(),
   uploadFile: vi.fn(),
@@ -134,6 +135,61 @@ describe("AdminSession", () => {
     await userEvent.click(screen.getByRole("link", { name: "Elsewhere" }));
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Leave" }));
     expect(await screen.findByText("Elsewhere page")).toBeInTheDocument();
+  });
+});
+
+describe("AdminSession next week's game", () => {
+  const created = { ...session, documentId: "s2" };
+
+  beforeEach(() => {
+    vi.mocked(getSession).mockResolvedValue(session);
+    vi.mocked(createSession).mockReset();
+  });
+
+  it("creates the copy and opens it", async () => {
+    vi.mocked(createSession).mockResolvedValue(created);
+    renderPage();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Create next week's" }));
+
+    await vi.waitFor(() => expect(getSession).toHaveBeenCalledWith("s2"));
+    expect(vi.mocked(createSession).mock.calls[0][0]).toMatchObject({ title: "Friday", capacity: 10 });
+  });
+
+  it("creates one session when the button is clicked twice in the same tick", async () => {
+    vi.mocked(createSession).mockResolvedValue(created);
+    renderPage();
+
+    const button = await screen.findByRole("button", { name: "Create next week's" });
+    act(() => { button.click(); button.click(); });
+
+    await vi.waitFor(() => expect(getSession).toHaveBeenCalledWith("s2"));
+    expect(createSession).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks first when there are unsaved changes, and creates nothing on Stay", async () => {
+    vi.mocked(createSession).mockResolvedValue(created);
+    renderPage();
+
+    await userEvent.type(await screen.findByLabelText("Title"), " cup");
+    await userEvent.click(screen.getByRole("button", { name: "Create next week's" }));
+    const dialog = screen.getByRole("dialog", { name: "Leave this page?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Stay" }));
+    expect(createSession).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: "Create next week's" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Leave" }));
+    await vi.waitFor(() => expect(createSession).toHaveBeenCalledTimes(1));
+  });
+
+  it("shows the error and stays on the page when creating fails", async () => {
+    vi.mocked(createSession).mockRejectedValue(new Error("boom"));
+    renderPage();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Create next week's" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not create next week's game");
+    expect(screen.getByLabelText("Title")).toBeInTheDocument();
   });
 });
 

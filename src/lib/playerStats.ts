@@ -23,8 +23,8 @@ export function collectPlayerStats(sessions: Session[]): PlayerStats[] {
     // A closed session with no date has no real game day, so it never sets the last game.
     const when = session.date;
     for (const player of session.players ?? []) {
-      // Still queued when the game ended: never played.
-      if (player.waitlisted && !player.canceled) continue;
+      // Queued when the game ended, or left the queue: never held a place, so no game and no cancellation.
+      if (player.waitlisted) continue;
       const key = playerGroupKey(player);
       let stats = byKey.get(key);
       if (!stats) {

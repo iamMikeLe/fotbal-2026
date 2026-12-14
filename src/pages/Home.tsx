@@ -5,6 +5,7 @@ import SpotStrip from "../components/SpotStrip";
 import ErrorState from "../components/ErrorState";
 import { common } from "../i18n/common";
 import { homeMessages } from "../i18n/home";
+import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { useI18n } from "../lib/useI18n";
 import type { Language } from "../lib/useI18n";
 import type { Session } from "../types";
@@ -26,6 +27,7 @@ function LocationLink({ location, className }: { location: string; className?: s
 
 export default function Home() {
   const { t } = useI18n();
+  useDocumentTitle();
   const { data, isLoading, refetch } = useQuery({
     queryKey: ["sessions"],
     queryFn: listSessions,

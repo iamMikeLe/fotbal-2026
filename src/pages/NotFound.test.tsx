@@ -18,4 +18,16 @@ describe("NotFound", () => {
     expect(screen.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/");
     expect(screen.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument();
   });
+
+  it("sets the page title", () => {
+    render(
+      <I18nProvider>
+        <MemoryRouter>
+          <NotFound />
+        </MemoryRouter>
+      </I18nProvider>,
+    );
+
+    expect(document.title).toBe("Page not found · Fotbal planner");
+  });
 });

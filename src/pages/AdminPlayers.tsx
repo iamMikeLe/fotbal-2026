@@ -7,6 +7,8 @@ import {
   type SortDirection,
   type StatsColumn,
 } from "../lib/playerStats";
+import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { titles } from "../i18n/titles";
 import { useI18n } from "../lib/useI18n";
 import { players } from "../i18n/players";
 
@@ -14,6 +16,7 @@ const columns: StatsColumn[] = ["name", "games", "cancellations", "unpaid", "las
 
 export default function AdminPlayers() {
   const { t, language } = useI18n();
+  useDocumentTitle(t(titles, "players"));
   const { data: sessions = [], isLoading, isError } = useQuery({
     queryKey: ["sessions"],
     queryFn: listSessions,

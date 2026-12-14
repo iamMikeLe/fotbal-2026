@@ -61,6 +61,20 @@ function renderPage() {
 describe("PublicSession states", () => {
   beforeEach(() => localStorage.clear());
 
+  it("falls back to Game in the title when the session title is blank", async () => {
+    vi.mocked(getSession).mockResolvedValue(makeSession({ title: "  " }));
+    renderPage();
+    await screen.findByText("Hall 1");
+    expect(document.title).toBe("Game · Fotbal planner");
+  });
+
+  it("sets the document title to the session title", async () => {
+    vi.mocked(getSession).mockResolvedValue(makeSession({ title: "Friday night" }));
+    renderPage();
+    await screen.findByText("Hall 1");
+    expect(document.title).toBe("Friday night · Fotbal planner");
+  });
+
   it("says a full session is full and offers the waitlist instead of registration", async () => {
     vi.mocked(getSession).mockResolvedValue(makeSession({ players: [player(1), player(2)] }));
     renderPage();
@@ -121,6 +135,17 @@ describe("PublicSession states", () => {
     await user.click(within(dialog).getByRole("button", { name: "Leave the waitlist" }));
 
     expect(cancelPlayer).toHaveBeenCalledWith("p3", "771594729");
+  });
+
+  it("lists a placed player who canceled as bailed but not one who left the queue", async () => {
+    vi.mocked(getSession).mockResolvedValue(makeSession({
+      players: [player(1), { ...player(3), canceled: true }, { ...player(4), canceled: true, waitlisted: true }],
+    }));
+    renderPage();
+
+    expect(await screen.findByText(/Wall of Shame/)).toBeInTheDocument();
+    expect(screen.getByText(/Player 3/)).toBeInTheDocument();
+    expect(screen.queryByText(/Player 4/)).not.toBeInTheDocument();
   });
 
   it("offers no registration for an open session that is already over", async () => {
@@ -221,6 +246,14 @@ describe("PublicSession load failures", () => {
   beforeEach(() => {
     localStorage.clear();
     vi.mocked(getSession).mockReset();
+  });
+
+  it("titles a missing game after the error, not undefined", async () => {
+    const response = { status: 404 } as AxiosError["response"]; // partial response
+    vi.mocked(getSession).mockRejectedValue(new AxiosError("nope", undefined, undefined, undefined, response));
+    renderPage();
+    await screen.findByText("This game doesn't exist");
+    expect(document.title).toBe("This game doesn't exist · Fotbal planner");
   });
 
   it("says the game doesn't exist for a 404, without Retry", async () => {

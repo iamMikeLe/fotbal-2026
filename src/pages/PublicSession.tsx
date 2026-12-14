@@ -8,6 +8,8 @@ import ErrorState from "../components/ErrorState";
 import { isNotFound } from "../lib/api";
 import { common } from "../i18n/common";
 import { getSession, isSessionPast, waitlistQueue } from "../lib/sessions";
+import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { titles } from "../i18n/titles";
 import { useI18n } from "../lib/useI18n";
 import type { Session } from "../types";
 import { sessionMessages, type SessionKey } from "../i18n/session";
@@ -27,6 +29,7 @@ export default function PublicSession() {
     queryFn: () => getSession(id),
     enabled: !!id,
   });
+  useDocumentTitle(s?.title?.trim() || (isNotFound(error) ? t(common, "gameNotFound") : t(titles, "game")));
 
   const [remembered, setRemembered] = useState(readRememberedPlayer);
   const [registerOpen, setRegisterOpen] = useState(false);
@@ -39,7 +42,8 @@ export default function PublicSession() {
   // Waitlisted players hold no place: they are the queue, first come first served.
   const placedPlayers = activePlayers.filter((p) => !p.waitlisted);
   const waitlistedPlayers = waitlistQueue(players);
-  const canceledPlayers = players.filter((p) => p.canceled);
+  // Leaving the queue is not bailing: a waitlisted player never held a place.
+  const canceledPlayers = players.filter((p) => p.canceled && !p.waitlisted);
   const full = s ? placedPlayers.length >= s.capacity : false;
   const isDuplicate = (n: string) =>
     activePlayers.some((p) => p.name.trim().toLowerCase() === n.trim().toLowerCase());

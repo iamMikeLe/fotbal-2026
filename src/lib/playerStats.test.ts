@@ -46,6 +46,19 @@ describe("collectPlayerStats", () => {
   });
 });
 
+describe("collectPlayerStats and the waitlist", () => {
+  it("counts no cancellation for a player who left the queue, but one for a placed player who canceled", () => {
+    const stats = collectPlayerStats([
+      session(1, "2020-01-01T18:00:00.000Z", [
+        player(1, "Eva", { phone: "111", canceled: true, waitlisted: true }),
+        player(2, "Jan", { phone: "222", canceled: true }),
+      ]),
+    ]);
+    expect(stats).toHaveLength(1);
+    expect(stats[0]).toMatchObject({ cancellations: 1 });
+  });
+});
+
 describe("collectPlayerStats without a date", () => {
   it("does not use createdAt of a dateless closed session as the last game", () => {
     const closed: Session = { ...session(1, "", [player(1, "Jan")]), date: null, isOpen: false, createdAt: "2026-05-05T10:00:00.000Z" };
