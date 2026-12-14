@@ -10,18 +10,18 @@ beforeEach(() => {
 
 describe("registerPlayer", () => {
   it("asks for a place on the waitlist only when told to", async () => {
-    await registerPlayer("s1", { name: " Alex ", phone: " 771594729 ", waitlist: true });
+    await registerPlayer("s1", { name: " Alex ", phone: " 123456789 ", waitlist: true });
 
     expect(api.post).toHaveBeenCalledWith("/players", {
-      data: { name: "Alex", phone: "771594729", session: "s1", waitlist: true },
+      data: { name: "Alex", phone: "123456789", session: "s1", waitlist: true },
     });
   });
 
   it("sends no waitlist flag for a normal sign-up", async () => {
-    await registerPlayer("s1", { name: "Alex", phone: "771594729" });
+    await registerPlayer("s1", { name: "Alex", phone: "123456789" });
 
     expect(api.post).toHaveBeenCalledWith("/players", {
-      data: { name: "Alex", phone: "771594729", session: "s1" },
+      data: { name: "Alex", phone: "123456789", session: "s1" },
     });
   });
 });
