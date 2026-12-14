@@ -66,10 +66,10 @@ describe("PastGame", () => {
     renderPage();
 
     await user.click(await screen.findByRole("button", { name: /mark paid/i }));
-    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.type(screen.getByLabelText("Phone number"), "123456789");
     await user.click(screen.getByRole("button", { name: "Confirm" }));
 
-    expect(markPlayerPaid).toHaveBeenCalledWith("p1", "771594729");
+    expect(markPlayerPaid).toHaveBeenCalledWith("p1", "123456789");
   });
 
   it("lists a player who stayed on the waitlist nowhere and offers no Mark paid for them", async () => {
@@ -102,7 +102,7 @@ describe("PastGame", () => {
     renderPage();
 
     await user.click(await screen.findByRole("button", { name: /mark paid/i }));
-    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.type(screen.getByLabelText("Phone number"), "123456789");
     await user.click(screen.getByRole("button", { name: "Confirm" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not mark as paid");

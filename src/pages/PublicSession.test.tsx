@@ -110,16 +110,16 @@ describe("PublicSession states", () => {
 
     await user.click(await screen.findByRole("button", { name: "Join the waitlist" }));
     await user.type(screen.getByLabelText("Name"), "Alex");
-    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.type(screen.getByLabelText("Phone number"), "123456789");
     await user.click(screen.getAllByRole("button", { name: "Join the waitlist" }).at(-1)!);
 
     expect(await screen.findByText("You're on the waitlist, number 1")).toBeInTheDocument();
-    expect(registerPlayer).toHaveBeenCalledWith("s1", { name: "Alex", phone: "771594729", waitlist: true });
+    expect(registerPlayer).toHaveBeenCalledWith("s1", { name: "Alex", phone: "123456789", waitlist: true });
   });
 
   it("lets a remembered waitlisted player leave the queue with the saved phone", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("rememberedPlayer", JSON.stringify({ name: "Player 3", phone: "771594729", playerIds: ["p3"] }));
+    localStorage.setItem("rememberedPlayer", JSON.stringify({ name: "Player 3", phone: "123456789", playerIds: ["p3"] }));
     vi.mocked(cancelPlayer).mockResolvedValue({ ...player(3), canceled: true });
     vi.mocked(getSession).mockResolvedValue(makeSession({
       players: [player(1), player(2), { ...player(3), waitlisted: true }],
@@ -131,10 +131,10 @@ describe("PublicSession states", () => {
     await user.click(within(queue).getByRole("button", { name: "Actions for Player 3" }));
     await user.click(screen.getByRole("button", { name: "Leave the waitlist" }));
     const dialog = screen.getByRole("dialog", { name: "Leave the waitlist?" });
-    expect(within(dialog).getByLabelText(/phone/i)).toHaveValue("771594729");
+    expect(within(dialog).getByLabelText(/phone/i)).toHaveValue("123456789");
     await user.click(within(dialog).getByRole("button", { name: "Leave the waitlist" }));
 
-    expect(cancelPlayer).toHaveBeenCalledWith("p3", "771594729");
+    expect(cancelPlayer).toHaveBeenCalledWith("p3", "123456789");
   });
 
   it("lists a placed player who canceled as bailed but not one who left the queue", async () => {
@@ -176,7 +176,7 @@ describe("PublicSession states", () => {
 
     await user.click(await screen.findByRole("button", { name: "Register" }));
     await user.type(screen.getByLabelText("Name"), "Alex");
-    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.type(screen.getByLabelText("Phone number"), "123456789");
     await user.click(screen.getAllByRole("button", { name: "Register" }).at(-1)!);
 
     expect(await screen.findByText("You're in, number 2")).toBeInTheDocument();
@@ -190,10 +190,10 @@ describe("PublicSession states", () => {
 
     await user.click(await screen.findByRole("button", { name: "Register" }));
     await user.type(screen.getByLabelText("Name"), "Alex");
-    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.type(screen.getByLabelText("Phone number"), "123456789");
     await user.click(screen.getAllByRole("button", { name: "Register" }).at(-1)!);
 
-    expect(registerPlayer).toHaveBeenCalledWith("s1", { name: "Alex", phone: "771594729", waitlist: true });
+    expect(registerPlayer).toHaveBeenCalledWith("s1", { name: "Alex", phone: "123456789", waitlist: true });
   });
 
   it("saves the player after registering and pre-fills the form on the next visit", async () => {
@@ -205,7 +205,7 @@ describe("PublicSession states", () => {
 
     await user.click(await screen.findByRole("button", { name: "Register" }));
     await user.type(screen.getByLabelText("Name"), "Alex");
-    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.type(screen.getByLabelText("Phone number"), "123456789");
     await user.click(screen.getAllByRole("button", { name: "Register" }).at(-1)!);
     await screen.findByText(/You're in/);
     first.unmount();
@@ -213,12 +213,12 @@ describe("PublicSession states", () => {
     renderPage();
     await user.click(await screen.findByRole("button", { name: "Register" }));
     expect(screen.getByLabelText("Name")).toHaveValue("Alex");
-    expect(screen.getByLabelText("Phone number")).toHaveValue("771594729");
+    expect(screen.getByLabelText("Phone number")).toHaveValue("123456789");
   });
 
   it("highlights the remembered player's row and forgets them on \"Not you?\"", async () => {
     const user = userEvent.setup();
-    localStorage.setItem("rememberedPlayer", JSON.stringify({ name: "Player 2", phone: "771594729", playerIds: ["p2"] }));
+    localStorage.setItem("rememberedPlayer", JSON.stringify({ name: "Player 2", phone: "123456789", playerIds: ["p2"] }));
     vi.mocked(getSession).mockResolvedValue(makeSession({ capacity: 5, players: [player(1), player(2)] }));
     renderPage();
 
@@ -233,7 +233,7 @@ describe("PublicSession states", () => {
   });
 
   it("does not mark a row with the saved name that was registered elsewhere", async () => {
-    localStorage.setItem("rememberedPlayer", JSON.stringify({ name: "Player 2", phone: "771594729", playerIds: ["other"] }));
+    localStorage.setItem("rememberedPlayer", JSON.stringify({ name: "Player 2", phone: "123456789", playerIds: ["other"] }));
     vi.mocked(getSession).mockResolvedValue(makeSession({ capacity: 5, players: [player(1), player(2)] }));
     renderPage();
 
