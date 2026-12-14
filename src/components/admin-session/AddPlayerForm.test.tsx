@@ -39,9 +39,9 @@ describe("AddPlayerForm", () => {
     vi.mocked(registerPlayer).mockResolvedValue(player({}));
     renderForm(sessionWith());
 
-    await fill("Alex", "771594729");
+    await fill("Alex", "123456789");
 
-    expect(registerPlayer).toHaveBeenCalledWith("s1", { name: "Alex", phone: "771594729" });
+    expect(registerPlayer).toHaveBeenCalledWith("s1", { name: "Alex", phone: "123456789" });
     expect(await screen.findByRole("status")).toHaveTextContent("Alex added");
     expect(screen.getByLabelText("Name")).toHaveValue("");
     expect(screen.getByLabelText("Phone (9 digits)")).toHaveValue("");
@@ -56,11 +56,11 @@ describe("AddPlayerForm", () => {
     );
     renderForm(sessionWith());
 
-    await fill("Alex", "771594729");
+    await fill("Alex", "123456789");
 
     expect(await screen.findByRole("alert")).toHaveTextContent("A player with this name is already registered");
     expect(screen.getByLabelText("Name")).toHaveValue("Alex");
-    expect(screen.getByLabelText("Phone (9 digits)")).toHaveValue("771594729");
+    expect(screen.getByLabelText("Phone (9 digits)")).toHaveValue("123456789");
   });
 
   it("asks for a name and a 9-digit phone before calling the server", async () => {

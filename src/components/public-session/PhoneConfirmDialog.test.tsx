@@ -45,7 +45,7 @@ describe("PhoneConfirmDialog", () => {
 
     expect(onConfirm).not.toHaveBeenCalled();
     expect(screen.getByLabelText("Phone number")).toHaveAccessibleDescription(
-      "Phone must be exactly 9 digits (e.g. 771594729)",
+      "Phone must be exactly 9 digits (e.g. 123456789)",
     );
   });
 
@@ -53,7 +53,7 @@ describe("PhoneConfirmDialog", () => {
     const user = userEvent.setup();
     renderDialog(vi.fn().mockRejectedValue(new Error("nope")));
 
-    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.type(screen.getByLabelText("Phone number"), "123456789");
     await user.click(screen.getByRole("button", { name: "Confirm" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not mark as paid");
@@ -61,10 +61,10 @@ describe("PhoneConfirmDialog", () => {
 
   it("pre-fills the phone when one is given and still sends it", async () => {
     const user = userEvent.setup();
-    const { onConfirm } = renderDialog(undefined, "771594729");
+    const { onConfirm } = renderDialog(undefined, "123456789");
 
-    expect(screen.getByLabelText("Phone number")).toHaveValue("771594729");
+    expect(screen.getByLabelText("Phone number")).toHaveValue("123456789");
     await user.click(screen.getByRole("button", { name: "Confirm" }));
-    expect(onConfirm).toHaveBeenCalledWith("771594729");
+    expect(onConfirm).toHaveBeenCalledWith("123456789");
   });
 });

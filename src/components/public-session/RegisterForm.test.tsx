@@ -28,10 +28,10 @@ describe("RegisterForm", () => {
     const props = renderForm();
 
     await user.type(screen.getByLabelText("Name"), "Alex");
-    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.type(screen.getByLabelText("Phone number"), "123456789");
     await user.click(screen.getByRole("button", { name: "Register" }));
 
-    expect(props.onRegister).toHaveBeenCalledWith({ name: "Alex", phone: "771594729" });
+    expect(props.onRegister).toHaveBeenCalledWith({ name: "Alex", phone: "123456789" });
     expect(await screen.findByText("You're in, number 10")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /add to calendar/i }));
@@ -46,7 +46,7 @@ describe("RegisterForm", () => {
     const props = renderForm({ onRegister });
 
     await user.type(screen.getByLabelText("Name"), "Alex");
-    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.type(screen.getByLabelText("Phone number"), "123456789");
     await user.click(screen.getByRole("button", { name: "Register" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Registration failed");
@@ -64,7 +64,7 @@ describe("RegisterForm", () => {
     await user.click(screen.getByRole("button", { name: "Register" }));
 
     expect(screen.getByLabelText("Phone number")).toHaveAccessibleDescription(
-      "Phone must be exactly 9 digits (e.g. 771594729)",
+      "Phone must be exactly 9 digits (e.g. 123456789)",
     );
   });
 
@@ -79,12 +79,12 @@ describe("RegisterForm", () => {
 
   it("pre-fills the form with the remembered player", async () => {
     const user = userEvent.setup();
-    const props = renderForm({ initialPlayer: { name: "Alex", phone: "771594729" } });
+    const props = renderForm({ initialPlayer: { name: "Alex", phone: "123456789" } });
 
     expect(screen.getByLabelText("Name")).toHaveValue("Alex");
-    expect(screen.getByLabelText("Phone number")).toHaveValue("771594729");
+    expect(screen.getByLabelText("Phone number")).toHaveValue("123456789");
     await user.click(screen.getByRole("button", { name: "Register" }));
-    expect(props.onRegister).toHaveBeenCalledWith({ name: "Alex", phone: "771594729" });
+    expect(props.onRegister).toHaveBeenCalledWith({ name: "Alex", phone: "123456789" });
   });
 
   it("joins the waitlist of a full session and shows the queue position", async () => {
@@ -96,10 +96,10 @@ describe("RegisterForm", () => {
 
     expect(screen.getByText(/The session is full/)).toBeInTheDocument();
     await user.type(screen.getByLabelText("Name"), "Alex");
-    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.type(screen.getByLabelText("Phone number"), "123456789");
     await user.click(screen.getByRole("button", { name: "Join the waitlist" }));
 
-    expect(props.onRegister).toHaveBeenCalledWith({ name: "Alex", phone: "771594729" });
+    expect(props.onRegister).toHaveBeenCalledWith({ name: "Alex", phone: "123456789" });
     expect(await screen.findByText("You're on the waitlist, number 3")).toBeInTheDocument();
   });
 
@@ -108,7 +108,7 @@ describe("RegisterForm", () => {
     renderForm({ waitlist: true, onRegister: vi.fn().mockResolvedValue({ place: 4, waitlisted: false }) });
 
     await user.type(screen.getByLabelText("Name"), "Alex");
-    await user.type(screen.getByLabelText("Phone number"), "771594729");
+    await user.type(screen.getByLabelText("Phone number"), "123456789");
     await user.click(screen.getByRole("button", { name: "Join the waitlist" }));
 
     expect(await screen.findByText("You're in, number 4")).toBeInTheDocument();
